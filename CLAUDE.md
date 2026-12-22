@@ -41,7 +41,6 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
-- Fototeca dates to confirm with me (site / club folder): Night Lounge #1 is 11 or 6 Dec 2024, #2 is 20 or 30 Jan 2025, #3 is 19 or 18 Apr 2025. Remind me.
 - Confirm with me: Kreatori Night (15 Nov 2025) is shown as Night Lounge #4 and the 10 Dec 2026 one as #5, going by my folder numbers.
 - WhatsApp and YouTube links are missing in `JOIN_LINKS`.
 - 16 of the 17 people in the team have no photo, bio or page.
