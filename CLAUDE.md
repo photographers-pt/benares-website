@@ -41,7 +41,6 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
-- Confirm with me: Kreatori Night (15 Nov 2025) is shown as Night Lounge #4 and the 10 Dec 2026 one as #5, going by my folder numbers.
 - WhatsApp and YouTube links are missing in `JOIN_LINKS`.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
