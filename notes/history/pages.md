@@ -23,6 +23,7 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - `comunidad2.html` lists social accounts, but it is an old mock-up with placeholder content. Don't take links from it.
 
 ## Eventos
+- 2026-12-22: Short Film Nights at Cossoul (10 Dec 2026) moved from upcoming to "Eventos anteriores". Night Lounge #3 left the strip to keep it at six.
 - 2026-11-09 `fa2f7cc`: the 10 Dec 2026 event was renamed from "Night Lounge #4" to "Short Film Nights at Cossoul" to match Eventbrite.
 - 2026-11-09 `69fd4fb`: real Meetup, Eventbrite and submission links. The shared Meetup link carried a personal `member_id`, which was removed.
 - 2026-10-26 `502ac94`: intro line and the "Eventos anteriores" photo strip. The strip is written by hand in the HTML. Some scans have a black border, cropped per photo with `--z`.
@@ -38,6 +39,8 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - 2026-10-26 `c930c33`: a football starting-eleven version. Dropped: football did not fit the club.
 
 ## Fototeca
+- 2026-12-22: Short Film Nights at Cossoul added (`sfn-01` to `sfn-06`). Seven photos were sent; the second group shot was left out. Shadows were lifted, the orange cast reduced, and the group photo cropped to 16:9 so no head is cut in the wide tile. Six photos fill two rows of the four-column grid exactly.
+- 2026-12-22: the club's own folders list Night Lounge #1 as 6 Dec 2024, #2 as 30 Jan 2025 and "Fabrica" as 18 Apr 2025. The site says 11 Dec, 20 Jan and 19 Apr. Not confirmed yet: the photos in the repository have no capture date, only filenames that match the site.
 - 2026-10-26 `7cbb5c0`: newest events first. The list in the file stays oldest first, and event 01 is still Inexistente.
 
 ## Contactos

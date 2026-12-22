@@ -18,8 +18,8 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Tab titles:** `Page | Club Benares`, with a bar, not a dash. The home page is just `Club Benares`. `/charlie/` is Charlie's own portfolio and has its own titles.
 - **Menu and header:** `createHeader()` in `public/shared.js`.
 - **Home** (`public/index.html`): the first box has no buttons. Clicking it opens the history window, which holds them. The Join the Club links are in `JOIN_LINKS`.
-- **Eventos:** the `events` list in `public/eventos/index.html`. An action with `url: null` shows as "brevemente". Nothing expires by itself: remove past events by hand and add them to the "Eventos anteriores" strip.
-- **Fototeca:** add new events at the end of the list. The page shows newest first and each event keeps its number.
+- **Eventos:** the `events` list in `public/eventos/index.html`. An action with `url: null` shows as "brevemente". Nothing expires by itself: remove past events by hand and add them to the "Eventos anteriores" strip, which holds the latest six.
+- **Fototeca:** add new events at the end of the list. The page shows newest first and each event keeps its number. Only Club Benares events: Cinecore (5 Mar 2026) was not ours.
 - **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
 - **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker.
@@ -40,7 +40,9 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Remove personal tracking such as `member_id` from links before publishing them.
 
 ## Unfinished
-- Eventos still shows the 10 Dec 2026 event as upcoming, and its description still says "Night Lounge".
+- Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
+- Fototeca dates to confirm with me (site / club folder): Night Lounge #1 is 11 or 6 Dec 2024, #2 is 20 or 30 Jan 2025, #3 is 19 or 18 Apr 2025. Remind me.
+- Kreatori Night #4 (15 Nov 2025) is missing from the Fototeca. I'm looking for the photos.
 - WhatsApp and YouTube links are missing in `JOIN_LINKS`.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
