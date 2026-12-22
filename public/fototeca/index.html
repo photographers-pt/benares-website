@@ -280,6 +280,7 @@
      *   title    → nome do evento
      *   date     → data do evento (texto livre)
      *   filme    → true se for registo de um filme (mostra link para cinemateca)
+     *   spans    → opcional: tamanho de cada foto ('wide', 'tall' ou ''), para eventos com poucas fotos
      *
      * Ordem neste ficheiro: cronológica (mais antigo primeiro), por isso um evento novo
      * acrescenta-se no FIM da lista. Na página aparecem ao contrário: o mais recente em cima.
@@ -345,10 +346,11 @@
       {
         prefix: 'nl4',
         ext: 'jpg',
-        count: 5,
+        count: 3,
         title: 'Night Lounge #4',
         date: '15 Nov 2025',
-        filme: false
+        filme: false,
+        spans: ['wide', '', '']
       },
       {
         prefix: 'mu2',
@@ -454,7 +456,8 @@
         allPhotos.push({ src: fullSrc, caption: caption });
 
         var item = document.createElement('div');
-        item.className = 'photo-item' + (getSpan(i - 1) ? ' ' + getSpan(i - 1) : '');
+        var span = ev.spans ? ev.spans[i - 1] : getSpan(i - 1);
+        item.className = 'photo-item' + (span ? ' ' + span : '');
         item.dataset.idx = photoIndex;
 
         var img = document.createElement('img');
