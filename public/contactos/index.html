@@ -174,8 +174,9 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .newsletter-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+    .newsletter-input::placeholder { color: var(--text-muted); opacity: 1; }
     .newsletter-input:focus { border-color: var(--border-strong); }
+    .newsletter-input[aria-invalid] { border-color: rgba(240,232,216,0.7); }
 
     .newsletter-btn {
       background: var(--text-primary);
@@ -194,16 +195,17 @@
     }
     .newsletter-btn:hover { opacity: 0.82; }
 
-    .newsletter-ok {
-      display: none;
+    .newsletter-form.sending .newsletter-btn { opacity: 0.5; cursor: default; }
+
+    /* Answer to the visitor: always in the page (empty), so screen readers announce it */
+    .newsletter-msg {
       font-family: var(--font-family);
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      margin: 1rem 0 0;
     }
+    .newsletter-msg:empty { margin: 0; }
 
     @media (max-width: 480px) {
       .contactos-section {
@@ -234,9 +236,9 @@
 
   <main>
   <div class="page-banner">
-    <img src="/media/banners/contactos.png" alt="" class="page-banner-img">
+    <img src="/media/cinemateca/contactos-banner.jpg" alt="" class="page-banner-img">
     <div class="page-banner-title">
-      <span class="page-banner-eyebrow">01 · Contactos</span>
+      <span class="page-banner-eyebrow">The Benares Club</span>
       <h1 class="page-banner-heading">Contactos</h1>
     </div>
   </div>
@@ -289,6 +291,7 @@
             type="email"
             id="newsletter-email"
             autocomplete="email"
+            aria-describedby="newsletter-msg"
             required
             data-placeholder-pt="O teu endereço de email"
             data-placeholder-en="Your email address"
@@ -300,11 +303,7 @@
             <span data-lang="es">Suscribirse</span>
           </button>
         </form>
-        <p class="newsletter-ok" id="newsletter-ok">
-          <span data-lang="pt">✓ Subscrito! Obrigado.</span>
-          <span data-lang="en">✓ Subscribed! Thank you.</span>
-          <span data-lang="es">✓ ¡Suscrito! Gracias.</span>
-        </p>
+        <p class="newsletter-msg" id="newsletter-msg" role="status"></p>
       </div>
 
     </section>
@@ -317,41 +316,73 @@
     (function() {
       var input = document.getElementById('newsletter-email');
       var form  = document.getElementById('newsletter-form');
-      var ok    = document.getElementById('newsletter-ok');
+      var msg   = document.getElementById('newsletter-msg');
+      var sending = false;
+
+      // Written in Portuguese; i18n.js translates them, also when the language changes afterwards
+      var TEXT = {
+        ok:              '✓ Subscrito! Obrigado.',
+        pending:         'Confirma no email que te enviámos.',
+        empty:           'Escreve o teu email.',
+        invalid_email:   'Email inválido',
+        invalid_request: 'Algo falhou. Recarrega a página e tenta de novo.',
+        compliance:      'Não conseguimos inscrever este email. Escreve-nos.',
+        try_again:       'Erro ao subscrever. Tenta de novo.',
+        network:         'Erro de ligação. Tenta de novo.'
+      };
+
+      function say(key) { msg.textContent = key ? (TEXT[key] || TEXT.try_again) : ''; }
+
+      function badEmail(key) {
+        say(key);
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+      }
 
       function setPlaceholder() {
-        var lang = localStorage.getItem('site-lang') || 'pt';
+        var lang = window.i18n ? window.i18n.lang() : 'pt';
         input.placeholder = input.dataset['placeholder' + lang.charAt(0).toUpperCase() + lang.slice(1)] || input.dataset.placeholderPt;
       }
       setPlaceholder();
       document.addEventListener('langchange', setPlaceholder);
 
+      input.addEventListener('input', function() {
+        input.removeAttribute('aria-invalid');
+        say('');
+      });
+
       form.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (!input.value || !input.validity.valid) {
-          input.focus();
+        if (sending) return;
+        if (!input.validity.valid) {
+          badEmail(input.validity.valueMissing ? 'empty' : 'invalid_email');
           return;
         }
-        var btn = form.querySelector('button[type=submit]');
-        btn.disabled = true;
+        sending = true;
+        input.removeAttribute('aria-invalid');
+        input.readOnly = true;
+        form.classList.add('sending');
+        say('');
         fetch('/api/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: input.value })
+          body: JSON.stringify({ email: input.value.trim() })
         })
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+          return r.json().catch(function() { return {}; });   // not JSON: a server error page
+        }, function() { return { error: 'network' }; })
         .then(function(data) {
-          if (data.ok) {
+          sending = false;
+          input.readOnly = false;
+          form.classList.remove('sending');
+          if (data && data.ok) {
             form.style.display = 'none';
-            ok.style.display = 'block';
+            say(data.pending ? 'pending' : 'ok');
+          } else if (data && data.error === 'invalid_email') {
+            badEmail('invalid_email');
           } else {
-            btn.disabled = false;
-            alert(data.error ? (window.i18n ? window.i18n.t(data.error) : data.error) : (window.i18n ? window.i18n.t('Erro ao subscrever. Tenta de novo.') : 'Erro ao subscrever. Tenta de novo.'));
+            say((data && data.error) || 'try_again');
           }
-        })
-        .catch(function() {
-          btn.disabled = false;
-          alert(window.i18n ? window.i18n.t('Erro de ligação. Tenta de novo.') : 'Erro de ligação. Tenta de novo.');
         });
       });
     })();

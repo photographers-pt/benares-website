@@ -1,0 +1,51 @@
+# Cloudflare reads this file; it is not served. It does not apply to answers made by src/worker.js.
+
+# Photos: one day, because a photo is sometimes replaced under the same name.
+/media/*
+  Cache-Control: public, max-age=86400
+/Imagenes/*
+  Cache-Control: public, max-age=86400
+
+# Fonts. A changed file needs a new name (-v2). "!" drops the /media/* value, or both would be sent.
+/fuentes/*
+  Cache-Control: public, max-age=2592000
+/media/fontes/Montserrat-latin-v1.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/media/fontes/Montserrat-Italic-latin-v1.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Old test pages and /surprise/: not for search engines. Addresses here have no .html, as Cloudflare serves them.
+/surprise/*
+  X-Robots-Tag: noindex
+/OLD*
+  X-Robots-Tag: noindex
+/sample*
+  X-Robots-Tag: noindex
+/vista*
+  X-Robots-Tag: noindex
+/pc
+  X-Robots-Tag: noindex
+/comunidad2
+  X-Robots-Tag: noindex
+/biblioteca-test
+  X-Robots-Tag: noindex
+/cinemateca-tv
+  X-Robots-Tag: noindex
+/laboratorio-old
+  X-Robots-Tag: noindex
+/fototeca/EAC*
+  X-Robots-Tag: noindex
+/fototeca/INX*
+  X-Robots-Tag: noindex
+/fototeca/Galerias/*
+  X-Robots-Tag: noindex
+/fototeca/Imagens/test2
+  X-Robots-Tag: noindex
+/fototeca/triplets*
+  X-Robots-Tag: noindex
+/fototeca/artista/*
+  X-Robots-Tag: noindex
+/fototeca/inexistente/*
+  X-Robots-Tag: noindex

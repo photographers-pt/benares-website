@@ -88,17 +88,23 @@
       border-color: var(--text-primary);
     }
 
-    /* ── Photo grid ── */
+    /* ── Photo grid ── (the size of each tile comes from layout() in the script below) */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 240px;
+      grid-auto-rows: max(240px, 18.75vw); /* grows with the screen, so wide tiles do not become thin strips */
       gap: 2px;
       margin-bottom: 2px;
     }
 
     .photo-item {
       position: relative;
+      display: block;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
       overflow: hidden;
       background: rgba(255, 248, 238, 0.03);
       cursor: pointer;
@@ -106,6 +112,7 @@
 
     .photo-item.tall  { grid-row: span 2; }
     .photo-item.wide  { grid-column: span 2; }
+    .photo-item.full  { grid-column: 1 / -1; grid-row: span 2; }
 
     .photo-item img {
       width: 100%;
@@ -117,14 +124,24 @@
       filter: grayscale(100%);
     }
 
-    .photo-item:hover img {
+    .photo-item:hover img,
+    .photo-item:focus-visible img {
       transform: scale(1.04);
       opacity: 1;
       filter: grayscale(40%);
     }
 
+    .photo-item:focus-visible { outline: none; }
+    .photo-item:focus-visible::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--text-primary);
+    }
+
     /* ── Lightbox ── */
     .lightbox {
+      --photo-h: calc(100vh - 9rem); /* leaves room for the caption */
       position: fixed;
       inset: 0;
       z-index: 900;
@@ -133,21 +150,29 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      touch-action: pinch-zoom; /* swipes are ours, two fingers still zoom */
+      transition: opacity 0.3s ease, visibility 0s 0.3s;
+    }
+    @supports (height: 100dvh) {
+      .lightbox { --photo-h: calc(100dvh - 9rem); }
     }
 
     .lightbox.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: all;
+      transition: opacity 0.3s ease, visibility 0s;
     }
+    .lightbox.zoomed { touch-action: auto; }
+    .lightbox:focus { outline: none; }
 
+    /* Same box for the thumb and the full photo: --r is width / height */
     .lightbox-img-wrap {
-      max-width: 90vw;
-      max-height: 90vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
+      width: min(90vw, 1920px, calc(var(--photo-h) * var(--r, 1.5)));
+      aspect-ratio: var(--r, 1.5);
       transform: scale(0.97);
       transition: transform 0.3s ease;
     }
@@ -157,48 +182,54 @@
     }
 
     .lightbox-img-wrap img {
-      max-width: 90vw;
-      max-height: 90vh;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
       filter: grayscale(100%);
-      animation: colorReveal 0.7s ease forwards;
     }
+
+    .lightbox-img-wrap img.reveal { animation: colorReveal 0.7s ease forwards; }
 
     @keyframes colorReveal {
       from { filter: grayscale(100%); }
       to   { filter: grayscale(0%); }
     }
 
-    .lightbox-close {
-      position: fixed;
-      top: 1.5rem;
-      right: 1.75rem;
-      background: transparent;
-      border: none;
-      color: rgba(240, 232, 216, 0.35);
-      font-size: 1.5rem;
-      cursor: pointer;
-      line-height: 1;
-      transition: color 0.2s;
-      z-index: 1;
-    }
-    .lightbox-close:hover { color: var(--text-primary); }
-
+    .lightbox-close,
     .lightbox-nav {
       position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
       background: transparent;
       border: none;
-      color: rgba(240, 232, 216, 0.25);
-      font-size: 2rem;
+      color: rgba(240, 232, 216, 0.75);
       cursor: pointer;
-      padding: 1rem;
       line-height: 1;
-      transition: color 0.2s;
+      transition: color 0.2s, opacity 0.2s;
+      z-index: 1;
     }
+    .lightbox-close:hover,
     .lightbox-nav:hover { color: var(--text-primary); }
+
+    .lightbox-close {
+      top: 0.9rem;
+      right: 1.1rem;
+      font-size: 1.5rem;
+    }
+
+    .lightbox-nav {
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2rem;
+      padding: 1rem;
+    }
+    .lightbox-nav:disabled { opacity: 0.25; cursor: default; }
     .lightbox-prev { left: 0.5rem; }
     .lightbox-next { right: 0.5rem; }
 
@@ -211,7 +242,7 @@
       font-size: 0.68rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       white-space: nowrap;
       pointer-events: none;
     }
@@ -220,18 +251,51 @@
     @media (max-width: 900px) {
       .photo-grid {
         grid-template-columns: repeat(3, 1fr);
-        grid-auto-rows: 200px;
+        grid-auto-rows: max(200px, 26vw);
       }
     }
 
     @media (max-width: 600px) {
       .photo-grid {
         grid-template-columns: repeat(2, 1fr);
-        grid-auto-rows: 160px;
+        grid-auto-rows: max(150px, 41vw);
       }
-      .photo-item.wide { grid-column: span 1; }
+      .photo-item.full { grid-row: span 1; }
       .event-cinemateca { margin-left: 0; }
-      .lightbox-nav { display: none; }
+    }
+
+    /* Upright phones and tablets: arrows at the bottom, on each side of the caption, so they do not cover the photo */
+    @media (max-width: 900px) and (orientation: portrait) {
+      .lightbox-nav {
+        top: auto;
+        bottom: 1.1rem;
+        transform: none;
+        padding: 0;
+        width: 48px;
+        height: 48px;
+        font-size: 1.6rem;
+      }
+      .lightbox-caption {
+        bottom: 1.1rem;
+        width: calc(100vw - 8rem);
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        line-height: 1.5;
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+
+    /* Phone held sideways: a bit more photo, still clear of the caption */
+    @media (max-height: 500px) {
+      .lightbox { --photo-h: calc(100vh - 4.5rem); padding-bottom: 2.5rem; box-sizing: border-box; }
+      .lightbox-caption { bottom: 0.9rem; }
+      @supports (height: 100dvh) {
+        .lightbox { --photo-h: calc(100dvh - 4.5rem); }
+      }
     }
   </style>
   <script src="/i18n-dict.js"></script>
@@ -248,7 +312,7 @@
 
   <main>
     <div class="page-banner">
-      <img src="/media/banners/fototeca.png" alt="" class="page-banner-img">
+      <img src="/media/banners/fototeca.jpg" alt="" class="page-banner-img">
       <div class="page-banner-title">
         <span class="page-banner-eyebrow">The Benares Club</span>
         <h1 class="page-banner-heading">Fototeca</h1>
@@ -259,146 +323,209 @@
   </main>
 
   <!-- Lightbox -->
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lbClose" aria-label="Fechar">&#x2715;</button>
-    <button class="lightbox-nav lightbox-prev" id="lbPrev" aria-label="Anterior">&#8592;</button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbCaption">
+    <button type="button" class="lightbox-close" id="lbClose" aria-label="Fechar">&#x2715;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lbPrev" aria-label="Anterior">&#8592;</button>
     <div class="lightbox-img-wrap" id="lbImgWrap"></div>
-    <button class="lightbox-nav lightbox-next" id="lbNext" aria-label="Seguinte">&#8594;</button>
+    <button type="button" class="lightbox-nav lightbox-next" id="lbNext" aria-label="Seguinte">&#8594;</button>
     <div class="lightbox-caption" id="lbCaption"></div>
   </div>
 
   <div id="footer-container"></div>
 
+  <script src="/modal.js"></script>
   <script>
     /*
      * FOTOTECA — catálogo de eventos
      *
      * Para adicionar um evento:
-     *   prefix   → prefixo dos ficheiros em /media/fototeca/ (ex: "nl1")
-     *   ext      → extensão dos ficheiros ("jpg" ou "png")
-     *   count    → número total de fotos
-     *   title    → nome do evento
-     *   date     → data do evento (texto livre)
-     *   filme    → true se for registo de um filme (mostra link para cinemateca)
-     *   spans    → opcional: tamanho de cada foto ('wide', 'tall' ou ''), para eventos com poucas fotos
      *
-     * Ordem neste ficheiro: cronológica (mais antigo primeiro), por isso um evento novo
-     * acrescenta-se no FIM da lista. Na página aparecem ao contrário: o mais recente em cima.
+     * 1. Fotos: cada uma em duas versões JPG, já direitas (sem depender da rotação EXIF):
+     *      /media/fototeca/thumb/<prefix>-01.jpg   800 px de largura (a grelha)
+     *      /media/fototeca/full/<prefix>-01.jpg    1920 px de largura (a foto aberta)
+     *    Numeradas 01, 02, 03… sem saltos e com os mesmos números nas duas pastas.
+     *    A 01 abre o evento: a melhor é uma foto de grupo ao baixo.
+     *
+     * 2. Um bloco no FIM da lista (ordem cronológica; na página o mais recente aparece em cima):
+     *      prefix   → o nome usado nos ficheiros (ex: "nl1"). É também o link: /fototeca/#nl1
+     *      count    → número total de fotos
+     *      title    → nome do evento
+     *      date     → data do evento (texto livre)
+     *      filme    → true se for registo de um filme (mostra link para a Cinemateca)
+     *      tall     → números das fotos para mosaicos altos: TODAS as que são ao alto e, se quiseres
+     *                 variar, uma ou outra ao baixo com o assunto ao centro. Ex: [3, 8]
+     *      pos      → opcional: ponto da foto que não pode ser cortado, "horizontal vertical".
+     *                 Ex: { 1: '50% 20%' } mostra mais a parte de cima (cabeças) da foto 1
+     *
+     *    O tamanho dos mosaicos calcula-se sozinho (função layout) e a grelha fecha sem buracos.
+     *    No fim, vê o evento no computador e no telemóvel: se faltar uma cabeça, usa `pos`.
+     *
+     * 3. Em /eventos/, põe o evento na faixa "Eventos anteriores" com o link /fototeca/#prefix.
      */
     const events = [
       {
         prefix: 'inx',
-        ext: 'jpg',
         count: 22,
         title: 'Inexistente',
         date: 'Abr 2023',
-        filme: true
+        filme: true,
+        tall: [3, 8, 15, 16, 21],
+        pos: { 22: '50% 10%' }
       },
       {
         prefix: 'eac',
-        ext: 'jpg',
         count: 30,
         title: 'El Artista Comprendido',
         date: 'Abr 2024',
-        filme: true
+        filme: true,
+        tall: [10, 18, 24],
+        pos: { 17: '50% 25%' }
       },
       {
         prefix: 'nl1',
-        ext: 'jpg',
         count: 13,
         title: 'Night Lounge #1',
         date: '06 Dez 2024',
-        filme: false
+        filme: false,
+        tall: [1, 3, 6, 7, 12],
+        pos: { 8: '50% 10%', 11: '50% 100%', 13: '50% 35%' }
       },
       {
         prefix: 'nl2',
-        ext: 'jpg',
         count: 9,
         title: 'Night Lounge #2',
         date: '20 Jan 2025',
-        filme: false
+        filme: false,
+        tall: [1, 3, 7]
       },
       {
         prefix: 'nl3',
-        ext: 'jpg',
         count: 15,
         title: 'Night Lounge #3',
         date: '18 Abr 2025',
-        filme: false
+        filme: false,
+        tall: [5, 6, 8, 13],
+        pos: { 1: '50% 5%' }
       },
       {
         prefix: 'jg',
-        ext: 'jpg',
         count: 21,
         title: 'Jay Gupta',
         date: 'Jun 2025',
-        filme: true
+        filme: true,
+        tall: [10, 15],
+        pos: { 1: '50% 20%', 7: '50% 5%', 10: '20% 50%', 18: '50% 10%' }
       },
       {
         prefix: 'mu1',
-        ext: 'jpg',
         count: 14,
         title: 'MashUp #1',
         date: '16 Out 2025',
         filme: false,
-        mixedExts: { 11: 'png' }
+        tall: [3, 11, 12, 13],
+        pos: { 1: '50% 15%', 2: '50% 35%', 11: '50% 20%' }
       },
       {
         prefix: 'nl4',
-        ext: 'jpg',
         count: 3,
         title: 'Night Lounge #4',
         date: '15 Nov 2025',
-        filme: false,
-        spans: ['wide', '', '']
+        filme: false
       },
       {
         prefix: 'mu2',
-        ext: 'jpg',
-        count: 24,
+        count: 22,
         title: 'MashUp #2',
         date: '27 Nov 2025',
-        filme: false
+        filme: false,
+        tall: [17, 18]
       },
       {
         prefix: 'mu3',
-        ext: 'png',
         count: 8,
         title: 'MashUp #3',
         date: '05 Dez 2025',
-        filme: false
+        filme: false,
+        tall: [5],
+        pos: { 5: '12% 50%', 8: '50% 15%' }
       },
       {
         prefix: 'mu4',
-        ext: 'png',
         count: 13,
         title: 'MashUp #4',
         date: '16 Mar 2026',
-        filme: false
+        filme: false,
+        tall: [12],
+        pos: { 11: '50% 20%' }
       },
       {
         prefix: 'mu5',
-        ext: 'png',
         count: 9,
         title: 'MashUp #5',
         date: '07 Mai 2026',
-        filme: false
+        filme: false,
+        tall: [4]
       },
       {
         prefix: 'sfn',
-        ext: 'jpg',
         count: 6,
         title: 'Night Lounge #5',
         date: '10 Dez 2026',
-        filme: false
+        filme: false,
+        tall: [3]
       }
     ];
 
-    /* Span pattern for 4-col mosaic — cycles every 10 */
-    var SPAN_PATTERN = ['wide', '', 'tall', '', '', '', '', 'wide', 'tall', ''];
+    /*
+     * Tile sizes. Photos keep their order and go into the first free cell, like the browser does.
+     * Among all the combinations that leave no empty cell, it takes the one closest to the rhythm:
+     * a wide tile first and about every seventh photo, tall ones only for the photos in `tall`.
+     * Returns one class per photo: '', 'wide', 'tall' or 'full'.
+     */
+    var WIDE_BEAT = [0, 7]; /* repeats every 10 photos */
 
-    function getSpan(i) {
-      return SPAN_PATTERN[i % SPAN_PATTERN.length];
+    function layout(count, cols, tall) {
+      var row = (1 << cols) - 1;
+      /* key: filled cells of the current row and of the next one */
+      var states = { '0,0': { cur: 0, next: 0, cost: 0, plan: [] } };
+
+      for (var i = 0; i < count; i++) {
+        var upright = tall.indexOf(i + 1) >= 0;
+        var beat = WIDE_BEAT.indexOf(i % 10) >= 0;
+        /* class, columns, rows, cost (lower = preferred) */
+        var sizes = upright
+          ? [['tall', 1, 2, 0], ['', 1, 1, 8], ['wide', 2, 1, 50]] /* wide: only if nothing else closes the grid */
+          : [['', 1, 1, i === 0 ? 9 : beat ? 2 : 0], ['wide', 2, 1, beat ? 0 : 3]];
+        if (i === 0) sizes.push(['full', cols, cols > 2 ? 2 : 1, cols === 3 ? 5 : 20]);
+
+        var after = {};
+        Object.keys(states).forEach(function(key) {
+          var st = states[key], col = 0;
+          while (st.cur & (1 << col)) col++;
+          sizes.forEach(function(size) {
+            var cells = ((1 << size[1]) - 1) << col;
+            if (col + size[1] > cols || (st.cur & cells)) return;
+            var cur = st.cur | cells, next = size[2] === 2 ? st.next | cells : st.next;
+            while (cur === row) { cur = next; next = 0; }
+            var cost = st.cost + size[3], k = cur + ',' + next;
+            if (!after[k] || cost < after[k].cost) after[k] = { cur: cur, next: next, cost: cost, plan: st.plan.concat(size[0]) };
+          });
+        });
+        states = after;
+      }
+      return states['0,0'] ? states['0,0'].plan : [];
+    }
+
+    var phone = window.matchMedia('(max-width: 600px)');
+    var tablet = window.matchMedia('(max-width: 900px)');
+    var grids = []; /* { ev, items } */
+
+    function applyLayout() {
+      var cols = phone.matches ? 2 : tablet.matches ? 3 : 4; /* same as in the CSS */
+      grids.forEach(function(g) {
+        var plan = layout(g.ev.count, cols, g.ev.tall || []);
+        g.items.forEach(function(item, i) { item.className = 'photo-item ' + (plan[i] || ''); });
+      });
     }
 
     /* Build all photos into a flat list for lightbox navigation */
@@ -411,6 +538,7 @@
       var evIdx = events.indexOf(ev);
       var section = document.createElement('div');
       section.className = 'event-section';
+      section.id = ev.prefix;
 
       /* Header */
       var header = document.createElement('div');
@@ -445,6 +573,7 @@
       /* Grid */
       var grid = document.createElement('div');
       grid.className = 'photo-grid';
+      var items = [];
 
       for (var i = 1; i <= ev.count; i++) {
         var n = String(i).padStart(2, '0');
@@ -453,17 +582,18 @@
         var caption = ev.title + ' · ' + ev.date;
         var photoIndex = allPhotos.length;
 
-        allPhotos.push({ src: fullSrc, caption: caption });
+        var alt = caption + ' · Foto ' + i + ' de ' + ev.count;
 
-        var item = document.createElement('div');
-        var span = ev.spans ? ev.spans[i - 1] : getSpan(i - 1);
-        item.className = 'photo-item' + (span ? ' ' + span : '');
+        var item = document.createElement('button');
+        item.type = 'button';
         item.dataset.idx = photoIndex;
 
         var img = document.createElement('img');
         img.src = thumbSrc;
-        img.alt = caption;
+        img.alt = alt;
         img.loading = 'lazy';
+        if (ev.pos && ev.pos[i]) img.style.objectPosition = ev.pos[i];
+        allPhotos.push({ src: fullSrc, thumb: img, caption: caption, alt: alt });
 
         item.appendChild(img);
         item.addEventListener('click', (function(idx) {
@@ -471,11 +601,42 @@
         })(photoIndex));
 
         grid.appendChild(item);
+        items.push(item);
       }
 
+      grids.push({ ev: ev, items: items });
       section.appendChild(grid);
       root.appendChild(section);
     });
+
+    applyLayout();
+    [phone, tablet].forEach(function(mq) {
+      if (mq.addEventListener) mq.addEventListener('change', applyLayout);
+      else mq.addListener(applyLayout); /* old Safari */
+    });
+
+    /* /fototeca/#mu4 opens the page at that event. The sections and the header are added by script,
+       so the browser cannot do it alone: jump once they exist and again when everything has loaded,
+       unless the visitor has already moved. */
+    var mainEl = document.querySelector('main');
+
+    function jumpToEvent() {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target && root.contains(target)) target.scrollIntoView();
+      return mainEl.scrollTop;
+    }
+
+    if (location.hash) {
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          var y = jumpToEvent();
+          window.addEventListener('load', function() {
+            if (Math.abs(mainEl.scrollTop - y) < 2) jumpToEvent();
+          });
+        }, 0);
+      });
+    }
+    window.addEventListener('hashchange', jumpToEvent);
 
     /* Lightbox */
     var lb      = document.getElementById('lightbox');
@@ -486,44 +647,99 @@
     var lbNext  = document.getElementById('lbNext');
     var curIdx  = 0;
 
+    function reveal(img) { img.classList.add('reveal'); }
+
+    function setRatio(img) {
+      if (img.naturalWidth) lbWrap.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(4));
+    }
+
+    function preload(i) {
+      if (allPhotos[i]) new Image().src = allPhotos[i].src;
+    }
+
+    function enable(btn, on) {
+      if (!on && document.activeElement === btn) lbClose.focus();
+      btn.disabled = !on;
+    }
+
+    /* The thumb shows at once in black and white; the full photo goes on top when it has arrived,
+       and only then the colour comes in. */
     function showPhoto(i) {
       curIdx = i;
       var p = allPhotos[i];
-      lbWrap.innerHTML = '';
-      var img = new Image();
-      img.src = p.src;
-      lbWrap.appendChild(img);
+      var small = new Image();
+      var big = new Image();
+      function current() { return big.parentNode === lbWrap || small.parentNode === lbWrap; }
+
+      lbWrap.textContent = '';
+      setRatio(p.thumb);
+      small.alt = p.alt;
+      small.onload = function() { if (current()) setRatio(small); };
+      small.src = p.thumb.src;
+      lbWrap.appendChild(small);
+
+      big.alt = p.alt;
+      big.onload = function() {
+        if (!current()) return; /* the visitor has already moved on */
+        setRatio(big);
+        lbWrap.appendChild(big);
+        reveal(big);
+        small.alt = '';
+        preload(i + 1);
+        preload(i - 1);
+      };
+      big.onerror = function() { if (current()) reveal(small); };
+      big.src = p.src;
+
       lbCap.textContent = p.caption;
-      lbPrev.style.opacity = i === 0 ? '0.12' : '0.28';
-      lbNext.style.opacity = i === allPhotos.length - 1 ? '0.12' : '0.28';
+      enable(lbPrev, i > 0);
+      enable(lbNext, i < allPhotos.length - 1);
+    }
+
+    function step(d) {
+      if (allPhotos[curIdx + d]) showPhoto(curIdx + d);
     }
 
     function openLightbox(i) {
       showPhoto(i);
       lb.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      clubModal.opened(lb, closeLightbox, { focus: lbClose });
     }
 
     function closeLightbox() {
       lb.classList.remove('open');
-      document.body.style.overflow = '';
+      clubModal.closed(lb);
     }
 
     lbClose.addEventListener('click', closeLightbox);
     lb.addEventListener('click', function(e) { if (e.target === lb) closeLightbox(); });
-    lbPrev.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (curIdx > 0) showPhoto(curIdx - 1);
-    });
-    lbNext.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (curIdx < allPhotos.length - 1) showPhoto(curIdx + 1);
-    });
+    lbPrev.addEventListener('click', function() { step(-1); });
+    lbNext.addEventListener('click', function() { step(1); });
     document.addEventListener('keydown', function(e) {
-      if (!lb.classList.contains('open')) return;
+      if (!clubModal.isTop(lb)) return;
       if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft'  && curIdx > 0) showPhoto(curIdx - 1);
-      if (e.key === 'ArrowRight' && curIdx < allPhotos.length - 1) showPhoto(curIdx + 1);
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+
+    /* Swipe with one finger: left = next, right = previous. With two fingers, or already zoomed in,
+       the gesture belongs to the browser. */
+    var view = window.visualViewport;
+    var touch = null;
+
+    function zoomed() { return !!view && view.scale > 1.02; }
+
+    if (view) view.addEventListener('resize', function() { lb.classList.toggle('zoomed', zoomed()); });
+    lb.addEventListener('touchstart', function(e) {
+      touch = e.touches.length === 1 && !zoomed() ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    lb.addEventListener('touchcancel', function() { touch = null; });
+    lb.addEventListener('touchend', function(e) {
+      if (!touch || e.touches.length) return;
+      var dx = e.changedTouches[0].clientX - touch.x;
+      var dy = e.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
     });
   </script>
 

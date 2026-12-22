@@ -42,7 +42,7 @@ function createHeader() {
       </button>
     </header>
 
-    <nav aria-label="Menu principal" id="main-nav" class="active">
+    <nav aria-label="Menu principal" id="main-nav">
       <ul>
         <li><a href="/eventos/">Eventos</a></li>
         <li><a href="/cinemateca/">Cinemateca</a></li>
@@ -77,15 +77,22 @@ function createFooter() {
     </style>
     <footer>
       <div class="copyright">
-        &copy; 2026 Club Benares.
+        &copy; ${new Date().getFullYear()} Club Benares.
       </div>
       
       <div class="social-icons">
-        <a href="https://www.instagram.com/thebenaresclub" target="_blank" aria-label="Instagram">
-          <i class="fab fa-instagram"></i>
+        <a href="https://www.instagram.com/thebenaresclub" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
         </a>
         <a href="mailto:charlie@thebenaresclub.com" aria-label="Email">
-          <i class="fas fa-envelope"></i>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
         </a>
       </div>
     </footer>
@@ -177,10 +184,59 @@ function initializeNavToggle() {
     });
   });
 
-  // Re-open on resize to desktop
-  window.addEventListener('resize', function() {
-    if (!isMobile()) openNav();
+  // On a phone, a tap outside the header or Escape closes it too
+  document.addEventListener('click', function(e) {
+    if (isMobile() && !(e.target.closest && e.target.closest('#header-container'))) closeNav();
   });
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || !isMobile() || !nav.classList.contains('active')) return;
+    if (nav.contains(document.activeElement)) toggleBtn.focus();
+    closeNav();
+  });
+
+  // Always open on wide screens; closed again when the screen becomes narrow (phone turned upright)
+  let wasMobile = isMobile();
+  window.addEventListener('resize', function() {
+    const mobile = isMobile();
+    if (!mobile) openNav();
+    else if (!wasMobile) closeNav();
+    wasMobile = mobile;
+  });
+}
+
+// =================================
+// SCROLLING
+// =================================
+
+// Only <main> scrolls, so the scrolling keys do nothing until something inside it has the focus.
+// When nothing has the focus yet, the first of those keys gives it to <main>; the browser then scrolls.
+function initializeKeyboardScroll() {
+  const main = document.querySelector('main');
+  if (!main) return;
+  const keys = [' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'];
+
+  window.addEventListener('keydown', function(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || keys.indexOf(e.key) < 0) return;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body) return;
+    if (getComputedStyle(main).overflowY === 'hidden') return; // a window is open
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+  });
+}
+
+// On very low screens (a phone on its side) the footer scrolls with the page instead of staying fixed
+function initializeLowScreenFooter(footerContainer) {
+  const main = document.querySelector('main');
+  if (!main || !window.matchMedia) return;
+  const low = window.matchMedia('(max-height: 500px)');
+  function place() {
+    if (low.matches) main.appendChild(footerContainer);
+    else if (main.contains(footerContainer)) main.after(footerContainer);
+    main.classList.toggle('has-footer', low.matches);
+  }
+  place();
+  if (low.addEventListener) low.addEventListener('change', place);
 }
 
 // =================================
@@ -326,10 +382,12 @@ document.addEventListener('DOMContentLoaded', function() {
     ensureI18n();
   }
 
+  initializeKeyboardScroll();
+
   // Highlight current page — never highlight anything on home "/"
   const currentPath = window.location.pathname;
   if (currentPath !== '/') {
-    document.querySelectorAll('nav a').forEach(link => {
+    document.querySelectorAll('#main-nav a').forEach(link => {
       const href = link.getAttribute('href');
       if (href && href !== '/' && currentPath.startsWith(href)) {
         link.classList.add('active');
@@ -342,6 +400,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (footerContainer) {
     console.log("Footer container found, inserting footer");
     footerContainer.innerHTML = createFooter();
+    initializeLowScreenFooter(footerContainer);
     
     // Add toggle functionality
     const toggleBtn = document.getElementById('shadow-toggle');

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <style>
     main { padding: 0 0 8rem; }
+    main > #footer-container { padding-top: 2rem; }   /* only on low screens, see shared.js */
 
     /* ════════════════════════════════
        LAYOUT
@@ -115,8 +116,6 @@
       pointer-events: none;
       user-select: none;
     }
-
-    .product-grid-wrap.preview .cart-trigger { display: none; }
 
     .product-grid-cover {
       display: none;
@@ -1040,7 +1039,7 @@
             <p class="product-grid-cover-title">Loja em preparação</p>
             <p class="product-grid-cover-sub">Estamos a colocar os produtos.<br>Segue-nos no Instagram para não perderes o lançamento.</p>
             <a class="product-grid-cover-ig" href="https://www.instagram.com/thebenaresclub" target="_blank" rel="noopener">
-              <i class="fab fa-instagram"></i> @thebenaresclub
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @thebenaresclub
             </a>
           </div>
         </div>
@@ -1134,7 +1133,7 @@
             <input class="form-input" id="f-address" type="text" placeholder="Rua de Exemplo, 42">
           </div>
           <div class="form-group full">
-            <label class="form-label" for="f-address2">Complemento (opcional)</label>
+            <label class="form-label" for="f-address2">Andar, porta (opcional)</label>
             <input class="form-input" id="f-address2" type="text" placeholder="Apt 3B">
           </div>
           <div class="form-group">
@@ -1198,7 +1197,7 @@
         price: 18,
         icon: "🎒",
         image: null,
-        description: "Tote bag em algodão orgânico com o logo do Club Benares bordado. Resistente, lavável a máquina, ideal para o dia a dia.",
+        description: "Tote bag em algodão orgânico com o logo do Club Benares bordado. Resistente, lavável à máquina, ideal para o dia a dia.",
         variants: null,
       },
       {
@@ -1214,12 +1213,12 @@
       },
       {
         id: 3,
-        name: "Camiseta .KO Festival",
+        name: "T-shirt .KO Festival",
         category: "Vestuário",
         price: 32,
         icon: "👕",
         image: null,
-        description: "Camiseta 100% algodão com o branding do .KO Lisboa Short-film Championship. Corte unissexo, disponível em vários tamanhos.",
+        description: "T-shirt 100% algodão com o branding do .KO Lisboa Short-film Championship. Corte unissexo, disponível em vários tamanhos.",
         variants: ["S", "M", "L", "XL"],
         variantLabel: "Tamanho",
       },
@@ -1477,6 +1476,10 @@
     });
 
     /* ── Init ── */
+    // while the shop shows its "Loja em preparação" cover (class "preview"), nothing behind it can be used
+    const inPreview = document.getElementById('product-grid-wrap').classList.contains('preview');
+    document.getElementById('product-grid').inert = inPreview;
+    document.getElementById('cart-trigger').style.display = inPreview ? 'none' : '';
     renderGrid();
     renderCart();
     // the short descriptions are cut to 72 characters, so rebuild the grid when the language changes

@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cinemateca | Club Benares</title>
-  <meta name="description" content="As curtas-metragens do Club Benares, para ver: Inexistente, El Artista Comprendido, El Profesor, Jay Gupta e Firefly." />
+  <meta name="description" content="As curtas-metragens do Club Benares: Inexistente, El Artista Comprendido, El Profesor, Jay Gupta e Firefly." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Club Benares" />
   <meta property="og:locale" content="pt_PT" />
   <meta property="og:title" content="Cinemateca | Club Benares" />
-  <meta property="og:description" content="As curtas-metragens do Club Benares, para ver: Inexistente, El Artista Comprendido, El Profesor, Jay Gupta e Firefly." />
+  <meta property="og:description" content="As curtas-metragens do Club Benares: Inexistente, El Artista Comprendido, El Profesor, Jay Gupta e Firefly." />
   <meta property="og:image" content="https://thebenaresclub.com/media/fototeca/full/nl1-05.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/styles.css">
   <style>
     body { background: #000000; }
     main { padding: 0 0 8rem; }
+    main > #footer-container { padding-top: 2rem; }   /* only on low screens, see shared.js */
 
     /* ════════════════════════════════
        VIDEO HERO
@@ -175,20 +176,22 @@
 
     .hero-dots {
       display: flex;
-      gap: 0.45rem;
     }
 
+    /* The line is 2px high; the padding around it is the touch area */
     .hero-dot {
+      box-sizing: content-box;
       width: 28px; height: 2px;
       background: rgba(255,255,255,0.25);
+      background-clip: content-box;
       border: none;
       cursor: pointer;
-      padding: 0;
+      padding: 11px 0.225rem;
       transition: background 0.3s, width 0.3s;
       border-radius: 2px;
     }
     .hero-dot.active {
-      background: rgba(255,255,255,0.85);
+      background-color: rgba(255,255,255,0.85);
       width: 44px;
     }
 
@@ -273,6 +276,7 @@
       overflow-x: auto;
       padding: 0.5rem clamp(1.25rem, 4vw, 3.5rem) 1.5rem;
       scroll-snap-type: x mandatory;
+      scroll-padding-inline: clamp(1.25rem, 4vw, 3.5rem);
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -383,7 +387,7 @@
       color: rgba(255,255,255,0.8);
     }
     .price-badge.free    { color: rgba(80,200,130,0.95); border-color: rgba(80,200,130,0.3); }
-    .price-badge.soon    { color: rgba(255,255,255,0.35); border-color: rgba(255,255,255,0.08); }
+    .price-badge.soon    { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.08); }
 
     /* Watch button (free films in modal) */
     .watch-now-btn {
@@ -409,9 +413,9 @@
     }
     .watch-now-btn.soon:hover { background: rgba(255,255,255,0.08); }
 
-    /* Coming-soon card dim */
-    .film-card.coming-soon .film-card-inner { opacity: 0.65; }
-    .film-card.coming-soon:hover .film-card-inner { opacity: 0.85; }
+    /* Coming-soon card: only the poster is dimmed, the text stays readable */
+    .film-card.coming-soon .film-poster-wrap { opacity: 0.65; transition: opacity 0.3s ease; }
+    .film-card.coming-soon:hover .film-poster-wrap { opacity: 0.85; }
 
     /* Hover info panel */
     .film-hover-panel {
@@ -539,10 +543,11 @@
       justify-content: center;
       padding: 2rem;
       opacity: 0;
+      visibility: hidden;   /* closed: Tab must not reach it */
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.25s ease, visibility 0s 0.25s;
     }
-    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; pointer-events: all; transition: opacity 0.25s ease; }
 
     .modal {
       background: #111111;
@@ -634,7 +639,7 @@
     .purchase-option-detail {
       font-family: var(--font-family);
       font-size: 0.72rem;
-      color: rgba(255,255,255,0.35);
+      color: rgba(255,255,255,0.55);
       margin-bottom: 0.2rem;
     }
 
@@ -679,17 +684,19 @@
       text-align: center; line-height: 1.5;
     }
 
+    /* Sticky, so it stays in view while the window scrolls. The margins add up to no height. */
     .modal-close {
-      position: absolute; top: 1rem; right: 1rem;
-      background: rgba(255,255,255,0.08);
+      position: sticky; top: 1rem;
+      justify-self: end; margin: 1rem 1rem -3rem 0;
+      background: rgba(20,20,20,0.8);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 50%; width: 2rem; height: 2rem;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; color: var(--text-muted);
+      cursor: pointer; color: var(--text-primary);
       font-size: 1rem; line-height: 1;
       transition: background 0.2s, color 0.2s; z-index: 1;
     }
-    .modal-close:hover { background: rgba(255,255,255,0.14); color: var(--text-primary); }
+    .modal-close:hover { background: rgba(60,60,60,0.9); }
 
     /* Action buttons row */
     .modal-actions {
@@ -784,10 +791,17 @@
       display: block;
     }
 
-    /* Fullscreen video mode — player takes the whole modal */
+    /* Player mode: a thin bar (back + X) and the film below it, 16:9, as large as the screen allows */
+    .modal-backdrop.playing { --pad: clamp(0.5rem, 2vw, 2rem); --bar: 2.75rem; padding: var(--pad); }
     .modal.player-fullscreen {
-      grid-template-columns: 1fr;
-      max-width: 1100px;
+      max-width: calc((100vh - 2 * var(--pad) - var(--bar) - 2px) * 16 / 9);
+      max-width: calc((100dvh - 2 * var(--pad) - var(--bar) - 2px) * 16 / 9);
+      max-height: none;
+      overflow: hidden;
+    }
+    .modal.player-fullscreen .modal-close {
+      top: 0.375rem;
+      margin: 0.375rem 0.375rem -2.375rem 0;
     }
     .modal.player-fullscreen .modal-body {
       display: none;
@@ -799,14 +813,8 @@
       flex-direction: column;
     }
     .modal.player-fullscreen .modal-player {
-      flex: 1;
-    }
-    .modal.player-fullscreen .modal-player iframe,
-    .modal.player-fullscreen .modal-player video {
-      aspect-ratio: unset;
-      width: 100%;
-      height: 100%;
-      min-height: 300px;
+      display: flex;
+      flex-direction: column;
     }
     .modal-player-back {
       display: flex;
@@ -820,8 +828,9 @@
       color: var(--text-muted);
       background: rgba(255,255,255,0.05);
       border: none;
-      border-top: 1px solid rgba(255,255,255,0.07);
-      padding: 0.7rem 1rem;
+      padding: 0 1rem;
+      height: var(--bar);
+      order: -1;   /* shown above the film; after it for Tab, so leaving the film lands here */
       cursor: pointer;
       width: 100%;
       transition: color 0.2s, background 0.2s;
@@ -830,6 +839,9 @@
 
     /* ── Responsive ── */
     @media (max-width: 580px) {
+      .ficha-row { flex-direction: column; gap: 0.2rem; }
+      .ficha-val { text-align: left; }
+
       .hero-description { display: none; }
       .video-hero { height: 70vh; min-height: 400px; }
 
@@ -874,7 +886,7 @@
 
       .hero-arrow svg { width: 11px; height: 11px; }
 
-      .hero-dot { width: 14px; }
+      .hero-dot { width: 14px; padding-inline: 5px; }
       .hero-dot.active { width: 22px; }
     }
   </style>
@@ -1002,6 +1014,7 @@
 
   <div id="footer-container"></div>
 
+  <script src="/modal.js"></script>
   <script>
     /*
      * CATÁLOGO DE FILMES
@@ -1009,6 +1022,7 @@
      * trailerVideo   → vídeo local para o hero em loop (ex: "/media/cinemateca/trailers/pather.mp4")
      * trailerUrl     → URL do trailer para o modal: YouTube, Vimeo ou ficheiro .mp4
      * poster         → caminho do poster (ex: "/media/cinemateca/posters/pather.jpg") ou null
+     * posterSmall    → cópia do poster com 600 px de largura, para a lista de filmes
      * rentPrice      → preço de aluguer (ex: "€3,50")
      * rentStripeUrl  → Stripe Payment Link para aluguer
      * buyPrice       → preço de compra (ex: "€9,90")
@@ -1027,8 +1041,9 @@
         director: "Charlie Chaves",
         duration: "Curta-metragem",
         genre: "Drama",
-        description: "Helder visita a antiga casa do seu melhor amigo, Pedro, quem desapareceu há um tempo atrás sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.",
+        description: "Helder visita a antiga casa do seu melhor amigo, Pedro, que desapareceu há algum tempo sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.",
         poster: "/media/cinemateca/posters/inexistente.jpg",
+        posterSmall: "/media/cinemateca/posters-small/inexistente.jpg",
         icon: "🏚️",
         trailerVideo: null,
         trailerUrl: null,
@@ -1054,6 +1069,7 @@
         genre: "Drama",
         description: "Um jovem artista finaliza a sua obra-prima, mas a cada dia que passa, fica mais insatisfeito com o resultado final, por isso decide descartar o seu trabalho. Posteriormente, um crítico de arte encontra a sua obra...",
         poster: "/media/cinemateca/posters/el-artista-comprendido.jpg",
+        posterSmall: "/media/cinemateca/posters-small/el-artista-comprendido.jpg",
         icon: "🎨",
         trailerVideo: null,
         trailerUrl: null,
@@ -1061,7 +1077,7 @@
           "Realização · Produção": "Charlie Chaves",
           "Câmara": "Nityam · Gonçalo Pereira",
           "Som": "Valdir Neves",
-          "Post-produção": "Carlos Calderon",
+          "Pós-produção": "Carlos Calderon",
           "Elenco": "Charlie Chaves · Bruno de Franclieu",
           "País": "Portugal"
         },
@@ -1079,6 +1095,7 @@
         genre: "Drama",
         description: "Em breve mais informações.",
         poster: "/media/cinemateca/posters/el-profesor.png",
+        posterSmall: "/media/cinemateca/posters-small/el-profesor.jpg",
         icon: "📚",
         trailerVideo: null,
         trailerUrl: null,
@@ -1101,6 +1118,7 @@
         genre: "Drama",
         description: "Em breve mais informações.",
         poster: "/media/cinemateca/posters/jay-gupta.jpg",
+        posterSmall: "/media/cinemateca/posters-small/jay-gupta.jpg",
         icon: "🌟",
         trailerVideo: null,
         trailerUrl: null,
@@ -1126,6 +1144,7 @@
         genre: "Drama",
         description: "Realização e câmara num filme de uma só divisão, feito em 48 horas para o 48 Hour Film Project.",
         poster: "/media/cinemateca/posters/firefly.png",
+        posterSmall: "/media/cinemateca/posters-small/firefly.jpg",
         heroImage: "/media/cinemateca/stills/firefly-still1.jpg",
         icon: "✨",
         trailerVideo: null,
@@ -1168,6 +1187,8 @@
     let currentSlide = 0;
     let autoTimer = null;
     const SLIDE_DURATION = 8000;
+    // Films change by themselves until the visitor picks one, and never with "reduce motion" on
+    let autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Build slides
     const slides = films.map((film, i) => {
@@ -1184,7 +1205,6 @@
         video.playsInline = true;
         video.preload = 'metadata';
         video.setAttribute('aria-hidden', 'true');
-        video.addEventListener('ended', () => goTo((currentSlide + 1) % films.length));
         slide.appendChild(video);
       } else {
         const ph = document.createElement('div');
@@ -1220,7 +1240,7 @@
       const dot = document.createElement('button');
       dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
       dot.setAttribute('aria-label', `Ir para filme ${i + 1}`);
-      dot.addEventListener('click', () => goTo(i));
+      dot.addEventListener('click', () => pick(i));
       dotsWrap.appendChild(dot);
     });
 
@@ -1263,9 +1283,32 @@
     function startProgress() {
       progressBar.style.transition = 'none';
       progressBar.style.width = '0%';
+      if (!autoplay) return;
       void progressBar.offsetWidth;
       progressBar.style.transition = `width ${SLIDE_DURATION}ms linear`;
       progressBar.style.width = '100%';
+    }
+
+    // Next film by itself: when the video ends, or after SLIDE_DURATION for a still
+    function scheduleNext() {
+      clearTimeout(autoTimer);
+      const next = () => { if (autoplay) goTo((currentSlide + 1) % films.length); };
+      const video = slides[currentSlide].querySelector('video');
+      if (video) {
+        if (autoplay) video.play().catch(() => {});
+        video.onended = next;
+      } else if (autoplay) {
+        autoTimer = setTimeout(next, SLIDE_DURATION);
+      }
+      startProgress();
+    }
+
+    // Arrows and dots: from here on the visitor is in control
+    function pick(idx) {
+      autoplay = false;
+      clearTimeout(autoTimer);
+      startProgress();
+      goTo(idx);
     }
 
     function goTo(idx) {
@@ -1292,36 +1335,19 @@
       updateHeroContent(films[currentSlide]);
       heroInfoBtn.onclick = () => openModal(films[currentSlide]);
 
-      // Play new video if available
-      const newVideo = slides[currentSlide].querySelector('video');
-      if (newVideo) {
-        newVideo.play().catch(() => {});
-        newVideo.onended = () => goTo((currentSlide + 1) % films.length);
-      } else {
-        autoTimer = setTimeout(() => goTo((currentSlide + 1) % films.length), SLIDE_DURATION);
-      }
-
-      startProgress();
+      scheduleNext();
     }
 
     // Init
     updateHeroContent(films[0]);
     heroInfoBtn.onclick = () => openModal(films[0]);
-
-    const firstVideo = slides[0].querySelector('video');
-    if (firstVideo) {
-      firstVideo.play().catch(() => {});
-      firstVideo.onended = () => goTo(1 % films.length);
-    } else {
-      autoTimer = setTimeout(() => goTo(1 % films.length), SLIDE_DURATION);
-    }
-    startProgress();
+    scheduleNext();
 
     document.getElementById('hero-prev').addEventListener('click', () => {
-      goTo((currentSlide - 1 + films.length) % films.length);
+      pick((currentSlide - 1 + films.length) % films.length);
     });
     document.getElementById('hero-next').addEventListener('click', () => {
-      goTo((currentSlide + 1) % films.length);
+      pick((currentSlide + 1) % films.length);
     });
 
     /* ════════════════════════════════
@@ -1338,7 +1364,7 @@
       card.setAttribute('aria-label', `Ver detalhes de ${film.title}`);
 
       const posterHTML = film.poster
-        ? `<img class="film-poster-img" src="${film.poster}" alt="${film.title}" loading="lazy">`
+        ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${film.title}" loading="lazy">`
         : `<div class="film-poster-placeholder">${film.icon}</div>`;
 
       const badgeHTML = film.free
@@ -1371,7 +1397,9 @@
 
       card.addEventListener('click', () => openModal(film));
       card.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') openModal(film);
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();   // or the same key press also clicks the X, which has the focus by then
+        openModal(film);
       });
       filmRow.appendChild(card);
     });
@@ -1426,6 +1454,7 @@
       posterWrap.style.display = 'none';
       trailerPlayer.classList.add('visible');
       modal.classList.add('player-fullscreen');
+      backdrop.classList.add('playing');
 
       const embedUrl = buildEmbedUrl(film.trailerUrl);
       if (embedUrl) {
@@ -1435,11 +1464,13 @@
         trailerPlayerContent.innerHTML =
           `<video src="${film.trailerUrl}" controls autoplay playsinline></video>`;
       }
+      trailerPlayerBack.focus();   // the button that was pressed is hidden now
     }
 
     function hideTrailer() {
       trailerPlayer.classList.remove('visible');
       modal.classList.remove('player-fullscreen');
+      backdrop.classList.remove('playing');
       trailerPlayerContent.innerHTML = '';
       posterWrap.style.display = '';
     }
@@ -1458,6 +1489,10 @@
         fichaBtn.classList.add('active');
       }
     }
+
+    // Each film has its own address: "El Profesor" -> #el-profesor
+    const slug = film => film.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     function openModal(film) {
       // Reset state
@@ -1559,23 +1594,38 @@
       }
 
       backdrop.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      modalClose.focus();
+      modal.scrollTop = 0;
+      clubModal.opened(backdrop, closeModal, { focus: modalClose, url: '#' + slug(film) });
     }
 
-    trailerPlayerBack.addEventListener('click', hideTrailer);
+    trailerPlayerBack.addEventListener('click', () => {
+      hideTrailer();
+      const watchBtn = document.getElementById('modal-watch-btn');
+      if (watchBtn) watchBtn.focus();
+    });
 
     function closeModal() {
       backdrop.classList.remove('open');
-      document.body.style.overflow = '';
       hideTrailer();
       fichaPanel.classList.remove('visible');
       fichaBtn.classList.remove('active');
+      clubModal.closed(backdrop);
     }
 
     modalClose.addEventListener('click', closeModal);
     backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && clubModal.isTop(backdrop)) closeModal(); });
+
+    // Someone arrives with the address of a film (or goes Forward to it): open it over the plain page
+    function openFromAddress() {
+      const film = films.find(f => '#' + slug(f) === location.hash.toLowerCase());
+      if (!film || clubModal.isTop(backdrop)) return;
+      // after a reload or Forward we are already on the window's own history step
+      if (!(history.state && history.state.clubModal)) history.replaceState(null, '', location.pathname + location.search);
+      openModal(film);
+    }
+    window.addEventListener('hashchange', openFromAddress);
+    openFromAddress();
   </script>
 
   <script src="/shared.js"></script>

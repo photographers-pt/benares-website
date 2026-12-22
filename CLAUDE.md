@@ -14,15 +14,16 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Text, on every main page:** Portuguese is the source. A new or edited sentence needs its `[pt, en, es]` row in `public/i18n-dict.js` to match; names go in the `keep` list.
 - **Text on the home page** is in `data-lang` spans, and in the `POSTS` object for the proposal, crowdfunding and feedback windows. Edit all three languages there.
 - **Checking translations:** `i18n.missing()` in the console lists missing rows, but it ignores `data-lang` text and windows not opened yet, so also look at the page in EN and ES. CSS that sets `display` on `[data-lang]` spans shows all three languages at once.
-- **Photos:** resize them before adding. Cloudflare's limit is 25 MiB per file.
+- **Photos:** resize them, turn them upright and strip the metadata (location) before adding. Cloudflare's limit is 25 MiB per file. Browsers keep `/media/` files for a day (`public/_headers`), so a replaced photo needs a new name to show at once.
+- **Windows that open over a page** use `public/modal.js` (Back button, focus, scroll). Read its header before adding one.
 - **Tab titles:** `Page | Club Benares`, with a bar, not a dash. The home page is just `Club Benares`. `/charlie/` is Charlie's own portfolio and has its own titles.
 - **Menu and header:** `createHeader()` in `public/shared.js`.
 - **Home** (`public/index.html`): the first box has no buttons. Clicking it opens the history window, which holds them. The Join the Club links are in `JOIN_LINKS`.
 - **Eventos:** the `events` list in `public/eventos/index.html`. An action with `url: null` shows as "brevemente". Nothing expires by itself: remove past events by hand and add them to the "Eventos anteriores" strip, which holds the latest six.
-- **Fototeca:** keep the list in date order, newest at the end. The page shows newest first, and the number is the event's place in time. Only Club Benares events: Cinecore (5 Mar 2026) was not ours.
+- **Fototeca:** keep the list in date order, newest at the end. The page shows newest first, and the number is the event's place in time. The grid lays itself out; the steps are in the comment above the list. Only Club Benares events: Cinecore (5 Mar 2026) was not ours.
 - **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
-- **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker.
+- **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker. Keep `/api/*` in `run_worker_first`, or the 404 page answers instead and the sign-up stops.
 - **/surprise:** read `tools/surprise/CLAUDE.md` first.
 
 ## Don't bring back
@@ -41,6 +42,8 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
+- Questions I postponed on 22 Dec 2026, ask me again: the credits of Inexistente ("Antoine" on the poster, "Antonie" on the site; two people missing) and El Artista Comprendido; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
+- Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - WhatsApp and YouTube links are missing in `JOIN_LINKS`.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.

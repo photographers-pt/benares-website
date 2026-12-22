@@ -44,6 +44,10 @@
       ['Idioma', 'Language', 'Idioma'],
       ['Mudar idioma', 'Change language', 'Cambiar idioma'],
       ['Lisboa', 'Lisbon', 'Lisboa'],
+      /* Página 404 */
+      ['Página não encontrada', 'Page not found', 'Página no encontrada'],
+      ['Esta página não existe.', 'This page does not exist.', 'Esta página no existe.'],
+      ['Ir para o início', 'Go to the home page', 'Ir al inicio'],
       ['Email', 'Email', 'Email'],   /* debe ir antes que 'E-mail' (Mercado): ambas variantes se buscan por texto */
 
       /* ═══════════ Portada ═══════════ */
@@ -103,7 +107,7 @@
       ['Detalhes do filme', 'Film details', 'Detalles de la película'],
       ['Curta-metragem', 'Short film', 'Cortometraje'],
       ['Em breve mais informações.', 'More information coming soon.', 'Próximamente más información.'],
-      ['Helder visita a antiga casa do seu melhor amigo, Pedro, quem desapareceu há um tempo atrás sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.',
+      ['Helder visita a antiga casa do seu melhor amigo, Pedro, que desapareceu há algum tempo sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.',
         'Helder visits the old home of his best friend, Pedro, who disappeared some time ago without a trace. Helder’s goal is to rediscover forgotten memories, but he will end up discovering even more.',
         'Helder visita la antigua casa de su mejor amigo, Pedro, que desapareció hace un tiempo sin dejar rastro. El objetivo de Helder es redescubrir recuerdos olvidados, pero acabará descubriendo aún más.'],
       ['Um jovem artista finaliza a sua obra-prima, mas a cada dia que passa, fica mais insatisfeito com o resultado final, por isso decide descartar o seu trabalho. Posteriormente, um crítico de arte encontra a sua obra...',
@@ -125,7 +129,7 @@
       ['País', 'Country', 'País'],
       ['Ano', 'Year', 'Año'],
       ['Câmara', 'Camera', 'Cámara'],
-      ['Post-produção', 'Post-production', 'Posproducción'],
+      ['Pós-produção', 'Post-production', 'Posproducción'],
       ['Direção de Fotografia', 'Cinematography', 'Dirección de fotografía'],
       ['Direção de Arte', 'Art Direction', 'Dirección de arte'],
       ['Assistente de Realização', 'Assistant Director', 'Ayudante de dirección'],
@@ -168,7 +172,8 @@
       ['Séries de eventos', 'Event series', 'Series de eventos'],
       ['Trabalhos de TV', 'TV Work', 'Trabajos de TV'],
       ['A ser adicionados', 'To be added', 'Por añadir'],
-      ['Título do Vídeo', 'Video Title', 'Título del vídeo'],
+      ['Trabalhos em vídeo', 'Video Work', 'Trabajos en vídeo'],
+      ['Charlie Chaves, escritor, realizador e fundador do Club Benares.', 'Charlie Chaves, writer, director and founder of Club Benares.', 'Charlie Chaves, escritor, director y fundador del Club Benares.'],
       ['Vamos trabalhar juntos.', 'Let’s work together.', 'Trabajemos juntos.'],
       ['Olá, espero que estejas bem!', 'Hi, I hope you are well!', '¡Hola, espero que estés bien!'],
       ['Os meus ídolos do cinema e os seus filmes', 'My cinema idols and their films', 'Mis ídolos del cine y sus películas'],
@@ -196,12 +201,12 @@
       ['O Blow-Up do Antonioni é um filme genial. E temos de admitir que o estilo de vida do fotógrafo era o paraíso. Então, bem, também gosto de tirar fotografias... capaz que um dia chego lá haha. -Charlie',
         'Antonioni’s Blow-Up is a brilliant film. And we have to admit that the photographer’s lifestyle was paradise. So, well, I also like taking photos... maybe one day I’ll get there haha. -Charlie',
         'El Blow-Up de Antonioni es una película genial. Y hay que admitir que el estilo de vida del fotógrafo era el paraíso. Así que, bueno, a mí también me gusta sacar fotos... a lo mejor algún día llego a eso jaja. -Charlie'],
-      ['Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Espreita. -Charlie',
-        'I met the addiction when I bought my first camera. Since then I have become hooked on video equipment, on light, on the image and on the endless quest to emulate film in digital. Along this costly journey, I have done some work for clients. Take a look. -Charlie',
-        'Conocí el vicio cuando compré mi primera cámara. Desde entonces me volví adicto al equipo de vídeo, a la luz, a la imagen y a la búsqueda interminable de emular la película en digital. A lo largo de este costoso viaje, hice algunos trabajos para clientes. Echa un vistazo. -Charlie'],
-      ['Televisão é um meio que me fascina pela escala e pela disciplina que exige. Aqui encontras alguns dos trabalhos que fiz para televisão. -Charlie',
-        'Television is a medium that fascinates me for its scale and the discipline it demands. Here you will find some of the work I have done for television. -Charlie',
-        'La televisión es un medio que me fascina por su escala y por la disciplina que exige. Aquí encontrarás algunos de los trabajos que hice para televisión. -Charlie'],
+      ['Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Em breve, alguns deles aqui. -Charlie',
+        'I met the addiction when I bought my first camera. Since then I have become hooked on video equipment, on light, on the image and on the endless quest to emulate film in digital. Along this costly journey, I have done some work for clients. Soon, some of it here. -Charlie',
+        'Conocí el vicio cuando compré mi primera cámara. Desde entonces me volví adicto al equipo de vídeo, a la luz, a la imagen y a la búsqueda interminable de emular la película en digital. A lo largo de este costoso viaje, hice algunos trabajos para clientes. Pronto, algunos de ellos aquí. -Charlie'],
+      ['Televisão é um meio que me fascina pela escala e pela disciplina que exige. Em breve, alguns dos meus trabalhos aqui. -Charlie',
+        'Television is a medium that fascinates me for its scale and the discipline it demands. Soon, some of my work here. -Charlie',
+        'La televisión es un medio que me fascina por su escala y por la disciplina que exige. Pronto, algunos de mis trabajos aquí. -Charlie'],
       ['Nasci a 6 de junho de 2004 e cresci na Guatemala, uma realidade muito diferente de Lisboa onde vivo hoje. As pessoas, os lugares e as experiências desses anos continuam presentes na forma como escrevo e conto histórias.',
         'I was born on 6 June 2004 and grew up in Guatemala, a reality very different from Lisbon, where I live today. The people, the places and the experiences of those years remain present in the way I write and tell stories.',
         'Nací el 6 de junio de 2004 y crecí en Guatemala, una realidad muy diferente de Lisboa, donde vivo hoy. Las personas, los lugares y las experiencias de esos años siguen presentes en la forma en que escribo y cuento historias.'],
@@ -235,7 +240,6 @@
 
       /* ═══════════ Subsitio de Charlie (/charlie/*) y otras páginas ═══════════ */
       ['Ver mais', 'See more', 'Ver más'],
-      ['Lisboa, desde 2023', 'Lisbon, since 2023', 'Lisboa, desde 2023'],
       ['Fazemos cinema.', 'We make cinema.', 'Hacemos cine.'],
       ['Em Lisboa.', 'In Lisbon.', 'En Lisboa.'],
       ['Visitar o Club', 'Visit the Club', 'Visitar el Club'],
@@ -294,6 +298,11 @@
       ['Erro de ligação. Tenta de novo.', 'Connection error. Please try again.', 'Error de conexión. Inténtalo de nuevo.'],
       ['Email inválido', 'Invalid email', 'Email no válido'],
       ['Pedido inválido', 'Invalid request', 'Solicitud no válida'],
+      ['Escreve o teu email.', 'Enter your email.', 'Escribe tu email.'],
+      ['Algo falhou. Recarrega a página e tenta de novo.', 'Something went wrong. Reload the page and try again.', 'Algo ha fallado. Recarga la página e inténtalo de nuevo.'],
+      ['Não conseguimos inscrever este email. Escreve-nos.', 'We couldn’t sign up this email. Write to us.', 'No hemos podido suscribir este email. Escríbenos.'],
+      ['Confirma no email que te enviámos.', 'Confirm in the email we sent you.', 'Confírmalo en el email que te hemos enviado.'],
+      ['Subscrito! Obrigado.', 'Subscribed! Thank you.', '¡Suscrito! Gracias.'],
 
       /* ═══════════ Eventos ═══════════ */
       ['Agenda', 'Schedule', 'Agenda'],
@@ -355,15 +364,15 @@
       ['Vestuário', 'Clothing', 'Ropa'],
       ['Publicação', 'Publication', 'Publicación'],
       ['Poster Inexistente', 'Inexistente Poster', 'Póster Inexistente'],
-      ['Camiseta .KO Festival', '.KO Festival T-shirt', 'Camiseta .KO Festival'],
+      ['T-shirt .KO Festival', '.KO Festival T-shirt', 'Camiseta .KO Festival'],
       ['Diário de Produção', 'Production Diary', 'Diario de producción'],
-      ['Tote bag em algodão orgânico com o logo do Club Benares bordado. Resistente, lavável a máquina, ideal para o dia a dia.',
+      ['Tote bag em algodão orgânico com o logo do Club Benares bordado. Resistente, lavável à máquina, ideal para o dia a dia.',
         'Organic cotton tote bag with the Club Benares logo embroidered on it. Sturdy, machine washable, ideal for everyday use.',
         'Tote bag de algodón orgánico con el logo del Club Benares bordado. Resistente, lavable a máquina, ideal para el día a día.'],
       ['Impressão de alta qualidade do poster oficial de Inexistente (2023). Papel 200g, acabamento mate. Entregue em tubo de cartão.',
         'High-quality print of the official Inexistente (2023) poster. 200g paper, matte finish. Delivered in a cardboard tube.',
         'Impresión de alta calidad del póster oficial de Inexistente (2023). Papel de 200 g, acabado mate. Se entrega en tubo de cartón.'],
-      ['Camiseta 100% algodão com o branding do .KO Lisboa Short-film Championship. Corte unissexo, disponível em vários tamanhos.',
+      ['T-shirt 100% algodão com o branding do .KO Lisboa Short-film Championship. Corte unissexo, disponível em vários tamanhos.',
         '100% cotton T-shirt with the .KO Lisboa Short-film Championship branding. Unisex cut, available in several sizes.',
         'Camiseta 100% algodón con el branding del .KO Lisboa Short-film Championship. Corte unisex, disponible en varias tallas.'],
       ['Primeira edição do nosso zine sobre o processo de criação de Inexistente. Fotografias de rodagem, storyboards e textos dos realizadores. Edição limitada.',
@@ -376,6 +385,7 @@
         'Follow us on Instagram so you don’t miss the launch.',
         'Síguenos en Instagram para no perderte el lanzamiento.'],
       ['Tamanho', 'Size', 'Talla'],
+      ['Formato', 'Format', 'Formato'],
       ['Quantidade', 'Quantity', 'Cantidad'],
       ['Adicionar ao carrinho', 'Add to cart', 'Añadir al carrito'],
       ['O teu carrinho está vazio.', 'Your cart is empty.', 'Tu carrito está vacío.'],
@@ -389,7 +399,7 @@
       ['Telefone (opcional)', 'Phone (optional)', 'Teléfono (opcional)'],
       ['Endereço de entrega', 'Shipping address', 'Dirección de entrega'],
       ['Morada', 'Address', 'Dirección'],
-      ['Complemento (opcional)', 'Apartment, suite (optional)', 'Complemento (opcional)'],
+      ['Andar, porta (opcional)', 'Floor, apartment (optional)', 'Piso, puerta (opcional)'],
       ['Cidade', 'City', 'Ciudad'],
       ['Código postal', 'Postal code', 'Código postal'],
       ['Espanha', 'Spain', 'España'],
@@ -429,6 +439,7 @@
           return m[1] + ' ' + ({ pt: one ? 'foto' : 'fotos', en: one ? 'photo' : 'photos', es: 'foto' + (one ? '' : 's') })[lang];
       } },
       /* Atributos accesibles con parte variable */
+      { re: /^Foto (\d+) de (\d+)$/, t: ['Foto $1 de $2', 'Photo $1 of $2', 'Foto $1 de $2'] },
       { re: /^Ir para filme (\d+)$/, t: ['Ir para filme $1', 'Go to film $1', 'Ir a la película $1'] },
       { re: /^Ver detalhes de (.+)$/, fn: function (m, lang, tr) {
           return ({ pt: 'Ver detalhes de ', en: 'View details of ', es: 'Ver detalles de ' })[lang] + tr(m[1]);
@@ -447,12 +458,12 @@
     ],
 
     /* Patrones que se dejan igual (p. ej. pies de foto numerados: "Madalena M. #3") */
-    keepRe: [/^[^#]+ #\d+$/],
+    keepRe: [/^[^#]+ #\d+$/, /^© \d{4} Club Benares\.$/],
 
     /* Se dejan igual en los tres idiomas (marcas, nombres propios, títulos originales) */
     keep: [
       // marca y secciones
-      'Charlie Chaves', 'Charlie', 'Chaves', 'The Benares Club', 'Club Benares', '© 2026 Club Benares.', '.KO', 'PT', 'EN', 'ES',
+      'Charlie Chaves', 'Charlie', 'Chaves', 'The Benares Club', 'Club Benares', '.KO', 'PT', 'EN', 'ES',
       'Instagram', 'YouTube', 'Email', 'Newsletter', 'Newsletter!', 'MB Way', 'PayPal', 'Subtotal', 'Total', 'Stripe', 'Drama', 'Portugal', 'Suspense',
       'Bio', 'Blog', 'Cine Club', 'Daily Life', 'Editorial', 'Workshop', 'The Band', 'The Team', 'Portfolio', 'Networking', 'Festival', 'Film Festivals',
       'Join the Club', 'Open Call', 'Crowdfunding', 'Feedback',

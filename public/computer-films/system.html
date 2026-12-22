@@ -579,14 +579,15 @@
         .system-icon {
             width: 16px;
             height: 16px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 2px;
+            fill: currentColor;
+            stroke: currentColor;
+            color: rgba(255, 255, 255, 0.8);
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: color 0.2s ease;
         }
 
         .system-icon:hover {
-            background: white;
+            color: white;
         }
 
         /* Clock */
@@ -692,9 +693,9 @@
         <div class="task-items" id="task-items"></div>
         <div class="system-tray">
             <div class="system-icons">
-                <div class="system-icon" style="background: url('icons/volume.png') center/contain no-repeat;"></div>
-                <div class="system-icon" style="background: url('icons/network-small.png') center/contain no-repeat;"></div>
-                <div class="system-icon" style="background: url('icons/battery.png') center/contain no-repeat;"></div>
+                <svg class="system-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10l-3.5-3H2z"/><path d="M10 5.5a3.5 3.5 0 0 1 0 5M12 3.5a6 6 0 0 1 0 9" fill="none"/></svg>
+                <svg class="system-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 10h2v4H2zM6 7h2v7H6zM10 4.5h2V14h-2zM14 2h1.5v12H14z"/></svg>
+                <svg class="system-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5h11v6h-11zM12.5 7H15v2h-2.5" fill="none"/><path d="M3 6.5h7v3H3z"/></svg>
             </div>
             <div class="clock" id="clock">12:00 PM</div>
         </div>

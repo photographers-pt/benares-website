@@ -240,14 +240,14 @@
     st.id = 'i18n-style';
     st.textContent =
       '.lang-switch{display:inline-flex;align-items:stretch;border:1px solid rgba(240,232,216,.22);border-radius:4px;overflow:hidden;background:rgba(0,0,0,.35);z-index:50}' +
-      '.lang-switch .lang-opt{font-family:inherit;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1;color:rgba(240,232,216,.6);background:transparent;border:0;padding:.4rem .5rem;cursor:pointer;transition:color .2s,background .2s}' +
+      '.lang-switch .lang-opt{font-family:inherit;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1;color:rgba(240,232,216,.6);background:transparent;border:0;padding:.6rem .5rem;cursor:pointer;transition:color .2s,background .2s}' +
       '.lang-switch .lang-opt+.lang-opt{border-left:1px solid rgba(240,232,216,.14)}' +
       '.lang-switch .lang-opt:hover{color:rgba(240,232,216,.98)}' +
       '.lang-switch .lang-opt[aria-pressed="true"]{color:#000;background:#f0e8d8;cursor:default}' +
       '.lang-switch .lang-opt:focus-visible{outline:2px solid #f0e8d8;outline-offset:-2px}' +
       '.lang-switch--header{position:absolute;right:calc(1rem + 36px + .5rem);top:50%;transform:translateY(-50%)}' +
       '@media (max-width:560px){.lang-switch--header{right:auto;left:1rem}}' +   // el logo va centrado: en móvil el selector pasa a la izquierda para no taparlo
-      '@media (max-width:340px){.lang-switch .lang-opt{padding:.38rem .36rem;font-size:.56rem;letter-spacing:.08em}}' +
+      '@media (max-width:340px){.lang-switch .lang-opt{padding:.6rem .36rem;font-size:.56rem;letter-spacing:.08em}}' +
       '.lang-switch--floating{position:fixed;top:.75rem;right:.75rem}';
     (document.head || document.documentElement).appendChild(st);
   }

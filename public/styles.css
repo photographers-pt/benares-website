@@ -5,7 +5,7 @@
   --bg-hover: rgba(255, 248, 238, 0.13);
   --text-primary: #f0e8d8;
   --text-secondary: rgba(240, 232, 216, 0.58);
-  --text-muted: rgba(240, 232, 216, 0.32);
+  --text-muted: rgba(240, 232, 216, 0.52); /* 4.5:1 or more on the dark surfaces: small text must stay readable */
   --border: rgba(255, 248, 238, 0.10);
   --border-strong: rgba(255, 248, 238, 0.22);
   --glass-blur: none;
@@ -23,16 +23,20 @@
 
 @font-face {
   font-family: 'Montserrat';
-  src: url('./media/fontes/Montserrat-VariableFont_wght.ttf') format('truetype');
+  /* Latin subset of the .ttf next to it. To change the characters, make a new file with a new name:
+     browsers keep this one for a year (see _headers) */
+  src: url('./media/fontes/Montserrat-latin-v1.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Montserrat';
-  src: url('./media/fontes/Montserrat-Italic-VariableFont_wght.ttf') format('truetype');
+  src: url('./media/fontes/Montserrat-Italic-latin-v1.woff2') format('woff2');
   font-weight: 100 900;
   font-style: italic;
+  font-display: swap;
 }
 
 @font-face {
@@ -41,6 +45,7 @@
        url('./fuentes/Extenda30Deca.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -85,6 +90,7 @@ html {
 
 html, body {
   height: 100vh;
+  height: 100dvh; /* the visible height: on phones 100vh runs behind the browser's bar */
   margin: 0;
   padding: 0;
   overflow-x: hidden;
@@ -100,6 +106,13 @@ body {
   display: grid;
   grid-template-rows: auto 1fr auto; /* header-container, main, footer */
   min-height: 100vh; /* Changed from height to min-height */
+  min-height: 100dvh;
+}
+
+/* Out of the grid, or it takes the first row and pushes a gap between menu and page */
+#grain {
+  position: fixed;
+  pointer-events: none;
 }
 
 main {
@@ -111,9 +124,16 @@ main {
   min-height: 0; /* Critical: allows content to shrink on ANY screen */
 }
 
+/* Low screens: shared.js moves the footer to the end of main, so main's bottom space must not be under it */
+main.has-footer { padding-bottom: 0; }
+main > #footer-container { align-self: stretch; width: 100%; margin-top: auto; flex-shrink: 0; }
+
+main:focus { outline: none; } /* focused by shared.js so the keyboard can scroll it */
+
 /* HEADER CONTAINER */
 #header-container {
   position: relative;
+  min-height: 55px; /* the header's height, so the page does not jump when it is inserted */
 }
 
 /* HEADER */
@@ -202,6 +222,13 @@ nav.active {
   max-height: 200px;
   opacity: 1;
 }
+
+/* Closed menu: Tab must not reach its links */
+#main-nav {
+  visibility: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease, visibility 0.3s;
+}
+#main-nav.active { visibility: visible; }
 
 nav ul {
   display: flex;
@@ -341,13 +368,17 @@ footer .copyright {
 
 .social-icons {
   position: absolute;
-  right: 1rem;
+  right: 0.5rem;
   display: flex;
-  gap: 1rem;
   align-items: center;
 }
 
 .social-icons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 38px;
   color: var(--accent-color);
   font-size: 1rem;
   transition: color 0.3s ease, text-shadow 0.3s ease;
@@ -1551,14 +1582,9 @@ body.bg-contactos { background-image: url("media/B04\ Noticias.png"); }
     letter-spacing: 0.08em;
   }
 
-  /* ── Footer: stack vertically ── */
-  footer {
-    flex-direction: column;
-    text-align: center;
-    padding: 1.25rem 1.5rem;
-    gap: 0.75rem;
-    min-height: auto;
-  }
+  /* ── Footer: one row, room for the thumb ── */
+  footer { min-height: 48px; }
+  .social-icons a { height: 44px; }
 
   .footer-controls { justify-content: center; }
 
@@ -1693,6 +1719,16 @@ body.bg-contactos { background-image: url("media/B04\ Noticias.png"); }
   z-index: 1;
 }
 
+/* Shade behind the title, so it reads over light photos too */
+.page-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 95% at 12% 78%, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.5) 45%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
 /* Photo — covers the box, centred */
 .page-banner-img {
   width: 100%;
@@ -1738,7 +1774,8 @@ body.bg-contactos { background-image: url("media/B04\ Noticias.png"); }
   font-size: 0.65rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: rgba(240, 232, 216, 0.5);
+  color: rgba(240, 232, 216, 0.85);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 1px 14px rgba(0, 0, 0, 0.9);
   margin-bottom: 0.6rem;
 }
 .page-banner-heading {

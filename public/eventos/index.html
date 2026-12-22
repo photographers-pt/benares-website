@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <style>
     main { padding: 0 0 8rem; }
+    main > #footer-container { padding-top: 2rem; }   /* only on low screens, see shared.js */
 
     .container {
       max-width: 860px;
@@ -238,7 +239,7 @@
     .btn-ticket.is-soon:hover, .event-modal-cta.is-soon:hover { background: transparent; transform: none; }
     .btn-ticket.is-soon { padding: calc(0.5rem - 1px) calc(0.95rem - 1px); }
     .event-modal-cta.is-soon { padding: calc(0.75rem - 1px) calc(1.5rem - 1px); }
-    .is-soon small { font-size: 0.56rem; font-weight: 600; letter-spacing: 0.12em; opacity: 0.75; }
+    .is-soon small { font-size: 0.56rem; font-weight: 600; letter-spacing: 0.12em; }
 
     /* ── Event row — clickable ── */
     .event-row {
@@ -308,18 +309,24 @@
 
     .event-modal-close {
       position: absolute;
-      top: 0.75rem; right: 0.85rem;
-      background: transparent;
+      top: 0.75rem; right: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.6);
       border: none;
-      color: var(--text-muted);
+      border-radius: 50%;
+      color: var(--text-primary);
       font-size: 1.6rem;
       line-height: 1;
       cursor: pointer;
-      padding: 0.2rem 0.4rem;
+      padding: 0;
       z-index: 1;
-      transition: color 0.2s;
+      transition: background 0.2s;
     }
-    .event-modal-close:hover { color: var(--text-primary); }
+    .event-modal-close:hover { background: rgba(0, 0, 0, 0.85); }
 
     .event-modal-img-wrap {
       width: 100%;
@@ -333,6 +340,7 @@
       height: 6px;
       background: var(--border);
     }
+    .event-modal-img-wrap.no-image .event-modal-img { display: none; }
     .event-modal-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .event-modal-body {
@@ -396,7 +404,7 @@
       font-family: var(--font-family);
       font-size: 0.9rem;
       line-height: 1.75;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       margin: 0;
     }
 
@@ -530,7 +538,7 @@
 
   <main>
     <div class="page-banner">
-      <img src="/media/banners/eventos.png" alt="" class="page-banner-img">
+      <img src="/media/banners/eventos.jpg" alt="" class="page-banner-img">
       <div class="page-banner-title">
         <span class="page-banner-eyebrow">The Benares Club</span>
         <h1 class="page-banner-heading">Eventos</h1>
@@ -552,7 +560,7 @@
             <p class="event-list-cover-title">Agenda em preparação</p>
             <p class="event-list-cover-sub">Estamos a confirmar as datas dos próximos eventos.<br>Segue-nos no Instagram para não perderes nenhum anúncio.</p>
             <a class="event-list-cover-ig" href="https://www.instagram.com/thebenaresclub" target="_blank" rel="noopener">
-              <i class="fab fa-instagram"></i> @thebenaresclub
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> @thebenaresclub
             </a>
           </div>
         </div>
@@ -565,12 +573,12 @@
           <h2 class="section-title">Eventos anteriores</h2>
         </div>
         <ul class="past-grid">
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/sfn-01.jpg" alt="Night Lounge #5 · 10 Dez 2026" loading="lazy"></span><span class="past-name">Night Lounge #5</span><span class="past-date">10 Dez 2026</span></a></li>
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/mu5-01.jpg" style="--z:1.25" alt="MashUp #5 · 07 Mai 2026" loading="lazy"></span><span class="past-name">MashUp #5</span><span class="past-date">07 Mai 2026</span></a></li>
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/mu4-01.jpg" style="--z:1.25" alt="MashUp #4 · 16 Mar 2026" loading="lazy"></span><span class="past-name">MashUp #4</span><span class="past-date">16 Mar 2026</span></a></li>
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/mu3-02.jpg" style="--z:1.07" alt="MashUp #3 · 05 Dez 2025" loading="lazy"></span><span class="past-name">MashUp #3</span><span class="past-date">05 Dez 2025</span></a></li>
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/mu2-01.jpg" alt="MashUp #2 · 27 Nov 2025" loading="lazy"></span><span class="past-name">MashUp #2</span><span class="past-date">27 Nov 2025</span></a></li>
-          <li><a class="past-item" href="/fototeca/"><span class="past-photo"><img src="/media/fototeca/thumb/nl4-01.jpg" alt="Night Lounge #4 · 15 Nov 2025" loading="lazy"></span><span class="past-name">Night Lounge #4</span><span class="past-date">15 Nov 2025</span></a></li>
+          <li><a class="past-item" href="/fototeca/#sfn"><span class="past-photo"><img src="/media/fototeca/thumb/sfn-01.jpg" alt="Night Lounge #5 · 10 Dez 2026" loading="lazy"></span><span class="past-name">Night Lounge #5</span><span class="past-date">10 Dez 2026</span></a></li>
+          <li><a class="past-item" href="/fototeca/#mu5"><span class="past-photo"><img src="/media/fototeca/thumb/mu5-01.jpg" style="--z:1.25" alt="MashUp #5 · 07 Mai 2026" loading="lazy"></span><span class="past-name">MashUp #5</span><span class="past-date">07 Mai 2026</span></a></li>
+          <li><a class="past-item" href="/fototeca/#mu4"><span class="past-photo"><img src="/media/fototeca/thumb/mu4-01.jpg" style="--z:1.25" alt="MashUp #4 · 16 Mar 2026" loading="lazy"></span><span class="past-name">MashUp #4</span><span class="past-date">16 Mar 2026</span></a></li>
+          <li><a class="past-item" href="/fototeca/#mu3"><span class="past-photo"><img src="/media/fototeca/thumb/mu3-02.jpg" style="--z:1.07" alt="MashUp #3 · 05 Dez 2025" loading="lazy"></span><span class="past-name">MashUp #3</span><span class="past-date">05 Dez 2025</span></a></li>
+          <li><a class="past-item" href="/fototeca/#mu2"><span class="past-photo"><img src="/media/fototeca/thumb/mu2-01.jpg" style="--z:1.05" alt="MashUp #2 · 27 Nov 2025" loading="lazy"></span><span class="past-name">MashUp #2</span><span class="past-date">27 Nov 2025</span></a></li>
+          <li><a class="past-item" href="/fototeca/#nl4"><span class="past-photo"><img src="/media/fototeca/thumb/nl4-01.jpg" alt="Night Lounge #4 · 15 Nov 2025" loading="lazy"></span><span class="past-name">Night Lounge #4</span><span class="past-date">15 Nov 2025</span></a></li>
         </ul>
         <a class="past-all" href="/fototeca/">Ver todas as fotos →</a>
       </section>
@@ -578,10 +586,10 @@
   </main>
 
   <!-- Event detail modal -->
-  <div id="event-modal" class="event-modal" hidden aria-modal="true" role="dialog">
+  <div id="event-modal" class="event-modal" hidden aria-modal="true" role="dialog" aria-labelledby="event-modal-title">
     <div class="event-modal-backdrop"></div>
     <div class="event-modal-panel">
-      <button class="event-modal-close" aria-label="Fechar">&times;</button>
+      <button type="button" class="event-modal-close" aria-label="Fechar">&times;</button>
       <div id="event-modal-img-wrap" class="event-modal-img-wrap no-image">
         <img id="event-modal-img" class="event-modal-img" src="" alt="">
       </div>
@@ -612,6 +620,7 @@
 
   <div id="footer-container"></div>
 
+  <script src="/modal.js"></script>
   <script>
     /*
      * ═══════════════════════════════════════════
@@ -633,7 +642,7 @@
      *    description: "Descrição...",      ← texto completo que aparece no modal
      *    image:       "/media/...",        ← foto de capa (ou null)
      *    price:       "Entrada livre",     ← "Entrada livre" / "5€" / "10€ · Eventbrite"
-     *    free:        true,                ← true = verde no preço
+     *    free:        true,                ← true = verde no preço (e sem a palavra "Entrada:" antes)
      *    actions: [                         ← botões (aparecem na lista e no modal)
      *      { short: "Meetup",     label: "Confirmar presença no Meetup", url: "https://www.meetup.com/..." },
      *      { short: "Eventbrite", label: "Reservar no Eventbrite",       url: "https://www.eventbrite.com/e/..." },
@@ -668,7 +677,7 @@
           <p class="cooking-state-title">Cooking in progress</p>
           <p class="cooking-state-sub">Estamos a preparar os próximos eventos.<br>Segue-nos no Instagram para não perderes nenhum anúncio.</p>
           <a class="cooking-state-ig" href="https://www.instagram.com/thebenaresclub" target="_blank" rel="noopener">
-            <i class="fab fa-instagram"></i> @thebenaresclub
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> @thebenaresclub
           </a>
         </div>
       `;
@@ -719,7 +728,7 @@
         `;
 
         row.addEventListener('click', () => openEventModal(ev));
-        row.addEventListener('keydown', e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) openEventModal(ev); });
+        row.addEventListener('keydown', e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEventModal(ev); } });
         list.appendChild(row);
       });
     }
@@ -742,6 +751,7 @@
         img.src = ev.image;
         imgWrap.classList.remove('no-image');
       } else {
+        img.removeAttribute('src');
         imgWrap.classList.add('no-image');
       }
 
@@ -760,7 +770,7 @@
       desc.textContent = ev.description || '';
 
       if (ev.price) {
-        price.innerHTML = `Entrada: <strong>${ev.price}</strong>`;
+        price.innerHTML = `${ev.free ? '' : 'Entrada: '}<strong>${ev.price}</strong>`;
         price.style.display = '';
       } else {
         price.style.display = 'none';
@@ -773,12 +783,13 @@
       actionsBox.hidden = actions.length === 0;
 
       modal.removeAttribute('hidden');
-      document.body.style.overflow = 'hidden';
+      clubModal.opened(modal, closeEventModal, { focus: modal.querySelector('.event-modal-close') });
     }
 
     function closeEventModal() {
-      document.getElementById('event-modal').setAttribute('hidden', '');
-      document.body.style.overflow = '';
+      const modal = document.getElementById('event-modal');
+      modal.setAttribute('hidden', '');
+      clubModal.closed(modal);
     }
 
     document.getElementById('event-modal').addEventListener('click', function(e) {
@@ -788,7 +799,7 @@
       }
     });
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeEventModal();
+      if (e.key === 'Escape' && clubModal.isTop(document.getElementById('event-modal'))) closeEventModal();
     });
   </script>
 

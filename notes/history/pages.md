@@ -50,3 +50,13 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 
 ## Cinemateca
 - 2026-10-04 `96df41d`: Firefly synopsis, cast, running time, venue and YouTube link.
+
+## Full check, December 2026
+- 2026-12-22: the whole site was checked (87 separate findings) and everything that did not need a decision was fixed. The version before it is `5f45dab`.
+- Everywhere: the footer icons were invisible because no page loads Font Awesome; they are inline SVG now. The phone menu no longer flashes open on load. Montserrat is a small woff2 (the old ttf files stay for old pages). New `404.html`, `sitemap.xml` and `_headers` (caching, and noindex for the old test pages).
+- `modal.js` is new and shared by Home, Eventos, Fototeca, Cinemateca and Charlie's portfolio. Known limit: Back and then Forward does not reopen a window, except in Cinemateca.
+- Home: lighter photos in `/media/home/`, an X that stays visible, a feedback form that keeps what was typed and shows its errors.
+- Fototeca: nine sideways photos turned, two exact repeats removed from MashUp #2 (files after them renumbered), a layout without holes, swipe and arrows on phones, and a link per event (`/fototeca/#mu5`).
+- Cinemateca: the player fills the window, and each film has its own link (`/cinemateca/#firefly`).
+- Newsletter: the Worker answers with short codes and the page translates them. Someone who had left the list gets a confirmation email from Mailchimp. Tested with a fake Mailchimp only.
+- Left out on purpose: deleting old test pages and unused photos (about 450 MB), and a rate limit for `/api/subscribe`, which is set in the Cloudflare dashboard.

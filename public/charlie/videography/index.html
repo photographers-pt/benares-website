@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Charlie Chaves · Videografia</title>
+  <meta name="description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Club Benares" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:title" content="Charlie Chaves · Videografia" />
+  <meta property="og:description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:image" content="https://thebenaresclub.com/Imagenes/Charlie%20Portfolio/Charlie%20Portrait%20%231.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap">
@@ -13,7 +21,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background: #fff; color: var(--ink); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; min-height: 100vh; }
     footer { background: #fff !important; border-top: 1px solid #e0e0e0 !important; }
-    footer a { color: #aaa !important; }
+    footer a, footer .copyright { color: #767676 !important; }
     header { background-color: #fff !important; border-bottom: 1px solid #e0e0e0 !important; }
     nav { background-color: #f5f5f5 !important; border-bottom: 1px solid #e0e0e0 !important; }
     .nav-toggle { background: rgba(0,0,0,0.06) !important; border-color: rgba(0,0,0,0.15) !important; color: #111 !important; }
@@ -27,10 +35,11 @@
     .ch-hero-right { text-align: right; }
     .ch-hero-year { font-size: 0.55rem; color: var(--ink3); letter-spacing: 0.1em; display: block; margin-bottom: 0.15rem; }
 
-    .ch-bar-nav { display: flex; align-items: center; padding: 0 2.5rem; background: #f5f5f5; border-bottom: 1px solid #e0e0e0; overflow-x: auto; scrollbar-width: none; }
+    .ch-bar-nav { max-height: none; opacity: 1; display: flex; flex-shrink: 0; align-items: center; padding: 0 2.5rem; background: #f5f5f5; border-bottom: 1px solid #e0e0e0; overflow-x: auto; scrollbar-width: none; }
     .ch-bar-nav::-webkit-scrollbar { display: none; }
     .ch-bar-nav-item { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: #777; padding: 1rem 1.2rem; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color 0.15s, border-color 0.15s; display: inline-flex; align-items: center; }
     .ch-bar-nav-item:hover { color: #111; }
+    .ch-bar-nav-item, .ch-bar-nav-item:hover, .ch-bar-nav-item.active { background: none; border-radius: 0; box-shadow: none; text-shadow: none; transform: none; }
     .ch-bar-nav-item.active { color: var(--g); border-bottom-color: var(--g); font-weight: 600; }
 
     .sec-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--g); }
@@ -49,6 +58,8 @@
     .vid-info { padding: 1rem 1.2rem 1.4rem; }
     .vid-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: #111; letter-spacing: 0.02em; margin-bottom: 0.3rem; }
     .vid-meta { font-size: 0.65rem; color: #555; letter-spacing: 0.08em; text-transform: uppercase; }
+    .vid-soon { grid-column: 1 / -1; cursor: default; padding: 1.4rem 2.5rem 1.8rem; }
+    .vid-soon .vid-title { margin-top: 0.3rem; }
     .vid-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 2.5rem; border-bottom: 1px solid #e0e0e0; }
     @media (max-width: 580px) {
       .ch-hero { padding: 2rem 1.5rem 1.5rem; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
@@ -70,8 +81,8 @@
     <nav class="ch-bar-nav">
         <a class="ch-bar-nav-item" href="/charlie/">Cinema</a>
         <a class="ch-bar-nav-item" href="/charlie/cineclub/">Cine Club</a>
-        <a class="ch-bar-nav-item" href="/charlie/photography/">Photography</a>
-        <a class="ch-bar-nav-item active" href="/charlie/videography/">Videography</a>
+        <a class="ch-bar-nav-item" href="/charlie/photography/">Fotografia</a>
+        <a class="ch-bar-nav-item active" href="/charlie/videography/">Videografia</a>
         <a class="ch-bar-nav-item" href="/charlie/daily/">Daily Life</a>
     </nav>
 
@@ -80,75 +91,14 @@
     </div>
 
     <div class="sec-desc">
-      <p>Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Espreita. -Charlie</p>
+      <p>Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Em breve, alguns deles aqui. -Charlie</p>
     </div>
 
     <div class="vid-grid">
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 1</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
-      </div>
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 2</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
-      </div>
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 3</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
-      </div>
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 4</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
-      </div>
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 5</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
-      </div>
-      <div class="vid-card">
-        <div class="vid-thumb placeholder">
-          <div class="vid-play">
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-        <div class="vid-info">
-          <p class="vid-title placeholder">TÍTULO DO VÍDEO 6</p>
-          <p class="vid-meta placeholder">Ano · Género · Cliente</p>
-        </div>
+      <div class="vid-card vid-soon">
+        <p class="vid-meta">Em breve</p>
+        <p class="vid-title">Trabalhos em vídeo</p>
+        <p class="vid-meta">A ser adicionados</p>
       </div>
     </div>
   </main>

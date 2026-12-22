@@ -3,7 +3,7 @@ export default {
     const url = new URL(request.url);
 
     // Handle newsletter subscription
-    if (url.pathname === '/api/subscribe' && request.method === 'POST') {
+    if (url.pathname === '/api/subscribe') {
       return handleSubscribe(request, env);
     }
 
@@ -163,46 +163,88 @@ async function withRange(request, res) {
   return new Response(buf.slice(start, end + 1), { status: 206, headers });
 }
 
+/* ──────────────────────────────────────────────────────────────
+   /api/subscribe — newsletter sign-up (Mailchimp)
+
+   The page (public/contactos/index.html) translates these answers; Mailchimp's own texts never
+   leave this Worker:
+     200 { ok: true }                  subscribed (now, or already before)
+     200 { ok: true, pending: true }   had left the list: Mailchimp sends an email to confirm
+     400 { error: 'invalid_email' }    400 { error: 'invalid_request' }
+     409 { error: 'compliance' }       only the person can come back, through Mailchimp's own form
+     502 { error: 'try_again' }        anything else
+   ────────────────────────────────────────────────────────────── */
+
+const EMAIL_MAX_LENGTH = 254;
+
+// Mailchimp's id for a member: MD5 of the lowercase address
+async function memberId(email) {
+  const hash = await crypto.subtle.digest('MD5', new TextEncoder().encode(email.toLowerCase()));
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// One Mailchimp call. Throws on network failures and on replies that are not JSON.
+async function mailchimp(env, method, path, body) {
+  const res = await fetch(
+    `https://${env.MAILCHIMP_SERVER}.api.mailchimp.com/3.0/lists/${env.MAILCHIMP_LIST_ID}/members${path}`,
+    {
+      method,
+      headers: {
+        'Authorization': `Bearer ${env.MAILCHIMP_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: body && JSON.stringify(body),
+    }
+  );
+  const data = (await res.json()) || {};
+  return { ok: res.ok, status: res.status, title: data.title, member: data.status };
+}
+
+function subscribeError(reply) {
+  if (reply.title === 'Invalid Resource') return jsonResponse({ error: 'invalid_email' }, 400);
+  if (reply.title === 'Member In Compliance State') return jsonResponse({ error: 'compliance' }, 409);
+  console.error('subscribe: Mailchimp answered', reply.status, reply.title);
+  return jsonResponse({ error: 'try_again' }, 502);
+}
+
 async function handleSubscribe(request, env) {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  };
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'invalid_request' }, 405, { Allow: 'POST' });
+  }
 
   let email;
   try {
-    const body = await request.json();
-    email = body.email;
+    email = (await request.json()).email;
   } catch {
-    return new Response(JSON.stringify({ error: 'Invalid request' }), { status: 400, headers });
+    return jsonResponse({ error: 'invalid_request' }, 400);
+  }
+  if (typeof email === 'string') email = email.trim();
+  if (typeof email !== 'string' || email.length > EMAIL_MAX_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: 'invalid_email' }, 400);
   }
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return new Response(JSON.stringify({ error: 'Invalid email' }), { status: 400, headers });
+  if (!env.MAILCHIMP_API_KEY) {
+    console.error('subscribe: MAILCHIMP_API_KEY is not set');
+    return jsonResponse({ error: 'try_again' }, 502);
   }
 
-  const server = env.MAILCHIMP_SERVER;
-  const listId = env.MAILCHIMP_LIST_ID;
-  const apiKey = env.MAILCHIMP_API_KEY;
+  try {
+    const added = await mailchimp(env, 'POST', '', { email_address: email, status: 'subscribed' });
+    if (added.ok) return jsonResponse({ ok: true });
+    if (added.title !== 'Member Exists') return subscribeError(added);
 
-  const res = await fetch(
-    `https://${server}.api.mailchimp.com/3.0/lists/${listId}/members`,
-    {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email_address: email, status: 'subscribed' }),
-    }
-  );
+    // Already in the list, but maybe as someone who left it
+    const path = `/${await memberId(email)}`;
+    const found = await mailchimp(env, 'GET', path);
+    if (!found.ok) return subscribeError(found);
+    if (found.member === 'subscribed') return jsonResponse({ ok: true });
+    if (found.member === 'pending') return jsonResponse({ ok: true, pending: true });
 
-  const data = await res.json();
-
-  // Already subscribed is not an error
-  if (res.ok || data.title === 'Member Exists') {
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    // 'pending' makes Mailchimp send a confirmation email
+    const updated = await mailchimp(env, 'PATCH', path, { status: 'pending' });
+    return updated.ok ? jsonResponse({ ok: true, pending: true }) : subscribeError(updated);
+  } catch (err) {
+    console.error('subscribe: no usable answer from Mailchimp:', err && err.name);
+    return jsonResponse({ error: 'try_again' }, 502);
   }
-
-  return new Response(JSON.stringify({ error: data.detail || 'Error' }), { status: 500, headers });
 }

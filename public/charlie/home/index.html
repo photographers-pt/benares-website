@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Charlie Chaves</title>
+  <meta name="description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Club Benares" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:title" content="Charlie Chaves" />
+  <meta property="og:description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:image" content="https://thebenaresclub.com/Imagenes/Charlie%20Portfolio/Charlie%20Portrait%20%231.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap">
@@ -19,7 +27,6 @@
       flex-direction: column;
       overflow-x: hidden;
     }
-    body.panel-open { overflow: hidden; }
 
     /* ═══════════════════════════════════════
        MENUBAR
@@ -236,16 +243,12 @@
       border-radius: 10px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.25);
       z-index: 500;
-      display: flex;
+      display: none;   /* closed: no Tab stops and no image downloads */
       flex-direction: column;
-      opacity: 0;
-      pointer-events: none;
       overflow: hidden;
     }
-    .section-panel.open {
-      opacity: 1;
-      pointer-events: all;
-    }
+    .section-panel.open { display: flex; }
+    .section-panel:focus, .gallery-view:focus, .lightbox:focus { outline: none; }   /* the window takes the focus when it opens */
 
     /* panel chrome (title bar) */
     .panel-chrome {
@@ -259,13 +262,15 @@
       user-select: none;
     }
     .panel-close {
-      width: 11px; height: 11px; border-radius: 50%;
-      background: #ff5f56; flex-shrink:0;
-      cursor: pointer; border:none; padding:0;
-      transition: filter .15s;
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: none; border: none; flex-shrink: 0;
+      padding: .6rem 1rem; margin: -.6rem 0 -.6rem -1rem;
+      font: inherit; color: #555; cursor: pointer;
     }
-    .panel-close:hover { filter: brightness(0.8); }
-    .panel-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+    .panel-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; transition: filter .15s; }
+    .panel-dot.r { background:#ff5f56; }
+    .panel-close:hover .panel-dot.r { filter: brightness(0.8); }
+    .panel-close-label { display: none; font-size: .78rem; font-weight: 600; margin-left: .2rem; }
     .panel-dot.y { background:#ffbd2e; }
     .panel-dot.g { background:#27c93f; }
     .panel-title-bar {
@@ -303,7 +308,7 @@
       max-width:760px;
     }
     .p-desc p { font-size:.82rem; line-height:1.85; color:var(--g); font-style:italic; }
-    .placeholder { opacity:.18; pointer-events:none; }
+    .film-card.placeholder { opacity:.6; pointer-events:none; }
 
     /* ── PANEL: FILMOGRAFIA ── */
     .film-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:1px; background:#e0e0e0; }
@@ -325,16 +330,6 @@
     .film-card.has-still .film-title { color:#fff; }
     .film-card.has-still .film-role  { color:rgba(255,255,255,.6); }
     .film-card.has-still .film-tag   { color:rgba(255,255,255,.55); border-color:rgba(255,255,255,.18); }
-
-    /* ── PANEL: VIDEOGRAFIA ── */
-    .vid-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1px; background:#e0e0e0; }
-    .vid-card { background:#fff; position:relative; overflow:hidden; cursor:pointer; }
-    .vid-thumb { width:100%; aspect-ratio:16/9; background:#f0f0f0; display:flex; align-items:center; justify-content:center; }
-    .vid-play { width:44px; height:44px; border:1.5px solid rgba(0,0,0,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; transition:border-color .2s; }
-    .vid-card:hover .vid-play { border-color:var(--g); }
-    .vid-info { padding:.9rem 1.1rem 1.2rem; }
-    .vid-title { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; color:#111; letter-spacing:.02em; margin-bottom:.25rem; }
-    .vid-meta  { font-size:.62rem; color:#888; letter-spacing:.08em; text-transform:uppercase; }
 
     /* ── PANEL: FOTOGRAFIA ── */
     .col-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; background:#e0e0e0; }
@@ -374,8 +369,8 @@
     .gallery-img-num { position:absolute; bottom:.5rem; right:.6rem; font-size:.5rem; font-weight:600; color:rgba(255,255,255,.55); letter-spacing:.08em; pointer-events:none; }
 
     /* ── LIGHTBOX ── */
-    .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.96); z-index:2000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
-    .lightbox.open { opacity:1; pointer-events:all; }
+    .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.96); z-index:2000; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .2s, visibility 0s .2s; }
+    .lightbox.open { opacity:1; visibility:visible; transition:opacity .2s, visibility 0s; }
     .lightbox-img { max-width:calc(100vw - 8rem); max-height:calc(100vh - 4rem); object-fit:contain; display:block; border-radius:1px; }
     .lb-close { position:absolute; top:1rem; right:1rem; width:36px; height:36px; background:rgba(255,255,255,.12); border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; }
     .lb-close:hover { background:rgba(255,255,255,.25); }
@@ -447,6 +442,14 @@
        RESPONSIVE
     ═══════════════════════════════════════ */
 
+    /* ── phones and tablets: a finger-sized way out of each window ── */
+    @media (max-width: 900px), (pointer: coarse) {
+      .panel-chrome { padding: 0 1rem; }
+      .panel-close  { min-height: 44px; padding: 0 .8rem 0 1rem; margin: 0 0 0 -1rem; }
+      .panel-close-label { display: inline; }
+      .gallery-back { min-height: 40px; }
+    }
+
     /* ── TABLET (≤900px) — 2 colunas ── */
     @media (max-width: 900px) {
       .desktop {
@@ -500,12 +503,13 @@
       .p-section-bar { padding: .35rem 1rem; }
       .p-desc        { padding: 1.2rem 1rem 1.4rem; }
       .cb-block      { padding: 1.6rem 1.2rem; }
+      .cb-intro-wrap, .cb-service-grid { grid-template-columns: 1fr; }
+      .cb-intro-img  { aspect-ratio: 4/3; }
       .ct-heading-wrap { padding: 1.6rem 1rem 1rem; }
       .ct-item       { padding: 1.2rem 1rem; gap: 1rem; }
       .blog-soon     { padding: 2.5rem 1rem; }
       .film-card     { padding: 1.4rem 1.2rem; }
       .film-grid     { grid-template-columns: 1fr; }
-      .vid-grid      { grid-template-columns: 1fr; }
       .col-grid      { grid-template-columns: 1fr 1fr; }
       .col-card.wide { grid-column: span 2; }
       .col-card.tall { grid-row: span 1; min-height: 200px; }
@@ -605,7 +609,7 @@
       </div>
       <div class="win-body">
         <p class="sec-name">Videografia</p>
-        <p class="sec-desc">Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Espreita. -Charlie</p>
+        <p class="sec-desc">Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Em breve, alguns deles aqui. -Charlie</p>
         <span class="sec-link">Abrir →</span>
       </div>
     </div>
@@ -630,7 +634,7 @@
       </div>
       <div class="win-body">
         <p class="sec-name">Televisão</p>
-        <p class="sec-desc">Televisão é um meio que me fascina pela escala e pela disciplina que exige. Aqui encontras alguns dos trabalhos que fiz para televisão. -Charlie</p>
+        <p class="sec-desc">Televisão é um meio que me fascina pela escala e pela disciplina que exige. Em breve, alguns dos meus trabalhos aqui. -Charlie</p>
         <span class="sec-link">Abrir →</span>
       </div>
     </div>
@@ -685,8 +689,10 @@
   <!-- BIO PANEL -->
   <div class="section-panel" id="panel-bio">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Bio</span>
     </div>
     <div class="panel-scroll">
@@ -798,8 +804,10 @@
   <!-- FILMOGRAFIA PANEL -->
   <div class="section-panel" id="panel-filmografia">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Filmografia</span>
     </div>
     <div class="panel-scroll">
@@ -813,7 +821,7 @@
           <div class="film-tags"><span class="film-tag">Documentário</span><span class="film-tag">Portugal</span></div>
         </div>
         <div class="film-card has-still">
-          <img class="film-still" src="/Imagenes/04%20Cinemateca/Inexistente%20-%20Still%20%231.png" alt="Inexistente" loading="lazy">
+          <img class="film-still" src="/media/charlie/still-inexistente.jpg" alt="Inexistente" loading="lazy">
           <div class="film-card-inner">
             <p class="film-year">2023</p>
             <p class="film-title">Inexistente</p>
@@ -830,11 +838,9 @@
         <div class="film-card">
           <p class="film-year">2023</p>
           <p class="film-title">A Especialidade da Casa</p>
-          <p class="film-role">—</p>
-          <div class="film-tags"></div>
         </div>
         <div class="film-card has-still">
-          <img class="film-still" src="/Imagenes/04%20Cinemateca/El%20Artista%20Comprendido%20-%20Still%20%231.png" alt="El Artista Comprendido" loading="lazy">
+          <img class="film-still" src="/media/charlie/still-eac.jpg" alt="El Artista Comprendido" loading="lazy">
           <div class="film-card-inner">
             <p class="film-year">2024</p>
             <p class="film-title">El Artista Comprendido</p>
@@ -845,17 +851,13 @@
         <div class="film-card">
           <p class="film-year">2024</p>
           <p class="film-title">Nos Bastidores</p>
-          <p class="film-role">—</p>
-          <div class="film-tags"></div>
         </div>
         <div class="film-card">
           <p class="film-year">2024</p>
           <p class="film-title">A Cor da Memória</p>
-          <p class="film-role">—</p>
-          <div class="film-tags"></div>
         </div>
         <div class="film-card has-still">
-          <img class="film-still" src="/Imagenes/04%20Cinemateca/El%20Profesor%20-%20Still%20%231.png" alt="El Profesor" loading="lazy">
+          <img class="film-still" src="/media/charlie/still-el-profesor.jpg" alt="El Profesor" loading="lazy">
           <div class="film-card-inner">
             <p class="film-year">2025</p>
             <p class="film-title">El Profesor</p>
@@ -864,7 +866,7 @@
           </div>
         </div>
         <div class="film-card has-still">
-          <img class="film-still" src="/Imagenes/04%20Cinemateca/Jay%20Gupta%20-%20Still%20%231.png" alt="Jay Gupta" loading="lazy">
+          <img class="film-still" src="/media/charlie/still-jay-gupta.jpg" alt="Jay Gupta" loading="lazy">
           <div class="film-card-inner">
             <p class="film-year">2025</p>
             <p class="film-title">Jay Gupta</p>
@@ -879,7 +881,7 @@
           <div class="film-tags"><span class="film-tag">Documentário</span><span class="film-tag">Portugal</span></div>
         </div>
         <div class="film-card has-still">
-          <img class="film-still" src="/Imagenes/04%20Cinemateca/Firefly%20-%20Still%20%231.png" alt="Firefly" loading="lazy">
+          <img class="film-still" src="/media/charlie/still-firefly.jpg" alt="Firefly" loading="lazy">
           <div class="film-card-inner">
             <p class="film-year">2026</p>
             <p class="film-title">Firefly</p>
@@ -894,8 +896,10 @@
   <!-- CINE CLUB PANEL -->
   <div class="section-panel" id="panel-cineclub">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Club Benares | Eventos Culturales | Film Festivals</span>
     </div>
     <div class="panel-scroll">
@@ -910,7 +914,7 @@
             <span class="cb-cite">— Charlie Chaves, fundador · Lisboa, 2023</span>
             <a class="cb-cta-btn" href="/" target="_blank">Visitar o Club Benares ↗</a>
           </div>
-          <img class="cb-intro-img" src="/Imagenes/03%20Fototeca/Mashup%20%234%20%20-%201%20-%2016.03.26.png" alt="Club Benares" loading="lazy">
+          <img class="cb-intro-img" src="/media/charlie/mashup-4.jpg" alt="Club Benares" loading="lazy">
         </div>
         <div class="cb-stats-row">
           <div class="cb-stat-item"><strong>11+</strong><span>Eventos</span></div>
@@ -923,9 +927,9 @@
       <div class="cb-block">
         <p class="cb-block-title">Eventos Culturais</p>
         <div class="cb-photo-strip">
-          <img src="/Imagenes/03%20Fototeca/Night%20Lounge%20%231%20-%201%20-%2011.12.24.jpg" alt="Night Lounge #1" loading="lazy">
-          <img src="/Imagenes/03%20Fototeca/MashUp%20%232%20-%2027.11.25%20-1.jpg" alt="MashUp #2" loading="lazy">
-          <img src="/Imagenes/03%20Fototeca/Mashup%20%235%20-%201%20-%2007.05.2026.png" alt="MashUp #5" loading="lazy">
+          <img src="/media/charlie/night-lounge-1.jpg" alt="Night Lounge #1" loading="lazy">
+          <img src="/media/charlie/mashup-2.jpg" alt="MashUp #2" loading="lazy">
+          <img src="/media/charlie/mashup-5.jpg" alt="MashUp #5" loading="lazy">
         </div>
         <div class="cb-service-grid">
           <div class="cb-service">
@@ -950,10 +954,12 @@
           <span class="cb-event-tag">Night Lounge #2 · Jan 2025</span>
           <span class="cb-event-tag">Night Lounge #3 · Abr 2025</span>
           <span class="cb-event-tag">MashUp #1 · Out 2025</span>
+          <span class="cb-event-tag">Night Lounge #4 · Nov 2025</span>
           <span class="cb-event-tag">MashUp #2 · Nov 2025</span>
           <span class="cb-event-tag">MashUp #3 · Dez 2025</span>
           <span class="cb-event-tag">MashUp #4 · Mar 2026</span>
           <span class="cb-event-tag">MashUp #5 · Mai 2026</span>
+          <span class="cb-event-tag">Night Lounge #5 · Dez 2026</span>
         </div>
       </div>
 
@@ -990,8 +996,10 @@
   <!-- FOTOGRAFIA PANEL -->
   <div class="section-panel" id="panel-fotografia">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Fotografia</span>
     </div>
     <!-- inner wrapper: fills below chrome, positioning context for gallery-view -->
@@ -1023,18 +1031,22 @@
   <!-- VIDEOGRAFIA PANEL -->
   <div class="section-panel" id="panel-videografia">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Videografia</span>
     </div>
     <div class="panel-scroll">
       <div class="p-section-bar"><span class="p-sec-label">Videografia</span></div>
-      <div class="p-desc"><p>Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Espreita. -Charlie</p></div>
-      <div class="vid-grid">
-        <div class="vid-card placeholder"><div class="vid-thumb"><div class="vid-play"><svg width="13" height="15" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg></div></div><div class="vid-info"><p class="vid-title">Título do Vídeo</p><p class="vid-meta">Ano · Género · Cliente</p></div></div>
-        <div class="vid-card placeholder"><div class="vid-thumb"><div class="vid-play"><svg width="13" height="15" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg></div></div><div class="vid-info"><p class="vid-title">Título do Vídeo</p><p class="vid-meta">Ano · Género · Cliente</p></div></div>
-        <div class="vid-card placeholder"><div class="vid-thumb"><div class="vid-play"><svg width="13" height="15" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg></div></div><div class="vid-info"><p class="vid-title">Título do Vídeo</p><p class="vid-meta">Ano · Género · Cliente</p></div></div>
-        <div class="vid-card placeholder"><div class="vid-thumb"><div class="vid-play"><svg width="13" height="15" viewBox="0 0 14 16" fill="none"><path d="M1 1L13 8L1 15V1Z" fill="#555" stroke="#555" stroke-width="1.5"/></svg></div></div><div class="vid-info"><p class="vid-title">Título do Vídeo</p><p class="vid-meta">Ano · Género · Cliente</p></div></div>
+      <div class="p-desc"><p>Conheci o vício quando comprei a minha primeira câmara. Desde então tornei-me viciado no equipamento de vídeo, na luz, na imagem e na busca interminável da emulação de película em digital. Ao longo dessa jornada dispendiosa, fiz alguns trabalhos para clientes. Em breve, alguns deles aqui. -Charlie</p></div>
+      <div class="film-grid">
+        <div class="film-card placeholder">
+          <p class="film-year">Em breve</p>
+          <p class="film-title">Trabalhos em vídeo</p>
+          <p class="film-role">A ser adicionados</p>
+          <div class="film-tags"><span class="film-tag">Videografia</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1042,8 +1054,10 @@
   <!-- BLOG PANEL -->
   <div class="section-panel" id="panel-blog">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Blog</span>
     </div>
     <div class="panel-scroll">
@@ -1058,15 +1072,17 @@
   <!-- TV PANEL -->
   <div class="section-panel" id="panel-tv">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Televisão</span>
     </div>
     <div class="panel-scroll">
       <div class="p-section-bar"><span class="p-sec-label">Televisão</span></div>
-      <div class="p-desc"><p>Televisão é um meio que me fascina pela escala e pela disciplina que exige. Aqui encontras alguns dos trabalhos que fiz para televisão. -Charlie</p></div>
+      <div class="p-desc"><p>Televisão é um meio que me fascina pela escala e pela disciplina que exige. Em breve, alguns dos meus trabalhos aqui. -Charlie</p></div>
       <div class="film-grid">
-        <div class="film-card placeholder" style="opacity:.25;pointer-events:none;">
+        <div class="film-card placeholder">
           <p class="film-year">Em breve</p>
           <p class="film-title">Trabalhos de TV</p>
           <p class="film-role">A ser adicionados</p>
@@ -1079,8 +1095,10 @@
   <!-- CONTACTO PANEL -->
   <div class="section-panel" id="panel-contacto">
     <div class="panel-chrome">
-      <button class="panel-close" onclick="closeSection()" title="Fechar"></button>
-      <span class="panel-dot y"></span><span class="panel-dot g"></span>
+      <button class="panel-close" onclick="closeSection()" title="Fechar">
+        <span class="panel-dot r"></span><span class="panel-dot y"></span><span class="panel-dot g"></span>
+        <span class="panel-close-label">Voltar</span>
+      </button>
       <span class="panel-title-bar">Contacto</span>
     </div>
     <div class="panel-scroll">
@@ -1125,6 +1143,7 @@
     <span class="lb-counter" id="lb-counter"></span>
   </div>
 
+  <script src="/modal.js"></script>
   <script>
     /* ── CLOCK ── */
     function updateTime() {
@@ -1137,7 +1156,9 @@
     setInterval(updateTime, 10000);
 
     /* ── PHOTO COLLECTIONS ── */
-    var _base = '/Imagenes/Charlie%20Portfolio/Fotografias/Madalena%20M./Madalena%20-%20Terreiro%20do%20Pac%CC%A7o%20%2821.09.26%29-';
+    /* photos: full size for the enlarged view, 'thumb' (800px wide) for the cover and the grid.
+       Resized copies in /media/charlie/; the originals stay in /Imagenes/Charlie Portfolio/Fotografias/ */
+    var _base = '/media/charlie/madalena-';
     var COLLECTIONS = [
       {
         id: 'madalena-m',
@@ -1145,9 +1166,9 @@
         cat: 'Retratos',
         year: '2026',
         location: 'Terreiro do Paço',
-        cover: _base + '1.jpg',
+        cover: _base + '01-thumb.jpg',
         span: '',
-        photos: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function(n){ return _base + n + '.jpg'; })
+        photos: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function(n){ return _base + (n < 10 ? '0' : '') + n + '.jpg'; })
       }
     ];
     (function buildGrid() {
@@ -1165,7 +1186,7 @@
         }
         if (col.cover) {
           var img = document.createElement('img');
-          img.className = 'col-cover'; img.src = col.cover; img.alt = col.title; img.loading = 'lazy';
+          img.className = 'col-cover'; img.loading = 'lazy'; img.src = col.cover; img.alt = col.title;
           card.appendChild(img);
         } else {
           var ph = document.createElement('div');
@@ -1215,7 +1236,7 @@
           wrap.className = 'gallery-img-wrap';
           (function(idx){ wrap.onclick = function(){ openLightbox(currentGalleryPhotos, idx); }; })(i);
           var img = document.createElement('img');
-          img.className = 'gallery-img'; img.src = src; img.alt = col.title + ' #'+(i+1); img.loading = 'lazy';
+          img.className = 'gallery-img'; img.loading = 'lazy'; img.src = src.replace('.jpg', '-thumb.jpg'); img.alt = col.title + ' #'+(i+1);
           var num = document.createElement('span');
           num.className = 'gallery-img-num'; num.textContent = i+1;
           wrap.appendChild(img);
@@ -1228,13 +1249,16 @@
       gv.classList.add('active');
       var gs = gv.querySelector('.gallery-scroll');
       if (gs) gs.scrollTop = 0;
+      clubModal.opened(gv, closeGallery);
     }
 
     function closeGallery() {
       var gv = document.getElementById('gallery-view');
       var fs = document.getElementById('foto-scroll');
-      if (gv) gv.classList.remove('active');
+      if (!gv || !gv.classList.contains('active')) return;
+      gv.classList.remove('active');
       if (fs) fs.style.display = '';
+      clubModal.closed(gv);
     }
 
     /* ── LIGHTBOX ── */
@@ -1245,13 +1269,14 @@
       if (!lb) return;
       lbSetImage(lbIndex);
       lb.classList.add('open');
-      document.addEventListener('keydown', onLbKey);
+      clubModal.opened(lb, closeLightbox);
     }
 
     function closeLightbox() {
       var lb = document.getElementById('lightbox');
-      if (lb) lb.classList.remove('open');
-      document.removeEventListener('keydown', onLbKey);
+      if (!lb) return;
+      lb.classList.remove('open');
+      clubModal.closed(lb);
     }
 
     function lbStep(dir) {
@@ -1266,16 +1291,25 @@
       if (counter) counter.textContent = (i+1) + ' / ' + currentGalleryPhotos.length;
     }
 
-    function onLbKey(e) {
-      if (e.key === 'Escape')      { closeLightbox(); }
-      else if (e.key === 'ArrowLeft')  { lbStep(-1); }
-      else if (e.key === 'ArrowRight') { lbStep(1); }
-    }
+    /* Escape closes only the window on top: photo, then collection, then section */
+    document.addEventListener('keydown', function (e) {
+      if (clubModal.isTop(document.getElementById('lightbox'))) {
+        if (e.key === 'Escape')          closeLightbox();
+        else if (e.key === 'ArrowLeft')  lbStep(-1);
+        else if (e.key === 'ArrowRight') lbStep(1);
+      } else if (e.key === 'Escape') {
+        if (clubModal.isTop(document.getElementById('gallery-view'))) closeGallery();
+        else closeSection();
+      }
+    });
 
     /* ── EXPAND / COLLAPSE ── */
     var currentPanel = null;
     var currentCard  = null;
-    var cardRectCache = null;
+
+    function cardRect(card) {
+      return card ? card.getBoundingClientRect() : {top:window.innerHeight/2-100, left:window.innerWidth/2-150, width:300, height:200};
+    }
 
     function openSection(card) {
       var sectionId = card.dataset.section;
@@ -1284,16 +1318,17 @@
 
     function openSectionById(sectionId, card) {
       var panel = document.getElementById('panel-' + sectionId);
-      if (!panel) return;
+      if (!panel || currentPanel) return;
 
       // Find the card if not passed
       if (!card) card = document.querySelector('[data-section="'+sectionId+'"]');
 
-      var rect = card ? card.getBoundingClientRect() : {top:window.innerHeight/2-100, left:window.innerWidth/2-150, width:300, height:200};
-      cardRectCache = rect;
+      var rect = cardRect(card);
 
       // Place panel at card's position instantly (no transition)
+      clearTimeout(panel.hideTimer);
       panel.style.transition = 'none';
+      panel.style.opacity = '';
       panel.style.top    = rect.top + 'px';
       panel.style.left   = rect.left + 'px';
       panel.style.width  = rect.width + 'px';
@@ -1321,21 +1356,20 @@
       panel.style.top    = '0';
       panel.style.left   = '0';
       panel.style.width  = '100vw';
-      panel.style.height = (window.innerHeight) + 'px';
+      panel.style.height = '100vh';
+      panel.style.height = '100dvh';   // follows the screen when the phone is turned
       panel.style.borderRadius = '0';
 
       currentPanel = panel;
       currentCard  = card;
-      document.body.classList.add('panel-open');
-
-      // Keyboard close
-      document.addEventListener('keydown', onEscKey);
+      clubModal.opened(panel, closeSection);
     }
 
     function closeSection() {
       if (!currentPanel) return;
       var panel = currentPanel;
-      var rect  = cardRectCache || {top:window.innerHeight/2-100, left:window.innerWidth/2-150, width:300, height:200};
+      var rect  = cardRect(currentCard);
+      closeGallery();   // the next visit starts at the list of collections
 
       var dur = '0.38s';
       var ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
@@ -1355,7 +1389,7 @@
       panel.style.borderRadius = '10px';
       panel.style.opacity = '0';
 
-      setTimeout(function() {
+      panel.hideTimer = setTimeout(function() {
         panel.classList.remove('open');
         panel.style.transition = 'none';
         panel.style.opacity = '';
@@ -1363,13 +1397,7 @@
 
       currentPanel = null;
       currentCard  = null;
-      cardRectCache = null;
-      document.body.classList.remove('panel-open');
-      document.removeEventListener('keydown', onEscKey);
-    }
-
-    function onEscKey(e) {
-      if (e.key === 'Escape') closeSection();
+      clubModal.closed(panel);
     }
   </script>
 </body>

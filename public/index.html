@@ -164,10 +164,32 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(240,232,216,0.35);
+      color: rgba(240,232,216,0.7);
       transition: color 0.2s;
     }
     .bc:hover .bc-link { color: #fff; }
+
+    /* The boxes that open a window: an invisible button over the whole box */
+    .bc-open {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .bc:focus-visible, .bc-open:focus-visible { outline: none; }
+    .bc:focus-visible::after, .bc-open:focus-visible::after {   /* a border on top of the photo; an outline would be hidden under it */
+      content: '';
+      position: absolute;
+      inset: 3px;
+      z-index: 3;
+      border: 2px solid #f0e8d8;
+      pointer-events: none;
+    }
+    .bc:focus-visible .bc-link, .bc-open:focus-visible ~ .bc-body .bc-link { color: #fff; }
 
     /* Badge */
     .bc-badge {
@@ -222,6 +244,7 @@
     .bc-crowd     { grid-column: 9 / 13; grid-row: 3; }
 
     .bc-feedback  { grid-column: 1 / 13; grid-row: 4; }
+    @media (min-width: 701px) { .bc-feedback .bc-img { background-position: center 20%; } }   /* wide, low box: keep the face in */
 
     /* Historia: bigger title */
     .bc-historia .bc-title {
@@ -241,7 +264,7 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(240,232,216,0.4);
+      color: rgba(240,232,216,0.65);
     }
     .bc-stat strong {
       display: block;
@@ -314,14 +337,6 @@
       border-radius: 3px;
       padding: 0.25rem 0.6rem;
     }
-    .blog-date {
-      font-family: var(--font-family);
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
 
     /* ════════════════════════════════════════════
        RESPONSIVE
@@ -391,15 +406,16 @@
   <div class="bento">
 
     <!-- HISTÓRIA (hero) -->
-    <div class="bc bc-historia" id="bc-historia-tile" style="cursor:pointer;">
-      <div class="bc-img" style="background-image:url('/Imagenes/03%20Fototeca/MashUp%20%233%20-%203%20-%2005.12.25.jpg.png')"></div>
+    <div class="bc bc-historia" id="bc-historia-tile">
+      <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-historia-title"></button>
+      <div class="bc-img" style="background-image:url('/media/fototeca/full/mu3-02.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
-        <h2 class="bc-title">
+        <h1 class="bc-title" id="bc-historia-title">
           <span data-lang="pt">Fazemos cinema.<br>Em Portugal, desde 2023.</span>
           <span data-lang="en">We make cinema.<br>In Portugal, since 2023.</span>
           <span data-lang="es">Hacemos cine.<br>En Portugal, desde 2023.</span>
-        </h2>
+        </h1>
         <p class="bc-sub">
           <span data-lang="pt">Uma comunidade de cinema independente: produzimos as nossas curtas, organizamos projeções e noites de networking, e estamos abertos a coproduzir com outras equipas.</span>
           <span data-lang="en">An independent film community: we produce our own shorts, host screenings and networking nights, and we’re open to co-producing with other teams.</span>
@@ -430,14 +446,14 @@
 
     <!-- CINEMATECA -->
     <a href="/cinemateca/" class="bc bc-cinemateca">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/nl1-05.jpg')"></div>
+      <div class="bc-img" style="background-image:url('/media/home/cinemateca.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Cinemateca</h2>
         <p class="bc-desc">
-          <span data-lang="pt">As nossas curtas-metragens, para ver.</span>
-          <span data-lang="en">Our short films, ready to watch.</span>
-          <span data-lang="es">Nuestros cortometrajes, listos para ver.</span>
+          <span data-lang="pt">As nossas curtas-metragens.</span>
+          <span data-lang="en">Our short films.</span>
+          <span data-lang="es">Nuestros cortometrajes.</span>
         </p>
         <span class="bc-link">
           <span data-lang="pt">Entrar →</span>
@@ -449,7 +465,7 @@
 
     <!-- EVENTOS -->
     <a href="/eventos/" class="bc bc-eventos">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/mu5-02.jpg')"></div>
+      <div class="bc-img" style="background-image:url('/media/home/eventos.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Eventos</h2>
@@ -467,11 +483,12 @@
     </a>
 
     <!-- JOIN THE CLUB (community) -->
-    <div class="bc bc-join" id="bc-join-tile" style="cursor:pointer;">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/nl1-11.jpg')"></div>
+    <div class="bc bc-join" id="bc-join-tile">
+      <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-join-title"></button>
+      <div class="bc-img" style="background-image:url('/media/home/join.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
-        <h2 class="bc-title">Join the Club</h2>
+        <h2 class="bc-title" id="bc-join-title">Join the Club</h2>
         <p class="bc-desc">
           <span data-lang="pt">Faz parte da comunidade.</span>
           <span data-lang="en">Be part of the community.</span>
@@ -486,11 +503,12 @@
     </div>
 
     <!-- VAMOS PRODUZIR JUNTOS (opens the co-production / open call proposal) -->
-    <div class="bc bc-opencall" data-post="concurso" style="cursor:pointer;">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/jg-16.jpg')"></div>
+    <div class="bc bc-opencall" data-post="concurso">
+      <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-opencall-title"></button>
+      <div class="bc-img" style="background-image:url('/media/home/produzir.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
-        <h2 class="bc-title">
+        <h2 class="bc-title" id="bc-opencall-title">
           <span data-lang="pt">Vamos produzir juntos</span>
           <span data-lang="en">Let’s produce together</span>
           <span data-lang="es">Produzcamos juntos</span>
@@ -510,7 +528,7 @@
 
     <!-- THE BAND -->
     <a href="/team/" class="bc bc-team">
-      <div class="bc-img" style="background-image:url('/media/banners/the-band.jpg')"></div>
+      <div class="bc-img" style="background-image:url('/media/home/band.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">The Band</h2>
@@ -529,7 +547,7 @@
 
     <!-- FOTOTECA -->
     <a href="/fototeca/" class="bc bc-fototeca">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/eac-23.jpg')"></div>
+      <div class="bc-img" style="background-image:url('/media/home/fototeca.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Fototeca</h2>
@@ -547,25 +565,27 @@
     </a>
 
     <!-- CROWDFUNDING -->
-    <div class="bc bc-crowd" data-post="crowdfunding" style="cursor:pointer;">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/jg-20.jpg')"></div>
+    <div class="bc bc-crowd" data-post="crowdfunding">
+      <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-crowd-title"></button>
+      <div class="bc-img" style="background-image:url('/media/home/crowdfunding.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
-        <h2 class="bc-title">Crowdfunding</h2>
+        <h2 class="bc-title" id="bc-crowd-title">Crowdfunding</h2>
         <span class="bc-link">
-          <span data-lang="pt">Ver causas →</span>
-          <span data-lang="en">See causes →</span>
-          <span data-lang="es">Ver causas →</span>
+          <span data-lang="pt">Ver campanha →</span>
+          <span data-lang="en">See campaign →</span>
+          <span data-lang="es">Ver campaña →</span>
         </span>
       </div>
     </div>
 
     <!-- FEEDBACK -->
-    <div class="bc bc-feedback" data-post="feedback" style="cursor:pointer;">
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/jg-18.jpg')"></div>
+    <div class="bc bc-feedback" data-post="feedback">
+      <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-feedback-title"></button>
+      <div class="bc-img" style="background-image:url('/media/home/feedback.jpg')"></div>
       <div class="bc-grad"></div>
       <div class="bc-body">
-        <h2 class="bc-title">Feedback</h2>
+        <h2 class="bc-title" id="bc-feedback-title">Feedback</h2>
         <span class="bc-link">
           <span data-lang="pt">Falar connosco →</span>
           <span data-lang="en">Talk to us →</span>
@@ -582,17 +602,17 @@
 <div id="footer-container"></div>
 
 <script src="/shared.js"></script>
+<script src="/modal.js"></script>
 
 <!-- Blog Post Modal -->
-<div id="post-modal" data-i18n-skip class="post-modal" aria-modal="true" role="dialog" hidden>
+<div id="post-modal" data-i18n-skip class="post-modal" aria-modal="true" role="dialog" aria-labelledby="post-modal-title" hidden>
   <div class="post-modal-backdrop"></div>
   <div class="post-modal-panel">
-    <button class="post-modal-close">&times;</button>
+    <button type="button" class="post-modal-close" aria-label="Fechar">&times;</button>
     <div class="post-modal-img-wrap"><img id="post-modal-img" src="" alt="" class="post-modal-img"></div>
     <div class="post-modal-content">
       <div class="post-modal-meta">
         <span id="post-modal-tag" class="blog-tag"></span>
-        <time id="post-modal-date" class="blog-date"></time>
       </div>
       <h2 id="post-modal-title" class="post-modal-title"></h2>
       <div id="post-modal-body" class="post-modal-body"></div>
@@ -606,45 +626,123 @@
   .post-modal[hidden] { display:none; }
   .post-modal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,0.82); }
   .post-modal-panel { position:relative; background:#1a1a1a; border:1px solid rgba(255,255,255,0.10); border-radius:10px; width:100%; max-width:760px; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; }
-  .post-modal-close { position:absolute; top:.75rem; right:.85rem; background:transparent; border:none; color:var(--text-muted); font-size:1.6rem; line-height:1; cursor:pointer; z-index:1; padding:.2rem .4rem; transition:color .2s; }
-  .post-modal-close:hover { color:var(--text-primary); }
-  .post-modal-img-wrap { width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:10px 10px 0 0; }
-  .post-modal-img { width:100%; height:100%; object-fit:cover; display:block; }
+  /* The X of every window: dark round button that stays in the corner while the window scrolls.
+     The negative margin takes back its own height, so it sits on the photo. */
+  .post-modal-close, .tm-close {
+    position:sticky; top:.7rem; z-index:3; flex:none; align-self:flex-end;
+    width:40px; height:40px; margin:.7rem .7rem calc(-40px - .7rem) 0; padding:0;
+    display:grid; place-items:center;
+    background:rgba(0,0,0,.72); border:1px solid rgba(255,255,255,.28); border-radius:50%;
+    color:#fff; font-size:1.5rem; line-height:1; cursor:pointer; transition:background .2s, border-color .2s;
+  }
+  .post-modal-close:hover, .tm-close:hover { background:#000; border-color:#fff; }
+  .post-modal-close:focus-visible, .tm-close:focus-visible, .fb-btn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .post-modal-img-wrap { width:100%; aspect-ratio:16/9; max-height:40vh; flex-shrink:0; overflow:hidden; border-radius:10px 10px 0 0; }
+  .post-modal-img { width:100%; height:100%; object-fit:cover; object-position:center 25%; display:block; }
   .post-modal-content { padding:2rem 2rem 2.5rem; }
   .post-modal-meta { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
   .post-modal-title { font-family:var(--font-family); font-size:clamp(1.3rem,3vw,1.85rem); font-weight:600; color:var(--text-primary); line-height:1.2; margin-bottom:1.25rem; }
-  .post-modal-body { font-size:.95rem; line-height:1.7; color:var(--text-muted); margin-bottom:1.75rem; }
+  .post-modal-body { font-size:.95rem; line-height:1.7; color:var(--text-secondary); margin-bottom:1.75rem; }
   .post-modal-cta { display:inline-block; font-size:.78rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--text-primary); border-bottom:1px solid currentColor; padding-bottom:2px; text-decoration:none; transition:opacity .2s; }
   .post-modal-cta:hover { opacity:.7; }
   .post-modal-cta[hidden] { display:none; }
-  .post-modal-body p { margin-bottom:.9rem; font-size:.95rem; line-height:1.7; color:var(--text-muted); }
+  .post-modal-body p { margin-bottom:.9rem; font-size:.95rem; line-height:1.7; color:var(--text-secondary); }
   .post-modal-body p:last-child { margin-bottom:0; }
-  .post-modal-body strong { color:var(--text-secondary); font-weight:600; }
-  .pm-causes { list-style:none; padding:0; margin:.75rem 0 0; display:flex; flex-direction:column; gap:1.1rem; }
-  .pm-causes li { display:flex; gap:.9rem; align-items:flex-start; font-size:.88rem; line-height:1.55; color:var(--text-muted); }
-  .pm-cause-icon { font-size:1.15rem; flex-shrink:0; padding-top:.05rem; }
-  .pm-causes strong { display:block; color:var(--text-primary); font-weight:600; font-size:.9rem; margin-bottom:.15rem; }
+  .post-modal-body strong { color:var(--text-primary); font-weight:600; }
   /* Feedback form */
   .fb-form { margin-top:1.25rem; display:flex; flex-direction:column; gap:.85rem; }
   .fb-field { display:flex; flex-direction:column; gap:.3rem; }
-  .fb-label { font-size:.62rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:var(--text-muted); }
+  .fb-label { font-size:.62rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:var(--text-secondary); }
   .fb-input { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,0.10); border-radius:4px; padding:.7rem .9rem; font-family:var(--font-family); font-size:.88rem; color:var(--text-primary); outline:none; transition:border-color .2s; resize:none; }
-  .fb-input::placeholder { color:var(--text-muted); opacity:.5; }
-  .fb-input:focus { border-color:var(--border-strong); }
+  .fb-input::placeholder { color:var(--text-muted); opacity:.8; }
+  .fb-input:focus { border-color:rgba(255,255,255,.6); }
+  .fb-input[aria-invalid="true"] { border-color:#ff8f8f; }
+  .post-modal-body .fb-error { font-size:.8rem; line-height:1.5; color:#ff8f8f; margin:0; }
+  .post-modal-body .fb-status { font-size:.85rem; line-height:1.55; color:var(--text-primary); margin:0; }
+  .fb-error:empty { display:none; }
+  .post-modal-body .fb-status:empty { margin-top:-.85rem; }   /* stays in the page so screen readers announce it */
   .fb-textarea { min-height:110px; }
   .fb-btn { align-self:flex-start; background:var(--text-primary); color:#000; border:none; border-radius:4px; padding:.7rem 1.5rem; font-family:var(--font-family); font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:opacity .2s; }
   .fb-btn:hover { opacity:.8; }
-  .fb-note { font-size:.72rem; color:var(--text-muted); opacity:.5; margin:0; }
+  .post-modal-body .fb-alt { font-size:.85rem; margin:0; }
+  .fb-alt a { color:var(--text-primary); text-underline-offset:3px; overflow-wrap:anywhere; }
+  .post-modal-body .fb-note { font-size:.75rem; margin:0; }
   @media (max-width:600px) { .post-modal-content { padding:1.5rem 1.25rem 2rem; } }
 </style>
 
 <script>
+  /* Closes the history and Join the Club windows (their open function is at the end of the page) */
+  function closeTileModal(m) {
+    m.setAttribute('hidden', '');
+    clubModal.closed(m);
+  }
+
   (function() {
+    /* ── Feedback form ── its texts are in POSTS.feedback; these are the messages under the fields */
+    const FB_EMAIL = 'charlie@thebenaresclub.com';
+    const FB_MSGS = {
+      noEmail:  { pt:'Escreve o teu email.', en:'Write your email.', es:'Escribe tu email.' },
+      badEmail: { pt:'Este email não parece certo. Confirma-o.', en:'This email doesn’t look right. Please check it.', es:'Este email no parece correcto. Revísalo.' },
+      noMsg:    { pt:'Escreve a tua mensagem.', en:'Write your message.', es:'Escribe tu mensaje.' },
+      sent:     { pt:'A mensagem abre no teu programa de email: falta só enviar. Se não abriu, escreve para o endereço abaixo.', en:'Your message opens in your email app: just press send. If nothing opened, write to the address below.', es:'El mensaje se abre en tu programa de email: solo falta enviarlo. Si no se abrió, escribe a la dirección de abajo.' }
+    };
+    /* What was typed and which messages show, kept while the page is open */
+    const fb = { email:'', msg:'', emailError:null, msgError:null, status:null };
+
+    function fbForm(t) {
+      return `<p>${t.intro}</p>
+               <form class="fb-form" novalidate>
+                 <div class="fb-field">
+                   <label class="fb-label" for="fb-email">${t.email}</label>
+                   <input class="fb-input" type="email" id="fb-email" autocomplete="email" required aria-describedby="fb-email-error" placeholder="${t.emailHint}" />
+                   <p class="fb-error" id="fb-email-error" role="alert"></p>
+                 </div>
+                 <div class="fb-field">
+                   <label class="fb-label" for="fb-msg">${t.msg}</label>
+                   <textarea class="fb-input fb-textarea" id="fb-msg" required aria-describedby="fb-msg-error" placeholder="${t.msgHint}"></textarea>
+                   <p class="fb-error" id="fb-msg-error" role="alert"></p>
+                 </div>
+                 <button type="submit" class="fb-btn">${t.send}</button>
+                 <p class="fb-status" id="fb-status" role="status"></p>
+                 <p class="fb-alt">${t.alt} <a href="mailto:${FB_EMAIL}">${FB_EMAIL}</a></p>
+                 <p class="fb-note">${t.note}</p>
+               </form>`;
+    }
+    function fbMessages() {
+      const lang = modalLang();
+      const text = function(k) { return k ? FB_MSGS[k][lang] : ''; };
+      document.getElementById('fb-email-error').textContent = text(fb.emailError);
+      document.getElementById('fb-msg-error').textContent   = text(fb.msgError);
+      document.getElementById('fb-status').textContent      = text(fb.status);
+      document.getElementById('fb-email').setAttribute('aria-invalid', !!fb.emailError);
+      document.getElementById('fb-msg').setAttribute('aria-invalid', !!fb.msgError);
+    }
+    function setupFeedback() {
+      const form = document.querySelector('#post-modal .fb-form'); if (!form) return;
+      const email = document.getElementById('fb-email'), msg = document.getElementById('fb-msg');
+      email.value = fb.email; msg.value = fb.msg;
+      fbMessages();
+      email.addEventListener('input', function() { fb.email = email.value; fb.emailError = fb.status = null; fbMessages(); });
+      msg.addEventListener('input',   function() { fb.msg = msg.value;     fb.msgError   = fb.status = null; fbMessages(); });
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const from = email.value.trim(), text = msg.value.trim();
+        fb.emailError = !from ? 'noEmail' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from) ? null : 'badEmail';
+        fb.msgError = text ? null : 'noMsg';
+        fb.status = fb.emailError || fb.msgError ? null : 'sent';
+        fbMessages();
+        if (fb.emailError) { email.focus(); return; }
+        if (fb.msgError)   { msg.focus(); return; }
+        document.getElementById('fb-status').scrollIntoView({ block: 'nearest' });
+        window.location.href = 'mailto:' + FB_EMAIL + '?subject=' + encodeURIComponent('Feedback - Club Benares') +
+          '&body=' + encodeURIComponent(text + '\r\n\r\n----\r\n' + (modalLang() === 'en' ? 'From: ' : 'De: ') + from);
+      });
+    }
+
     const POSTS = {
       concurso: {
-        image: '/media/fototeca/full/jg-16.jpg',
+        image: '/media/home/produzir.jpg',
         tag:   { pt:'Open Call', en:'Open Call', es:'Open Call' },
-        date:  '2026',
         title: {
           pt:'Vamos produzir juntos',
           en:'Let’s produce together',
@@ -659,13 +757,12 @@
         link:'https://forms.gle/vkaw7RfY7TGzcLM59', linkLabel:{ pt:'Submeter proposta →', en:'Submit proposal →', es:'Enviar propuesta →' }
       },
       crowdfunding: {
-        image: '/media/fototeca/full/jg-20.jpg',
+        image: '/media/home/crowdfunding.jpg',
         tag:   { pt:'Crowdfunding', en:'Crowdfunding', es:'Crowdfunding' },
-        date:  '2026',
         title: {
-          pt:'Apoia o que acreditas',
+          pt:'Apoia aquilo em que acreditas',
           en:'Support what you believe in',
-          es:'Apoya lo que crees'
+          es:'Apoya aquello en lo que crees'
         },
         body: {
           pt: `<p>5 filmes produzidos. Mais de 11 eventos. Uma comunidade que cresce.</p>
@@ -679,105 +776,92 @@
         link:'https://gofund.me/4d0cc5a16', linkLabel:{ pt:'Apoiar no GoFundMe →', en:'Support on GoFundMe →', es:'Apoyar en GoFundMe →' }
       },
       feedback: {
-        image: '/media/fototeca/full/jg-18.jpg',
+        image: '/media/home/feedback.jpg',
         tag:   { pt:'Comunidade', en:'Community', es:'Comunidad' },
-        date:  '2026',
         title: {
-          pt:'Somos todo ouvidos',
+          pt:'Somos todos ouvidos',
           en:'We\'re all ears',
           es:'Somos todo oídos'
         },
         body: {
-          pt: `<p>Tens ideias, sugestões ou algo que queiras partilhar? Fala connosco.</p>
-               <div class="fb-form">
-                 <div class="fb-field">
-                   <label class="fb-label">O teu email</label>
-                   <input class="fb-input" type="email" id="fb-email" placeholder="email@exemplo.com" />
-                 </div>
-                 <div class="fb-field">
-                   <label class="fb-label">Mensagem</label>
-                   <textarea class="fb-input fb-textarea" id="fb-msg" placeholder="Escreve aqui a tua sugestão, ideia ou crítica..."></textarea>
-                 </div>
-                 <button class="fb-btn" onclick="(function(){var e=document.getElementById('fb-email'),m=document.getElementById('fb-msg');if(!e.value||!m.value){return;}window.location.href='mailto:charlie@thebenaresclub.com?subject=Feedback - Club Benares&body='+encodeURIComponent(m.value)+'%0A%0A----%0ADe: '+encodeURIComponent(e.value);})()">Enviar mensagem →</button>
-                 <p class="fb-note">Toda a mensagem é lida. Toda a ideia é considerada.</p>
-               </div>`,
-          en: `<p>Got ideas, suggestions or something to share? Talk to us.</p>
-               <div class="fb-form">
-                 <div class="fb-field">
-                   <label class="fb-label">Your email</label>
-                   <input class="fb-input" type="email" id="fb-email" placeholder="email@example.com" />
-                 </div>
-                 <div class="fb-field">
-                   <label class="fb-label">Message</label>
-                   <textarea class="fb-input fb-textarea" id="fb-msg" placeholder="Write your suggestion, idea or feedback here..."></textarea>
-                 </div>
-                 <button class="fb-btn" onclick="(function(){var e=document.getElementById('fb-email'),m=document.getElementById('fb-msg');if(!e.value||!m.value){return;}window.location.href='mailto:charlie@thebenaresclub.com?subject=Feedback - Club Benares&body='+encodeURIComponent(m.value)+'%0A%0A----%0AFrom: '+encodeURIComponent(e.value);})()">Send message →</button>
-                 <p class="fb-note">Every message is read. Every idea is considered.</p>
-               </div>`,
-          es: `<p>¿Tienes ideas, sugerencias o algo que compartir? Habla con nosotros.</p>
-               <div class="fb-form">
-                 <div class="fb-field">
-                   <label class="fb-label">Tu email</label>
-                   <input class="fb-input" type="email" id="fb-email" placeholder="email@ejemplo.com" />
-                 </div>
-                 <div class="fb-field">
-                   <label class="fb-label">Mensaje</label>
-                   <textarea class="fb-input fb-textarea" id="fb-msg" placeholder="Escribe aquí tu sugerencia, idea o crítica..."></textarea>
-                 </div>
-                 <button class="fb-btn" onclick="(function(){var e=document.getElementById('fb-email'),m=document.getElementById('fb-msg');if(!e.value||!m.value){return;}window.location.href='mailto:charlie@thebenaresclub.com?subject=Feedback - Club Benares&body='+encodeURIComponent(m.value)+'%0A%0A----%0ADe: '+encodeURIComponent(e.value);})()">Enviar mensaje →</button>
-                 <p class="fb-note">Cada mensaje es leído. Cada idea es considerada.</p>
-               </div>`
+          pt: fbForm({
+            intro:'Tens ideias, sugestões ou algo que queiras partilhar? Fala connosco.',
+            email:'O teu email', emailHint:'email@exemplo.com',
+            msg:'Mensagem', msgHint:'Escreve aqui a tua sugestão, ideia ou crítica...',
+            send:'Enviar mensagem →', alt:'Ou escreve para',
+            note:'Toda a mensagem é lida. Toda a ideia é considerada.'
+          }),
+          en: fbForm({
+            intro:'Got ideas, suggestions or something to share? Talk to us.',
+            email:'Your email', emailHint:'email@example.com',
+            msg:'Message', msgHint:'Write your suggestion, idea or feedback here...',
+            send:'Send message →', alt:'Or write to',
+            note:'Every message is read. Every idea is considered.'
+          }),
+          es: fbForm({
+            intro:'¿Tienes ideas, sugerencias o algo que compartir? Habla con nosotros.',
+            email:'Tu email', emailHint:'email@ejemplo.com',
+            msg:'Mensaje', msgHint:'Escribe aquí tu sugerencia, idea o crítica...',
+            send:'Enviar mensaje →', alt:'O escribe a',
+            note:'Cada mensaje es leído. Cada idea es considerada.'
+          })
         },
         html: true,
         link: null, linkLabel:{ pt:'', en:'', es:'' }
       }
     };
 
-    function openModal(id) {
-      const p = POSTS[id]; if (!p) return;
-      const lang = (typeof getCurrentLang==='function'?getCurrentLang():localStorage.getItem('site-lang'))||'pt';
-      const m = document.getElementById('post-modal');
-      const iw = document.getElementById('post-modal-img').parentElement;
-      document.getElementById('post-modal-img').src = p.image||''; iw.style.display = p.image?'':'none';
+    function modalLang() {
+      return (typeof getCurrentLang==='function'?getCurrentLang():localStorage.getItem('site-lang'))||'pt';
+    }
+    /* Everything in the window that depends on the language */
+    function fillTexts(p, lang) {
       document.getElementById('post-modal-tag').textContent   = p.tag[lang]||p.tag.pt;
-      document.getElementById('post-modal-date').textContent  = p.date;
       document.getElementById('post-modal-title').textContent = p.title[lang]||p.title.pt;
+      document.querySelector('.post-modal-close').setAttribute('aria-label', { pt:'Fechar', en:'Close', es:'Cerrar' }[lang]);
       const bodyEl = document.getElementById('post-modal-body');
       if (p.html) { bodyEl.innerHTML = p.body[lang]||p.body.pt; }
       else        { bodyEl.textContent = p.body[lang]||p.body.pt; }
+      if (p.link) document.getElementById('post-modal-link').textContent = p.linkLabel[lang]||p.linkLabel.pt;
+      setupFeedback();
+    }
+    function openModal(id) {
+      const p = POSTS[id]; if (!p) return;
+      const m = document.getElementById('post-modal');
+      const iw = document.getElementById('post-modal-img').parentElement;
+      document.getElementById('post-modal-img').src = p.image||''; iw.style.display = p.image?'':'none';
       const lk = document.getElementById('post-modal-link');
-      if (p.link) { lk.href=p.link; lk.textContent=p.linkLabel[lang]||p.linkLabel.pt; lk.target='_blank'; lk.rel='noopener noreferrer'; lk.removeAttribute('hidden'); }
+      if (p.link) { lk.href=p.link; lk.target='_blank'; lk.rel='noopener noreferrer'; lk.removeAttribute('hidden'); }
       else lk.setAttribute('hidden','');
-      m._postId=id; m.removeAttribute('hidden'); document.body.style.overflow='hidden';
+      fb.emailError = fb.msgError = fb.status = null;
+      fillTexts(p, modalLang());
+      m._postId=id; m.removeAttribute('hidden');
+      m.querySelector('.post-modal-panel').scrollTop = 0;
+      clubModal.opened(m, closeModal, { focus: m.querySelector('.post-modal-close') });
     }
     function closeModal() {
       const m=document.getElementById('post-modal');
-      m.setAttribute('hidden',''); m._postId=null; document.body.style.overflow='';
+      m.setAttribute('hidden',''); m._postId=null;
+      clubModal.closed(m);
     }
     function refreshLang(lang) {
       const m=document.getElementById('post-modal');
       if (m.hasAttribute('hidden')||!m._postId) return;
-      const p=POSTS[m._postId]; if (!p) return;
-      document.getElementById('post-modal-tag').textContent   = p.tag[lang]||p.tag.pt;
-      document.getElementById('post-modal-title').textContent = p.title[lang]||p.title.pt;
-      const rBodyEl = document.getElementById('post-modal-body');
-      if (p.html) { rBodyEl.innerHTML = p.body[lang]||p.body.pt; }
-      else        { rBodyEl.textContent = p.body[lang]||p.body.pt; }
-      if (p.link) document.getElementById('post-modal-link').textContent = p.linkLabel[lang]||p.linkLabel.pt;
+      fillTexts(POSTS[m._postId], lang);
     }
     document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('[data-post]').forEach(function(c) {
         c.addEventListener('click', function(e) {
           if (e.target.closest('.blog-link')) return;
           e.preventDefault(); e.stopPropagation();
-          document.querySelectorAll('.tile-modal:not([hidden])').forEach(function(m) { m.setAttribute('hidden', ''); });
+          document.querySelectorAll('.tile-modal:not([hidden])').forEach(closeTileModal);
           openModal(c.dataset.post);
         });
       });
       document.getElementById('post-modal').addEventListener('click', function(e) {
         if (e.target.classList.contains('post-modal-backdrop')||e.target.classList.contains('post-modal-close')) closeModal();
       });
-      document.addEventListener('keydown', function(e) { if (e.key==='Escape') closeModal(); });
+      document.addEventListener('keydown', function(e) { if (e.key==='Escape' && clubModal.isTop(document.getElementById('post-modal'))) closeModal(); });
       document.addEventListener('langchange', function(e) { refreshLang(e.detail.lang); });
     });
   })();
@@ -788,16 +872,16 @@
 ═══════════════════════════════════════════════════════ -->
 
 <!-- MODAL: Historia -->
-<div id="modal-historia" class="tile-modal" aria-modal="true" role="dialog" hidden>
+<div id="modal-historia" class="tile-modal" aria-modal="true" role="dialog" aria-labelledby="modal-historia-title" hidden>
   <div class="tm-backdrop"></div>
   <div class="tm-panel tm-panel--story">
-    <button class="tm-close" aria-label="Fechar">&times;</button>
+    <button type="button" class="tm-close" aria-label="Fechar">&times;</button>
     <div class="tm-hero">
-      <div class="tm-hero-img" style="background-image:url('/Imagenes/03%20Fototeca/MashUp%20%233%20-%203%20-%2005.12.25.jpg.png')"></div>
+      <div class="tm-hero-img" style="background-image:url('/media/fototeca/full/mu3-02.jpg'); background-position:center 38%"></div>
       <div class="tm-hero-grad"></div>
       <div class="tm-hero-title">
         <span class="tm-eyebrow">The Benares Club · Lisboa · 2023</span>
-        <h2 class="tm-hero-heading">A Nossa História</h2>
+        <h2 class="tm-hero-heading" id="modal-historia-title">A Nossa História</h2>
       </div>
     </div>
     <div class="tm-body story">
@@ -809,7 +893,7 @@
 
       <p data-lang="pt">Em 2023, em Lisboa, Charlie Chaves fundou o Club Benares, um coletivo de amigos apaixonados por cinema que queriam realizar as suas próprias curtas-metragens, com micro-orçamento ou sem orçamento nenhum. Não havia grandes meios, mas havia vontade de filmar e de criar em conjunto.</p>
       <p data-lang="en">In 2023, in Lisbon, Charlie Chaves founded Club Benares — a collective of friends passionate about cinema who wanted to make their own short films, with a micro-budget or no budget at all. There were no great resources, but there was the will to film and create together.</p>
-      <p data-lang="es">En 2023, en Lisboa, Charlie Chaves fundó el Club Benares, un colectivo de amigos apasionados por el cine que querían realizar sus propios cortometrajes, con micro-presupuesto o sin presupuesto. No había grandes medios, pero había ganas de filmar y crear juntos.</p>
+      <p data-lang="es">En 2023, en Lisboa, Charlie Chaves fundó el Club Benares, un colectivo de amigos apasionados por el cine que querían realizar sus propios cortometrajes, con micropresupuesto o sin presupuesto. No había grandes medios, pero había ganas de filmar y crear juntos.</p>
 
       <p data-lang="pt">Quando abrimos as portas ao público, o Club começou a crescer. Criámos sessões para mostrar os nossos filmes, conhecer profissionais da área e fazer novos amigos a cada encontro. Às projeções juntaram-se debates, sessões de networking e novas produções, muitas delas nascidas das pessoas que fomos conhecendo pelo caminho.</p>
       <p data-lang="en">When we opened our doors to the public, the Club started to grow. We created screenings to show our films, meet industry professionals and make new friends at every gathering. Discussions, networking sessions and new productions followed — many of them born from the people we met along the way.</p>
@@ -844,7 +928,7 @@
 
       <p data-lang="pt">Aos poucos, tornámo-nos um ponto de encontro para estudantes, profissionais e amantes de cinema em Lisboa, uma comunidade cada vez mais sólida, aberta a quem quer ver, discutir ou fazer cinema. E queremos continuar: mais filmes, mais eventos, mais festivais.</p>
       <p data-lang="en">Little by little, we became a meeting point for students, professionals and film lovers in Lisbon — an ever-stronger community, open to anyone who wants to watch, discuss or make cinema. And we want to keep going: more films, more events, more festivals.</p>
-      <p data-lang="es">Poco a poco, nos convertimos en un punto de encuentro para estudiantes, profesionales y amantes del cine en Lisboa, una comunidad cada vez más sólida. Y queremos seguir: más películas, más eventos, más festivales.</p>
+      <p data-lang="es">Poco a poco, nos convertimos en un punto de encuentro para estudiantes, profesionales y amantes del cine en Lisboa, una comunidad cada vez más sólida, abierta a quien quiera ver, debatir o hacer cine. Y queremos seguir: más películas, más eventos, más festivales.</p>
 
       <p class="story-invite" data-lang="pt">Convidamos-te a fazer parte do Club Benares: vem aos nossos eventos, conhece a comunidade e participa nos nossos projetos e produções independentes. Seja à frente ou atrás da câmara, há sempre lugar para quem partilha a mesma paixão pelo cinema. Esperamos ver-te em breve!</p>
       <p class="story-invite" data-lang="en">We invite you to be part of Club Benares: come to our events, meet the community and take part in our independent projects and productions. Whether in front of or behind the camera, there is always room for those who share the same passion for cinema. We hope to see you soon!</p>
@@ -868,16 +952,16 @@
 </div>
 
 <!-- MODAL: Join the Club — our channels -->
-<div id="modal-join" class="tile-modal" aria-modal="true" role="dialog" hidden>
+<div id="modal-join" class="tile-modal" aria-modal="true" role="dialog" aria-labelledby="modal-join-title" hidden>
   <div class="tm-backdrop"></div>
   <div class="tm-panel">
-    <button class="tm-close" aria-label="Fechar">&times;</button>
+    <button type="button" class="tm-close" aria-label="Fechar">&times;</button>
     <div class="tm-hero">
-      <div class="tm-hero-img" style="background-image:url('/media/fototeca/full/nl1-11.jpg')"></div>
+      <div class="tm-hero-img" style="background-image:url('/media/home/join.jpg')"></div>
       <div class="tm-hero-grad"></div>
       <div class="tm-hero-title">
         <span class="tm-eyebrow">The Benares Club</span>
-        <h2 class="tm-hero-heading">Join the Club</h2>
+        <h2 class="tm-hero-heading" id="modal-join-title">Join the Club</h2>
       </div>
     </div>
     <div class="tm-body story">
@@ -983,7 +1067,7 @@
   .tm-panel, .post-modal-panel {
     --text-primary: #f0f0f0;
     --text-secondary: rgba(255,255,255,0.58);
-    --text-muted: rgba(255,255,255,0.32);
+    --text-muted: rgba(255,255,255,0.52);
     --border: rgba(255,255,255,0.10);
     --border-strong: rgba(255,255,255,0.22);
     --bg-surface: rgba(255,255,255,0.05);
@@ -1005,15 +1089,6 @@
   }
   .tm-panel--wide { max-width:900px; }
   .tm-panel--story { max-width:680px; }
-
-  .tm-close {
-    position:absolute; top:.75rem; right:.85rem;
-    background:transparent; border:none;
-    color:var(--text-muted); font-size:1.6rem; line-height:1;
-    cursor:pointer; z-index:2; padding:.2rem .5rem;
-    transition:color .2s;
-  }
-  .tm-close:hover { color:var(--text-primary); }
 
   /* Hero */
   .tm-hero {
@@ -1041,7 +1116,7 @@
     display:block;
     font-family:var(--font-family); font-size:.58rem; font-weight:600;
     letter-spacing:.24em; text-transform:uppercase;
-    color:rgba(240,232,216,.45); margin-bottom:.4rem;
+    color:rgba(240,232,216,.8); margin-bottom:.4rem;
   }
   .tm-hero-heading {
     font-family:var(--font-family); font-size:clamp(1.4rem,4vw,2.2rem);
@@ -1069,7 +1144,7 @@
   }
 
   /* Reading layout (history / join): one column, comfortable measure, left-aligned */
-  .tm-hero { height:200px; }
+  .tm-hero { height:200px; max-height:40vh; }
   .story { padding:1.75rem 2.25rem 1.25rem; }
   .story p { font-size:.93rem; line-height:1.8; color:var(--text-secondary); text-align:left; margin:0 0 1.1rem; max-width:62ch; }
   .story .story-lead { font-size:1.25rem; line-height:1.45; font-weight:300; color:#fff; margin:0 0 1.2rem; }
@@ -1220,7 +1295,7 @@
       var m = document.getElementById(id);
       if (!m) return;
       m.removeAttribute('hidden');
-      document.body.style.overflow = 'hidden';
+      m.querySelector('.tm-panel').scrollTop = 0;
       /* Restart colorReveal animation on every open */
       m.querySelectorAll('.tm-hero-img, .tm-hero-slide').forEach(function(el) {
         el.style.animation = 'none';
@@ -1230,11 +1305,7 @@
       if (!slideshowTimers[id]) {
         slideshowTimers[id] = startSlideshow(m);
       }
-    }
-
-    function closeTileModal(m) {
-      m.setAttribute('hidden', '');
-      document.body.style.overflow = '';
+      clubModal.opened(m, function() { closeTileModal(m); }, { focus: m.querySelector('.tm-close') });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -1262,7 +1333,7 @@
       document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape') return;
         var open = document.querySelector('.tile-modal:not([hidden])');
-        if (open) closeTileModal(open);
+        if (open && clubModal.isTop(open)) closeTileModal(open);
       });
     });
   })();

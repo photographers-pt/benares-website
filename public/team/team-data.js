@@ -37,7 +37,7 @@ window.TEAM = [
     photo: "/Imagenes/Charlie%20Portfolio/Charlie%20Portrait%20%231.jpg",
     photoPos: "16% center",
     bio: "Cresceu na Guatemala e mudou-se para Lisboa aos 18 anos, onde começou a estudar Produção Audiovisual na ETIC. Em 2023 reuniu um grupo de amigos com a mesma vontade de filmar e fundou o Club Benares, um coletivo de cinema independente que se tornou, com o tempo, uma comunidade aberta a todos os que amam o cinema. Escrever e realizar é a sua maior paixão.",
-    stats: [["5", "Filmes"], ["11+", "Eventos"], ["2023", "Desde"]],
+    stats: [["5", "Filmes"], ["11+", "Eventos"]],
     credits: [
       ["Inexistente", "2023", "Realização · Produção"],
       ["El Artista Comprendido", "2024", "Realização · Produção"],

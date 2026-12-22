@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Charlie Chaves</title>
+  <meta name="description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Club Benares" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:title" content="Charlie Chaves" />
+  <meta property="og:description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:image" content="https://thebenaresclub.com/Imagenes/Charlie%20Portfolio/Charlie%20Portrait%20%231.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +38,7 @@
     body { background: #fff; color: var(--ink); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; min-height: 100vh; }
 
     footer { background: #fff !important; border-top: 1px solid #e0e0e0 !important; }
-    footer a { color: #aaa !important; }
+    footer a, footer .copyright { color: #767676 !important; }
 
     /* ── HERO ── */
     .ch-hero {
@@ -50,7 +58,8 @@
 
     /* ── BAR NAV ── */
     .ch-bar-nav {
-      display: flex; align-items: center;
+      max-height: none; opacity: 1;   /* styles.css folds every nav, for the menu in the header */
+      display: flex; align-items: center; flex-shrink: 0;
       padding: 0 2.5rem;
       background: #f5f5f5;
       border-bottom: 1px solid #e0e0e0;
@@ -66,6 +75,7 @@
       display: inline-flex; align-items: center;
     }
     .ch-bar-nav-item:hover { color: #111; }
+    .ch-bar-nav-item, .ch-bar-nav-item:hover, .ch-bar-nav-item.active { background: none; border-radius: 0; box-shadow: none; text-shadow: none; transform: none; }
     .ch-bar-nav-item.active { color: var(--g); border-bottom-color: var(--g); font-weight: 600; }
     .ch-bar-nav-count { margin-left: auto; font-size: 0.58rem; color: #555; padding-left: 1rem; white-space: nowrap; }
 
@@ -125,6 +135,8 @@
     .film-card-title { font-size: 0.78rem; font-weight: 600; color: #111; margin-bottom: 0.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .film-card-meta  { font-size: 0.6rem; color: var(--ink3); margin-bottom: 0.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .film-card-info::after { content: '→ ver mais'; display: block; font-size: 0.6rem; font-weight: 500; color: var(--g); }
+    html[lang="en"] .film-card-info::after { content: '→ see more'; }   /* the dictionary cannot reach CSS text */
+    html[lang="es"] .film-card-info::after { content: '→ ver más'; }
     .film-card-placeholder .film-card-title { opacity: 0.3; font-weight: 400; }
     .film-card-placeholder .film-card-meta  { opacity: 0.2; }
     .film-card-placeholder .film-card-info::after { display: none; }
@@ -321,8 +333,8 @@
       <nav class="ch-bar-nav">
         <a class="ch-bar-nav-item active" href="/charlie/">Cinema</a>
         <a class="ch-bar-nav-item" href="/charlie/cineclub/">Cine Club</a>
-        <a class="ch-bar-nav-item" href="/charlie/photography/">Photography</a>
-        <a class="ch-bar-nav-item" href="/charlie/videography/">Videography</a>
+        <a class="ch-bar-nav-item" href="/charlie/photography/">Fotografia</a>
+        <a class="ch-bar-nav-item" href="/charlie/videography/">Videografia</a>
         <a class="ch-bar-nav-item" href="/charlie/daily/">Daily Life</a>
         <span class="ch-bar-nav-count">01 — 05</span>
       </nav>
@@ -398,7 +410,7 @@
         year: "2023",
         role: "Realização · Produção",
         genre: "Drama · Curta-metragem",
-        description: "Helder visita a antiga casa do seu melhor amigo, Pedro, quem desapareceu há um tempo atrás sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.",
+        description: "Helder visita a antiga casa do seu melhor amigo, Pedro, que desapareceu há algum tempo sem deixar rasto. O objetivo do Helder é redescobrir memórias esquecidas, mas acabará por descobrir ainda mais.",
         poster: "/media/cinemateca/posters/inexistente.jpg",
         icon: "🏚️",
         tecnica: {
@@ -423,7 +435,7 @@
           "Realização · Produção": "Charlie Chaves",
           "Câmara": "Nityam · Gonçalo Pereira",
           "Som": "Valdir Neves",
-          "Post-produção": "Carlos Calderon",
+          "Pós-produção": "Carlos Calderon",
           "Elenco": "Charlie Chaves · Bruno de Franclieu",
           "País": "Portugal",
           "Ano": "2024"

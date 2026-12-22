@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Charlie Chaves · Daily Life</title>
+  <meta name="description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Club Benares" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:title" content="Charlie Chaves · Daily Life" />
+  <meta property="og:description" content="Charlie Chaves, escritor, realizador e fundador do Club Benares." />
+  <meta property="og:image" content="https://thebenaresclub.com/Imagenes/Charlie%20Portfolio/Charlie%20Portrait%20%231.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap">
@@ -13,7 +21,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background: #000; color: var(--ink); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; min-height: 100vh; }
     footer { background: #000 !important; border-top: 1px solid #1a1a1a !important; }
-    footer a { color: #444 !important; }
+    footer a { color: #888 !important; }
     #main-nav a { color: var(--g) !important; transition: color 0.15s, text-shadow 0.15s; }
     #main-nav a:hover, #main-nav a.active { color: var(--neon) !important; text-shadow: 0 0 8px var(--neon), 0 0 20px var(--neon); background: transparent !important; box-shadow: none !important; }
 
@@ -23,10 +31,11 @@
     .ch-hero-right { text-align: right; }
     .ch-hero-year { font-size: 0.55rem; color: var(--ink3); letter-spacing: 0.1em; display: block; margin-bottom: 0.15rem; }
 
-    .ch-bar-nav { display: flex; align-items: center; padding: 0 2.5rem; background: #161616; border-bottom: 1px solid #333; overflow-x: auto; scrollbar-width: none; }
+    .ch-bar-nav { max-height: none; opacity: 1; display: flex; flex-shrink: 0; align-items: center; padding: 0 2.5rem; background: #161616; border-bottom: 1px solid #333; overflow-x: auto; scrollbar-width: none; }
     .ch-bar-nav::-webkit-scrollbar { display: none; }
     .ch-bar-nav-item { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: #aaa; padding: 1rem 1.2rem; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color 0.15s, border-color 0.15s; display: inline-flex; align-items: center; }
     .ch-bar-nav-item:hover { color: #eee; }
+    .ch-bar-nav-item, .ch-bar-nav-item:hover, .ch-bar-nav-item.active { background: none; border-radius: 0; box-shadow: none; text-shadow: none; transform: none; }
     .ch-bar-nav-item.active { color: var(--g); border-bottom-color: var(--g); font-weight: 600; }
 
     .sec-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--g); }
@@ -59,8 +68,8 @@
     <nav class="ch-bar-nav">
         <a class="ch-bar-nav-item" href="/charlie/">Cinema</a>
         <a class="ch-bar-nav-item" href="/charlie/cineclub/">Cine Club</a>
-        <a class="ch-bar-nav-item" href="/charlie/photography/">Photography</a>
-        <a class="ch-bar-nav-item" href="/charlie/videography/">Videography</a>
+        <a class="ch-bar-nav-item" href="/charlie/photography/">Fotografia</a>
+        <a class="ch-bar-nav-item" href="/charlie/videography/">Videografia</a>
         <a class="ch-bar-nav-item active" href="/charlie/daily/">Daily Life</a>
     </nav>
 
@@ -92,7 +101,7 @@
       if (logo) {
         logo.src = '/Imagenes/01 Banners/Club Benares - Charlie logo.png';
         logo.alt = 'Charlie Chaves · Club Benares';
-        logo.style.height = '72px';
+        logo.style.height = '30px';
         logo.parentElement.href = '/charlie/home/';
       }
       var nav = document.querySelector('#main-nav ul');
