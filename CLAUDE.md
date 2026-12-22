@@ -1,0 +1,55 @@
+# Club Benares website
+
+Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in `wrangler.jsonc`). No build step. Live at https://thebenaresclub.com.
+
+## How I like to work
+- Always push to `main`: that is what deploys. No pull request unless I ask. Cloud sessions start on a `claude/...` branch, where `git push origin main` sends nothing: use `git push origin HEAD:main`, then check that `origin/main` moved. Stage files by name, not `git add -A`: `wrangler dev` leaves a `.wrangler/` folder that git doesn't ignore.
+- Answer in the language I write in.
+- "Volvamos a como estaba" means restore the previous version.
+- Never invent people, links, prices, dates or addresses. If a link is missing, show the button switched off ("brevemente") and ask me.
+- Site copy is short and direct. Don't repeat "desde 2023" outside the home headline.
+- Look: dark, minimal, black-and-white photos that turn to colour on hover where a page already does that.
+
+## Rules by page
+- **Text, on every main page:** Portuguese is the source. A new or edited sentence needs its `[pt, en, es]` row in `public/i18n-dict.js` to match; names go in the `keep` list.
+- **Text on the home page** is in `data-lang` spans, and in the `POSTS` object for the proposal, crowdfunding and feedback windows. Edit all three languages there.
+- **Checking translations:** `i18n.missing()` in the console lists missing rows, but it ignores `data-lang` text and windows not opened yet, so also look at the page in EN and ES. CSS that sets `display` on `[data-lang]` spans shows all three languages at once.
+- **Photos:** resize them before adding. Cloudflare's limit is 25 MiB per file.
+- **Tab titles:** `Page | Club Benares`, with a bar, not a dash. The home page is just `Club Benares`. `/charlie/` is Charlie's own portfolio and has its own titles.
+- **Menu and header:** `createHeader()` in `public/shared.js`.
+- **Home** (`public/index.html`): the first box has no buttons. Clicking it opens the history window, which holds them. The Join the Club links are in `JOIN_LINKS`.
+- **Eventos:** the `events` list in `public/eventos/index.html`. An action with `url: null` shows as "brevemente". Nothing expires by itself: remove past events by hand and add them to the "Eventos anteriores" strip.
+- **Fototeca:** add new events at the end of the list. The page shows newest first and each event keeps its number.
+- **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
+- **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
+- **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker.
+- **/surprise:** read `tools/surprise/CLAUDE.md` first.
+
+## Don't bring back
+- An X on the menu button. It stays a burger.
+- Mailchimp's embed form.
+- The football lineup on the team page, or a contact block under its grid.
+- Paid membership in Join the Club.
+- .KO and Mercado as menu entries or home boxes, until they are ready. Their pages still work by URL, and "Festival .KO 2027" in the history window stays.
+- GitHub Pages or a `CNAME` file. Hosting is Cloudflare.
+
+## Secrets and safety
+- This repository is public, notes included. Never write a key, private link or personal detail in any file. Links I give you to publish are fine.
+- `MAILCHIMP_API_KEY` is a Cloudflare secret. The list ID and server in `wrangler.jsonc` are not secret and must stay there, or a deploy wipes them.
+- Everything in `public/` is on the web. Notes and docs stay outside it.
+- Remove personal tracking such as `member_id` from links before publishing them.
+
+## Unfinished
+- Eventos still shows the 10 Dec 2026 event as upcoming, and its description still says "Night Lounge".
+- WhatsApp and YouTube links are missing in `JOIN_LINKS`.
+- 16 of the 17 people in the team have no photo, bio or page.
+- The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
+- Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).
+- A second Worker, `thebenaresclub`, still builds on every push. The live one is `benares-worker`.
+
+## Keeping this file short
+When something changes, edit the rule here in a line or two and put the story in `notes/history/`. Search those files, don't read them whole:
+- `pages.md`: home, menu, Join the Club, Eventos, team, Fototeca, Contactos, Cinemateca, and the versions that were dropped
+- `i18n.md`: how the translation was built and its traps
+- `deploy.md`: Cloudflare, domain, GitHub Pages, Mailchimp, link previews, tab titles, push problems
+- `surprise.md`: the full old notes for `/surprise`

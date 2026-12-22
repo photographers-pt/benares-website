@@ -1,0 +1,48 @@
+# History: pages
+
+Written on 2026-12-22 from the git log and the chats where the work was done. Newest first within each page. Hashes are commits on `main`.
+
+## Home
+- 2026-10-26 `359915e`: headline changed from "Em Lisboa, desde 2023" to "Em Portugal, desde 2023".
+- 2026-10-26 `25d7996`: The Band box uses `media/banners/the-band.jpg`, a copy of `Imagenes/01 Banners/48H - 19.07.26 - 33.jpg` with the white scan frame cropped.
+- 2026-10-26 `5ca77af`: the history window became one narrow column with the two buttons pinned at the bottom. It had been two uneven columns of justified text, which was hard to read.
+- 2026-10-26 `c48cb00`: the buttons left the first box and moved into the history window, all in one transparent style. The "A nossa história" button was dropped because the whole box opens the window.
+- 2026-10-26 `ccdc39e`: repositioning. The site did not make clear that the club is a community, runs events, makes its own shorts and is open to co-production. The first box got a one-line pitch, the boxes were reordered so those four ideas are in the first screen, and Open Call became "Vamos produzir juntos" with the same proposal form.
+- The version before that repositioning is commit `f7d9700`. It was promised as the restore point.
+
+## Menu and names
+- 2026-11-22 `13fb602`: the page title went back to "The Team". The menu and the home box were left as "The Band".
+- 2026-11-04 `66296f9`: page heading "The Band" in title case. The menu entry stays in capitals through CSS, by request, so it stands out.
+- 2026-10-26 `ab032e9`: "The team" renamed "The band". The address stayed `/team/` so links keep working.
+- 2026-10-26 `ccdc39e`: .KO and Mercado left the menu and the home page. .KO only says "Coming Soon", and the shop sits behind a "Loja em preparação" cover (class `preview`). Too many "coming soon" signs made the club look unfinished.
+- 2026-10-05 `ab8fc55`: the menu button used to turn into an X. It now stays a burger and grows slightly on each tap.
+
+## Join the Club
+- 2026-10-26 `50d584b`: shorter intro, without "Desde 2023 reunimos…", which was tiring to read again.
+- 2026-10-26 `5ca77af`: the paid membership idea (perks list and application form) was dropped. Joining now means following the channels: WhatsApp, Instagram, YouTube.
+- `comunidad2.html` lists social accounts, but it is an old mock-up with placeholder content. Don't take links from it.
+
+## Eventos
+- 2026-11-09 `fa2f7cc`: the 10 Dec 2026 event was renamed from "Night Lounge #4" to "Short Film Nights at Cossoul" to match Eventbrite.
+- 2026-11-09 `69fd4fb`: real Meetup, Eventbrite and submission links. The shared Meetup link carried a personal `member_id`, which was removed.
+- 2026-10-26 `502ac94`: intro line and the "Eventos anteriores" photo strip. The strip is written by hand in the HTML. Some scans have a black border, cropped per photo with `--z`.
+- 2026-10-26 `8c02639`: `actions` replaced the single ticket button. The old `ticketUrl` format still works.
+- 2026-10-26 `ea70a33`: four made-up sample events and the blurred "Agenda em preparação" cover were removed.
+
+## Team page
+- 2026-10-26 `14ac97d`: the intro opens with "Nasce a produtora Club Benares". Saying the company was already "consolidated" was considered and rejected as untrue.
+- 2026-10-26 `4ea494f`: "Vamos produzir juntos" button under the list of names.
+- 2026-10-26 `1c05481`: everyone gets a frame, empty until there is a photo. The "Vamos fazer um filme juntos?" block was removed because the "A tua vez" box already invites people.
+- 2026-10-26 `81c2ec6`: the 17 people come from the Firefly credits, listed by name only, by request.
+- 2026-10-26 `96c45d2`: current design, based on the directors page of takeiteasy-film.com: square black-and-white portraits, names under them, one page per person.
+- 2026-10-26 `c930c33`: a football starting-eleven version. Dropped: football did not fit the club.
+
+## Fototeca
+- 2026-10-26 `7cbb5c0`: newest events first. The list in the file stays oldest first, and event 01 is still Inexistente.
+
+## Contactos
+- 2026-10-26 `753805c`: collaboration block at the top.
+- 2026-10-26 `de2a8fb`: the newsletter box was cut to "Newsletter!" and the form. The description and the unsubscribe line were removed by request.
+
+## Cinemateca
+- 2026-10-04 `96df41d`: Firefly synopsis, cast, running time, venue and YouTube link.

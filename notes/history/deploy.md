@@ -1,0 +1,13 @@
+# History: hosting, domain, newsletter, link previews
+
+Written on 2026-12-22 from the git log and the chats where the work was done.
+
+- The Worker config dates from 2026-04-29 (`6e760ec`), next to a GitHub Pages site that was live until 2026-10-04. In October 2026 the domain moved to Cloudflare. Going back to GitHub Pages was considered and rejected, and Pages is now off.
+- 2026-10-04: the old `CNAME` file was deleted (`807659e`), created again (`568bcea`) and deleted (`5b66562`).
+- 2026-10-04 `af6b1e0`: the Worker was renamed `benares-worker` to match the dashboard. A second one, `thebenaresclub`, was still building on every push on 2026-11-22.
+- 2026-10-04 `defdb31`, `e3451b3`: `MAILCHIMP_LIST_ID` and `MAILCHIMP_SERVER` went into `wrangler.jsonc`, because plain variables set only in the dashboard are wiped by the next deploy.
+- 2026-10-04 `1bbe79a`, reverted in `eb86868`: Mailchimp's embed form was tried on Contactos and taken out by request, on a day when the site seemed to disappear.
+- 2026-10-26 `1a92cfa`: description and Open Graph tags on every main page. `og:image` needs a full `https://thebenaresclub.com/...` address.
+- 2026-10-05 `04e37ec`, `4390dff`: favicon, and tab titles with a bar instead of a dash.
+- November 2026: a push to `main` from a cloud session said "Everything up-to-date" and sent nothing, because the work was on the session's `claude/...` branch.
+- `notes/` and `CLAUDE.md` are outside `public/`, the only folder `wrangler.jsonc` uploads, so the website does not serve them. The GitHub repository is public, so anyone can read them there.
