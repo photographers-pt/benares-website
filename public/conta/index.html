@@ -18,44 +18,90 @@
 <body>
   <div id="header-container"></div>
   <main>
-    <div class="cl">
-      <h1>Conta</h1>
-      <noscript><p>Esta página precisa de JavaScript.</p></noscript>
+    <noscript><div class="cl"><p>Esta página precisa de JavaScript.</p></div></noscript>
+    <div class="cl-wait" id="cl-wait" role="status"><span>A carregar…</span></div>
 
-      <p id="cl-closed" hidden>Brevemente.</p>
+    <section class="cl-gate" id="cl-gate" hidden>
+      <div class="cl-shot"></div>
+      <div class="cl cl-side">
 
-      <div class="cl-narrow" id="cl-in" hidden>
-        <form id="cl-ask">
-          <p>Escreve o teu email. Enviamos-te um código para entrar ou criar conta.</p>
-          <label><span>Email</span><input type="email" id="cl-email" autocomplete="email" maxlength="254" required></label>
+        <div id="cl-closed" hidden>
+          <h1>Conta</h1>
+          <p><span>Brevemente.</span> <span>Aqui vais poder entrar e ver os teus filmes.</span></p>
+          <a class="cl-btn ghost" href="/cinemateca/">Ver a Cinemateca</a>
+        </div>
+
+        <div id="cl-down" hidden>
+          <h1>Conta</h1>
+          <p class="cl-err" role="alert"></p>
+          <button type="button" class="cl-btn ghost" id="cl-retry">Tentar outra vez</button>
+        </div>
+
+        <form id="cl-ask" novalidate hidden>
+          <h1>Entrar</h1>
+          <p>Escreve o teu email e enviamos-te um código. Se ainda não tens conta, fica criada.</p>
+          <label><span>Email</span><input type="email" id="cl-email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" aria-describedby="cl-e1"></label>
+          <p class="cl-err" id="cl-e1" role="alert"></p>
           <button class="cl-btn">Enviar código</button>
         </form>
-        <form id="cl-check" hidden>
-          <p><span>Enviámos um código para</span> <strong id="cl-to" translate="no"></strong></p>
-          <label><span>Código de 6 números</span><input type="text" id="cl-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+
+        <form id="cl-check" novalidate hidden>
+          <h1>Vê o teu email</h1>
+          <p><span>Enviámos um código para</span> <strong id="cl-to" translate="no"></strong> <button type="button" class="cl-link" id="cl-back">Mudar email</button></p>
+          <label for="cl-code">Código de 6 números</label>
+          <div class="cl-code">
+            <input type="text" id="cl-code" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" aria-describedby="cl-e2">
+            <div aria-hidden="true" id="cl-cells"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="cl-err" id="cl-e2" role="alert"></p>
           <button class="cl-btn">Entrar</button>
-          <button type="button" class="cl-link" id="cl-back">Pedir outro código</button>
+          <div class="cl-again">
+            <p>Não chegou? Vê também no spam.</p>
+            <button type="button" class="cl-link" id="cl-again"><span>Enviar outra vez</span> <span id="cl-count" translate="no"></span></button>
+          </div>
+        </form>
+
+        <form id="cl-hello" novalidate hidden>
+          <h1>Olá!</h1>
+          <p>Como te chamas?</p>
+          <label><span>O teu nome</span><input type="text" id="cl-first" autocomplete="name" maxlength="80" enterkeyhint="done" aria-describedby="cl-e3"></label>
+          <p class="cl-err" id="cl-e3" role="alert"></p>
+          <button class="cl-btn">Continuar</button>
+          <button type="button" class="cl-link" id="cl-skip">Agora não</button>
         </form>
       </div>
+    </section>
 
-      <div id="cl-home" hidden>
-        <p><strong id="cl-who" translate="no"></strong> <a class="cl-link" id="cl-admin" href="/conta/admin/" hidden>Administração</a></p>
-        <h2>Os meus filmes</h2>
-        <p id="cl-none" hidden>Ainda não tens filmes aqui.</p>
-        <ul class="cl-films" id="cl-films"></ul>
-        <h2>Dados</h2>
-        <form class="cl-narrow" id="cl-data">
-          <label><span>O teu nome</span><input type="text" id="cl-name" autocomplete="name" maxlength="80"></label>
-          <button class="cl-btn ghost">Guardar</button>
-        </form>
-        <h2>Sessão</h2>
+    <div class="cl" id="cl-home" hidden>
+      <div class="cl-top">
+        <h1><span>Olá</span><span id="cl-hi" translate="no"></span></h1>
         <div class="cl-row">
-          <button class="cl-btn ghost" id="cl-out">Sair</button>
-          <button class="cl-link" id="cl-out-all">Sair em todos os aparelhos</button>
-          <button class="cl-link" id="cl-delete">Apagar conta</button>
+          <a class="cl-btn ghost" id="cl-admin" href="/conta/admin/" hidden>Administração</a>
+          <button type="button" class="cl-btn ghost" id="cl-out">Sair</button>
         </div>
       </div>
       <p class="cl-msg" id="cl-msg" role="status"></p>
+
+      <h2>Os meus filmes</h2>
+      <div class="cl-empty" id="cl-none" hidden>
+        <p>Ainda não tens filmes aqui.</p>
+        <a class="cl-btn ghost" href="/cinemateca/">Ver a Cinemateca</a>
+      </div>
+      <ul class="cl-films" id="cl-films"></ul>
+
+      <h2>Os meus dados</h2>
+      <div class="cl-card">
+        <form id="cl-data">
+          <label><span>O teu nome</span><input type="text" id="cl-name" autocomplete="name" maxlength="80"></label>
+          <button class="cl-btn ghost">Guardar</button>
+        </form>
+        <p class="cl-mail"><small>Email</small><span id="cl-who" translate="no"></span></p>
+        <details>
+          <summary>Mais opções</summary>
+          <button type="button" class="cl-link" id="cl-out-all">Sair em todos os aparelhos</button>
+          <button type="button" class="cl-link" id="cl-delete">Apagar conta</button>
+        </details>
+      </div>
     </div>
   </main>
 

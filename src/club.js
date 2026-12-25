@@ -134,12 +134,22 @@ const EMAIL = {
   es: { subject: c => `${c} es tu código`, text: c => `Tu código para entrar en Club Benares:\n\n${c}\n\nEs válido durante ${CODE_MINUTES} minutos. Si no fuiste tú, ignora este correo.` },
 };
 
+// Plain colours and system fonts: mail apps drop almost everything else
+const emailHtml = (code, text) => {
+  const [hello, , rest] = text.split('\n\n');
+  return `<div style="background:#000;padding:40px 20px;font-family:Helvetica,Arial,sans-serif;color:#f0e8d8;text-align:center">
+<p style="margin:0 0 32px;font-size:15px;font-weight:bold;letter-spacing:3px">CLUB BENARES</p>
+<p style="margin:0 0 20px;font-size:16px">${hello}</p>
+<p style="display:inline-block;margin:0 0 24px;padding:18px 26px;border:1px solid #6b675e;border-radius:8px;font-size:34px;font-weight:bold;letter-spacing:8px">${code}</p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#a39d92">${rest}</p></div>`;
+};
+
 async function sendCode(env, email, code, lang) {
   const t = EMAIL[lang] || EMAIL.pt;
   const res = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [email], subject: t.subject(code), text: t.text(code) }),
+    body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [email], subject: t.subject(code), text: t.text(code), html: emailHtml(code, t.text(code)) }),
   });
   if (!res.ok) console.error('club: the email service answered', res.status);
   return res.ok;
@@ -183,14 +193,15 @@ async function logIn(c) {
   // the try is counted before the code is compared, so tries sent at the same time count too
   const row = await db.prepare(`UPDATE codes SET tries = tries + 1 WHERE email = ? AND browser = ? AND expires_at > ? AND tries < ? RETURNING hash`)
     .bind(email, browser, now, CODE_TRIES).first();
-  if (!row || !same(row.hash, await sign(c.key, `${email}|${code}`))) return fail('wrong_code', 401);
+  if (!row) return fail('code_over', 401);           // expired, used, or too many tries. Only about this browser's own code
+  if (!same(row.hash, await sign(c.key, `${email}|${code}`))) return fail('wrong_code', 401);
   if (!(await db.prepare(`DELETE FROM codes WHERE email = ? AND browser = ? AND hash = ? RETURNING email`).bind(email, browser, row.hash).first())) return fail('wrong_code', 401);
 
-  await db.prepare(`INSERT OR IGNORE INTO users (id, email, created_at) VALUES (?, ?, ?)`).bind(random(12), email, now).run();
+  const first = await db.prepare(`INSERT OR IGNORE INTO users (id, email, created_at) VALUES (?, ?, ?) RETURNING id`).bind(random(12), email, now).first();
   const user = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
   const t = random(32);
   await db.prepare(`INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)`).bind(await sha256(t), user.id, now + SESSION_DAYS * DAY).run();
-  return json({ ok: true }, 200, { 'Set-Cookie': cookie(c.url, t, SESSION_DAYS * DAY / 1000) });
+  return json({ ok: true, first: !!first }, 200, { 'Set-Cookie': cookie(c.url, t, SESSION_DAYS * DAY / 1000) });
 }
 
 async function logOut(c) {

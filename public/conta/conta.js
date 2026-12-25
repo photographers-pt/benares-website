@@ -3,28 +3,67 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, call = club.call, el = club.el;
   var email = '', shown = null;                        // shown: the account on the page
-  function say(t) { $('cl-msg').textContent = t || ''; }
-  function show(id) { ['cl-closed', 'cl-in', 'cl-home'].forEach(function (x) { $(x).hidden = x !== id; }); }
-  function step(check) { $('cl-ask').hidden = check; $('cl-check').hidden = !check; }
+  var STEPS = ['cl-closed', 'cl-down', 'cl-ask', 'cl-check', 'cl-hello'], at = '';
+  var mouse = matchMedia('(hover: hover)').matches;    // on a phone, focusing would throw the keyboard over the page
 
-  // One request at a time per form; the button waits
+  // Messages go next to what they are about: under the field of the step in view, or at the top of the account
+  function say(text, good) {
+    var box = at === 'cl-home' ? $('cl-msg') : at && $(at).querySelector('.cl-err');
+    if (!box) return;
+    box.textContent = text || '';
+    box.classList.toggle('good', !!good);
+    var input = at !== 'cl-home' && $(at).querySelector('input');
+    if (input) input.setAttribute('aria-invalid', String(!!text && !good));
+  }
+  function show(id) {
+    at = id;
+    $('cl-wait').hidden = true;
+    $('cl-home').hidden = id !== 'cl-home';
+    $('cl-gate').hidden = id === 'cl-home';
+    STEPS.forEach(function (x) { $(x).hidden = x !== id; });
+    say('');
+  }
+
+  // One request at a time per form
   function form(id, work) {
-    $(id).addEventListener('submit', function (e) {
+    var f = $(id);
+    f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var b = this.querySelector('button:not([type=button])');
-      if (b.disabled) return;
-      b.disabled = true; say('');
-      work().then(function () { b.disabled = false; });
+      if (f.busy) return;
+      f.busy = true; f.classList.add('busy'); say('');
+      work().then(function () { f.busy = false; f.classList.remove('busy'); });
     });
+  }
+
+  /* The code step survives leaving for the mail app: phones often reload the page on the way back */
+  function pending(value) {
+    try {
+      if (value === undefined) {
+        var p = JSON.parse(sessionStorage.getItem('club-code'));
+        return p && Date.now() - p.at < 10 * 60e3 ? p : null;
+      }
+      if (value) sessionStorage.setItem('club-code', JSON.stringify(value)); else sessionStorage.removeItem('club-code');
+    } catch (e) { /* private mode */ }
+    return null;
   }
 
   function load() {
     return call('me').then(function (d) {
-      if (d.error) return say(club.text(d.error));
+      if (d.error) {
+        if (!at || at === 'cl-down') show('cl-down');
+        return say(club.text(d.error));
+      }
       shown = d.user ? d.user.email : null;
       if (!d.open) return show('cl-closed');
-      if (!d.user) { step(false); return show('cl-in'); }
+      if (!d.user) {
+        var p = pending();
+        if (p) { email = p.email; return check(p.at); }
+        show('cl-ask');
+        if (mouse) $('cl-email').focus({ preventScroll: true });
+        return;
+      }
       $('cl-who').textContent = d.user.email;
+      hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
       $('cl-name').value = d.user.name;
       $('cl-none').hidden = d.films.length > 0;
@@ -32,6 +71,7 @@
       show('cl-home');
     });
   }
+  function hi(name) { $('cl-hi').textContent = name ? ', ' + name.split(' ')[0] : ''; }
 
   function film(f) {
     var box = el('span', { className: 'cl-poster' });
@@ -72,24 +112,85 @@
   $('cl-close').addEventListener('click', stop);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden && !document.fullscreenElement) stop(); });
 
+  /* log in: email, code, and the name the first time */
+  var code = $('cl-code'), timer = 0;
+  function cells() {
+    var v = code.value;
+    [].forEach.call($('cl-cells').children, function (c, i) { c.textContent = v[i] || ''; c.className = i === Math.min(v.length, 5) ? 'on' : ''; });
+  }
+  function check(since) {
+    $('cl-to').textContent = email;
+    code.value = ''; cells(); show('cl-check'); code.focus({ preventScroll: true });
+    clearInterval(timer);
+    function tick() {
+      var left = Math.ceil(30 - (Date.now() - since) / 1000);
+      $('cl-count').textContent = left > 0 ? '(' + left + ')' : '';
+      $('cl-again').setAttribute('aria-disabled', String(left > 0));
+      if (left <= 0) clearInterval(timer);
+    }
+    timer = setInterval(tick, 1000); tick();
+  }
+  function ask() {
+    return call('code', { email: email, lang: window.i18n ? i18n.lang() : 'pt' }).then(function (d) {
+      if (d.error) { say(club.text(d.error)); return false; }
+      var now = Date.now();
+      pending({ email: email, at: now }); check(now);
+      return true;
+    });
+  }
   form('cl-ask', function () {
     email = $('cl-email').value.trim();
-    return call('code', { email: email, lang: window.i18n ? i18n.lang() : 'pt' }).then(function (d) {
-      if (d.error) return say(club.text(d.error));
-      $('cl-to').textContent = email; $('cl-code').value = ''; step(true); $('cl-code').focus();
-    });
+    if (!email || !$('cl-email').validity.valid) {
+      say(email ? club.text('invalid_email') : 'Escreve o teu email.'); $('cl-email').focus();
+      return Promise.resolve();
+    }
+    return ask();
   });
   form('cl-check', function () {
-    return call('login', { email: email, code: $('cl-code').value }).then(function (d) {
-      if (d.error) { say(club.text(d.error)); $('cl-code').select(); return; }
-      return load();
+    if (code.value.length < 6) { say('Faltam números.'); code.focus(); return Promise.resolve(); }
+    return call('login', { email: email, code: code.value }).then(function (d) {
+      if (d.error) {
+        say(club.text(d.error));
+        if (d.error !== 'network') code.value = '';
+        cells(); code.focus();
+        if (d.error === 'code_over') { clearInterval(timer); $('cl-count').textContent = ''; $('cl-again').setAttribute('aria-disabled', 'false'); }
+        return;
+      }
+      pending(null); clearInterval(timer);
+      return load().then(function () { if (d.first && at === 'cl-home') { show('cl-hello'); $('cl-first').value = ''; $('cl-first').focus({ preventScroll: true }); } });
     });
   });
-  $('cl-back').addEventListener('click', function () { say(''); step(false); $('cl-email').focus(); });
+  code.addEventListener('input', function () {
+    code.value = code.value.replace(/\D/g, '').slice(0, 6);
+    cells(); say('');
+    if (code.value.length === 6) $('cl-check').requestSubmit();
+  });
+  // the boxes always fill from the left, so typing goes at the end
+  ['focus', 'click', 'keyup'].forEach(function (n) { code.addEventListener(n, function () { code.setSelectionRange(code.value.length, code.value.length); }); });
+  $('cl-email').addEventListener('input', function () { say(''); });
+  $('cl-back').addEventListener('click', function () { pending(null); clearInterval(timer); show('cl-ask'); $('cl-email').value = email; $('cl-email').focus(); });
+  var again = false;
+  $('cl-again').addEventListener('click', function () {
+    if (again || this.getAttribute('aria-disabled') === 'true') return;
+    again = true;
+    ask().then(function (ok) { again = false; if (ok) say('Enviámos um código novo. O anterior já não serve.', true); });
+  });
+  $('cl-retry').addEventListener('click', load);
+  form('cl-hello', function () {
+    var name = $('cl-first').value.trim();
+    if (!name) { show('cl-home'); return Promise.resolve(); }
+    return call('name', { name: name, as: shown }).then(function (d) {
+      if (d.error) return say(club.text(d.error));
+      hi(d.name); $('cl-name').value = d.name; show('cl-home');
+    });
+  });
+  $('cl-skip').addEventListener('click', function () { show('cl-home'); });
+
   form('cl-data', function () {
     return call('name', { name: $('cl-name').value, as: shown }).then(function (d) {
-      say(d.error ? club.text(d.error) : 'Guardado.');
-      if (d.error === 'log_in' || d.error === 'other_account') load();
+      if (!d.error) { hi(d.name); return say('Guardado.'); }
+      if (d.error !== 'log_in' && d.error !== 'other_account') return say(club.text(d.error));
+      return load().then(function () { say(club.text(d.error)); });
     });
   });
   function leave(path, body) { say(''); body.as = shown; call(path, body).then(function (d) { load().then(function () { if (d.error) say(club.text(d.error)); }); }); }

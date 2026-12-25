@@ -5,7 +5,7 @@ window.club = (function () {
   var TEXT = {
     changed: 'Alguém mudou este filme entretanto. Vê os dados e guarda outra vez.', other_account: 'Entraste com outra conta noutro separador.',
     upload_lost: 'O envio perdeu-se. Escolhe o ficheiro outra vez.',
-    invalid_email: 'Email inválido', too_many: 'Demasiadas tentativas. Espera um pouco.', wrong_code: 'Código errado ou expirado.',
+    invalid_email: 'Email inválido', too_many: 'Demasiadas tentativas. Espera um pouco.', wrong_code: 'Código errado. Verifica e tenta de novo.', code_over: 'Este código já não serve. Pede outro.',
     not_sent: 'Não conseguimos enviar o email. Tenta de novo.', log_in: 'A sessão terminou. Entra outra vez.', no_access: 'Não tens acesso.',
     closed: 'Brevemente.', network: 'Erro de ligação. Tenta de novo.', invalid_film: 'Verifica o título e o ano.', film_exists: 'Já existe um filme com esse título.',
     no_user: 'Essa pessoa ainda não tem conta.', invalid_days: 'Número de dias inválido.', not_mp4: 'O ficheiro não é um MP4.', invalid_size: 'O ficheiro não serve.'
