@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posts | Club Benares</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/posts/posts.css" />
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <div id="grain"></div>
+  <div id="header-container"></div>
+
+  <main>
+    <!-- Team tool, not linked from the menu. Everything happens in the browser: see /posts/posts.js -->
+    <div class="pt" id="pt">
+
+      <section class="pt-top">
+        <h1>Posts</h1>
+        <p class="pt-lead">Junta as fotos da noite e sai com três posts prontos para o Instagram.</p>
+
+        <label class="pt-drop" id="drop">
+          <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
+          <strong>Escolher fotos</strong>
+          <span class="pt-drop-hint">ou arrasta-as para aqui</span>
+          <span class="pt-private">As fotos não saem deste dispositivo.</span>
+        </label>
+        <p class="pt-status" id="status" role="status"></p>
+      </section>
+
+      <div id="work" hidden>
+        <section class="pt-bar" aria-label="Opções">
+          <div class="pt-fields">
+            <label class="pt-field"><span>Evento</span><input type="text" id="ev-name" maxlength="80" autocomplete="off"></label>
+            <label class="pt-field"><span>Data ou lugar</span><input type="text" id="ev-date" maxlength="80" autocomplete="off"></label>
+          </div>
+          <div class="pt-opts">
+            <div class="pt-opt"><span id="l-sort">Arrumar</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-sort">
+                <button type="button" data-sort="time">Por hora</button>
+                <button type="button" data-sort="mix">Misturar</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-format">Formato</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-format" data-set="format">
+                <button type="button" data-v="4:5" translate="no">4:5</button>
+                <button type="button" data-v="3:4" translate="no">3:4</button>
+                <button type="button" data-v="1:1" translate="no">1:1</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-color">Cor</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-color" data-set="color">
+                <button type="button" data-v="color">Cores</button>
+                <button type="button" data-v="bw">Preto e branco</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-wm">Marca de água</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-wm" data-set="wm">
+                <button type="button" data-v="title">Logo e nome</button>
+                <button type="button" data-v="logo">Logo</button>
+                <button type="button" data-v="off">Sem</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-wmpos">Canto</span>
+              <div class="pt-seg pt-corners" role="group" aria-labelledby="l-wmpos" data-set="wmPos">
+                <button type="button" data-v="tl" aria-label="Em cima, à esquerda"><i></i></button>
+                <button type="button" data-v="tr" aria-label="Em cima, à direita"><i></i></button>
+                <button type="button" data-v="bl" aria-label="Em baixo, à esquerda"><i></i></button>
+                <button type="button" data-v="br" aria-label="Em baixo, à direita"><i></i></button>
+              </div>
+            </div>
+          </div>
+          <p class="pt-tip">Toca numa foto para mudar o texto e o corte. Arrasta-a para a mudar de lugar; no telemóvel, prime e segura.</p>
+          <button type="button" class="pt-link" id="undo" hidden>Anular</button>
+        </section>
+
+        <div class="pt-posts" id="posts"></div>
+
+        <section class="pt-post pt-out" id="out" hidden>
+          <header><h2>Fora dos posts</h2></header>
+          <div class="pt-tiles" data-list="out"></div>
+        </section>
+
+        <section class="pt-post pt-reposts" id="reposts" hidden>
+          <header>
+            <h2>Reposts do Post 1</h2>
+            <div class="pt-seg" role="group" aria-label="Reposts do Post 1" data-set="repost">
+              <button type="button" data-v="each">Uma por foto</button>
+              <button type="button" data-v="split">1.ª foto em 3 partes</button>
+            </div>
+          </header>
+          <p class="pt-tip" id="repost-tip"></p>
+          <div class="pt-tiles pt-tiles--story" id="repost-tiles"></div>
+          <div class="pt-actions"><button type="button" class="pt-btn" data-save="reposts">Guardar reposts</button></div>
+        </section>
+
+        <div class="pt-all">
+          <button type="button" class="pt-btn pt-btn--main" data-save="all">Descarregar tudo (.zip)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <!-- one photo: crop, text, place -->
+  <div class="pt-ed" id="ed" role="dialog" aria-modal="true" aria-label="Editar foto" hidden>
+    <div class="pt-ed-box">
+      <div class="pt-ed-stage"><canvas id="ed-canvas"></canvas></div>
+      <div class="pt-ed-side">
+        <div class="pt-ed-head">
+          <button type="button" class="pt-ico" id="ed-prev" aria-label="Foto anterior">‹</button>
+          <span id="ed-where" translate="no"></span>
+          <button type="button" class="pt-ico" id="ed-next" aria-label="Foto seguinte">›</button>
+          <button type="button" class="pt-ico pt-ed-x" id="ed-close" aria-label="Fechar">×</button>
+        </div>
+        <label class="pt-field"><span>Texto na foto</span><textarea id="ed-title" rows="2" maxlength="160"></textarea></label>
+        <label class="pt-field"><span>Linha pequena</span><input type="text" id="ed-sub" maxlength="120" autocomplete="off"></label>
+        <button type="button" class="pt-link" id="ed-auto">Voltar ao texto automático</button>
+        <div class="pt-opt"><span id="l-pos">Lugar do texto</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-pos" data-ed="pos">
+            <button type="button" data-v="top">Em cima</button>
+            <button type="button" data-v="mid">Ao meio</button>
+            <button type="button" data-v="bot">Em baixo</button>
+          </div>
+        </div>
+        <div class="pt-opt"><span id="l-size">Tamanho do texto</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-size" data-ed="size">
+            <button type="button" data-v="s">Pequeno</button>
+            <button type="button" data-v="m">Médio</button>
+            <button type="button" data-v="l">Grande</button>
+          </div>
+        </div>
+        <div class="pt-opt"><span id="l-fit">Corte</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-fit" data-ed="fit">
+            <button type="button" data-v="cover">Encher</button>
+            <button type="button" data-v="whole">Foto inteira</button>
+          </div>
+        </div>
+        <label class="pt-field"><span>Zoom</span><input type="range" id="ed-zoom" min="1" max="3" step="0.01"></label>
+        <p class="pt-tip">Arrasta a foto para escolher o que aparece.</p>
+        <div class="pt-opt" id="ed-move"><span id="l-move">Mover para</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-move">
+            <button type="button" data-to="0">Post 1</button>
+            <button type="button" data-to="1">Post 2</button>
+            <button type="button" data-to="2">Post 3</button>
+            <button type="button" data-to="out">Fora</button>
+          </div>
+          <div class="pt-seg" id="ed-order">
+            <button type="button" data-step="first">Pôr em primeiro</button>
+            <button type="button" data-step="-1">‹ Antes</button>
+            <button type="button" data-step="1">Depois ›</button>
+          </div>
+        </div>
+        <div class="pt-actions">
+          <button type="button" class="pt-btn" id="ed-save">Guardar esta foto</button>
+          <button type="button" class="pt-link" id="ed-del">Apagar da lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/modal.js"></script>
+  <script src="/posts/posts.js"></script>
+</body>
+</html>

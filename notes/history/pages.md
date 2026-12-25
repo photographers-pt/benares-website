@@ -60,3 +60,12 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - Cinemateca: the player fills the window, and each film has its own link (`/cinemateca/#firefly`).
 - Newsletter: the Worker answers with short codes and the page translates them. Someone who had left the list gets a confirmation email from Mailchimp. Tested with a fake Mailchimp only.
 - Left out on purpose: deleting old test pages and unused photos (about 450 MB), and a rate limit for `/api/subscribe`, which is set in the Cloudflare dashboard.
+
+## /posts/: Instagram tool (25 Dec 2026)
+- Asked for as "a tool for we to upload photos and make 3 Instagram posts quickly sorting them and also splitting the first into reposts and with club watermark and editable text".
+- Hidden page: not in the menu or the sitemap, `noindex`. No password: it holds no photos, everything stays in the visitor's browser.
+- "Splitting the first into reposts" was read two ways, and the page has both: each photo of post 1 as its own 9:16 image, or the first photo cut in three 3:4 parts for the profile grid.
+- Files: `public/posts/`, and small copies of the logos in `public/media/posts/`. No libraries: the .zip is written by hand in `posts.js`.
+- The saved JPGs are redrawn, so they carry no location.
+- On phones "Guardar" opens the share window. If the browser says the tap was too long ago, the button asks for a second tap.
+- Black bars on an exported photo can come from the file itself (old film scans such as `mu5-01`): zoom in to hide them.

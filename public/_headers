@@ -16,8 +16,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
-# Old test pages and /surprise/: not for search engines. Addresses here have no .html, as Cloudflare serves them.
+# Old test pages, /surprise/ and /posts/: not for search engines. Addresses here have no .html, as Cloudflare serves them.
 /surprise/*
+  X-Robots-Tag: noindex
+/posts/*
   X-Robots-Tag: noindex
 /OLD*
   X-Robots-Tag: noindex
