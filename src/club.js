@@ -7,9 +7,10 @@
    CLOSED until all of this exists; until then every page says "Brevemente":
      DB              D1 database, made by hand in Cloudflare; its id goes in wrangler.jsonc
      FILMS           R2 bucket benares-films, EU jurisdiction (wrangler.jsonc)
-     RESEND_API_KEY  secret: sends the login codes. To change service, edit sendCode() only
+     EMAIL           Cloudflare Email Sending (wrangler.jsonc). Needs the Workers Paid plan and thebenaresclub.com added
+                     under Email Sending. To change service, edit sendCode() only
      ADMIN_EMAILS    secret: who is admin, separated by commas. A secret because this repository is public
-   Optional: EMAIL_FROM (default below; its domain must be verified at the email service).
+     CLUB_OPEN       'yes' in wrangler.jsonc: the switch. Anything else keeps it closed
 
    Log in: a 6-digit code by email, 10 minutes, 5 tries, one use. There are no passwords.
    A code only works in the browser that asked for it, so a stranger can't use up or cancel someone else's.
@@ -20,11 +21,11 @@
    people with a row in `grants` when it is 'private'. Renting and buying will add rows to `grants`.
    ────────────────────────────────────────────────────────────── */
 
-const FROM = 'Club Benares <conta@thebenaresclub.com>';
+const FROM = { email: 'conta@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
 const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
 const CODE_TRIES = 5;
-const MAILS_A_DAY = 90;                      // keep under the email plan's daily quota (Resend's free plan: check, about 100)
+const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare includes 3,000, then charges
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
@@ -60,7 +61,7 @@ function same(a, b) {
 }
 
 function missing(env) {
-  return [!env.DB && 'database', !env.FILMS && 'films', !env.RESEND_API_KEY && 'email', !admins(env).length && 'admin'].filter(Boolean);
+  return [!env.DB && 'database', !env.FILMS && 'films', !env.EMAIL && 'email', !admins(env).length && 'admin', env.CLUB_OPEN !== 'yes' && 'switch'].filter(Boolean);
 }
 
 // Tables and the signing key, once per Worker instance
@@ -146,13 +147,7 @@ const emailHtml = (code, text) => {
 
 async function sendCode(env, email, code, lang) {
   const t = EMAIL[lang] || EMAIL.pt;
-  const res = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [email], subject: t.subject(code), text: t.text(code), html: emailHtml(code, t.text(code)) }),
-  });
-  if (!res.ok) console.error('club: the email service answered', res.status);
-  return res.ok;
+  await env.EMAIL.send({ from: FROM, to: email, subject: t.subject(code), text: t.text(code), html: emailHtml(code, t.text(code)) });
 }
 
 function readEmail(value) {
@@ -181,7 +176,7 @@ async function askCode(c) {
       .bind(email, await sha256(browser), await sign(c.key, `${email}|${code}`), now + CODE_MINUTES * MINUTE),
   ]);
   let sent = false;
-  try { sent = await sendCode(c.env, email, code, c.body.lang); } catch (e) { console.error('club: no answer from the email service'); }
+  try { await sendCode(c.env, email, code, c.body.lang); sent = true; } catch (e) { console.error('club: email not sent', e && e.code); }
   return sent ? json({ ok: true }, 200, { 'Set-Cookie': cookie(c.url, browser, HOUR / 1000, 'club-ask') }) : fail('not_sent', 502);
 }
 

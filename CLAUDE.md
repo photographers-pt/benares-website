@@ -28,7 +28,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
   - "Anúncio" (`announce.js`, opens first): event preset, phrase, date, place. Presets use original logo files in `public/posts/presets/`: never a logo cut from a photo, redrawn or rebuilt. If there is no original, ask; adding one is explained at the top of the file.
   - "Fotos da noite" (`posts.js`): three posts, normally one cover split across them, black and white, thin black strips, one logo for the three images.
   - "Já publicados" (`history.js`, files in `history/`): only store what is already public on Instagram.
-- **Conta** (`/conta/`, `/conta/admin/`, `src/club.js`): accounts by email code, private films from R2, admin uploads. Read the header of `src/club.js` first. It stays closed ("Brevemente") until the database, bucket and two secrets exist, and isn't in the menu yet. Nothing can be bought until I say so. Never write an admin's email in the repo, and never use the `/surprise` password for it.
+- **Conta** (`/conta/`, `/conta/admin/`, `src/club.js`): accounts by email code, private films from R2, admin uploads. Read the header of `src/club.js` first. It stays closed ("Brevemente") while `CLUB_OPEN` in `wrangler.jsonc` isn't `yes`, and isn't in the menu yet. Nothing can be bought until I say so. Never write an admin's email in the repo, and never use the `/surprise` password for it.
 - **/surprise:** read `tools/surprise/CLAUDE.md` first.
 
 ## Don't bring back
@@ -48,7 +48,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
 - Questions I postponed on 22 Dec 2026, ask me again: "Antoine" (Inexistente poster) or "Antonie" (site); whether Carlos Calderon (El Artista, site) is Charlie, as the poster says; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
-- Accounts (phase 1) are built but closed. The database and film bucket are connected. To open: verify the domain in Resend, add the secrets `RESEND_API_KEY` and `ADMIN_EMAILS`, turn on "Always Use HTTPS", then add Conta to the menu. Later phases: Stripe rent/buy, directors paying to submit, merch. Still needed: prices, rental length, submission fee, legal texts.
+- Accounts (phase 1) are built but closed. The database and film bucket are connected. To open: I add thebenaresclub.com under Cloudflare Email Sending (paid plan) and the secret `ADMIN_EMAILS`; then set `CLUB_OPEN` to `yes` in `wrangler.jsonc`, test a real login, and add Conta to the menu. Later phases: Stripe rent/buy, directors paying to submit, merch. Still needed: prices, rental length, submission fee, legal texts.
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
 - I will send the original logos: MashUp, Cossoul, Cine Latino, Night Lounge, Battle Royale. The last two presets still use cuts from images: replace them when the files arrive.

@@ -17,7 +17,11 @@
   // secret): without it the build may not be allowed to create one, and then every deploy fails.
   "d1_databases": [{ "binding": "DB", "database_name": "benares", "database_id": "9e42255b-b9e1-41b9-bf42-0090e012bb14" }],
   "r2_buckets": [{ "binding": "FILMS", "bucket_name": "benares-films", "jurisdiction": "eu" }],
+  // Login codes, sent by Cloudflare Email Sending
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["conta@thebenaresclub.com"] }],
   "vars": {
+    // Accounts open only with "yes" here
+    "CLUB_OPEN": "no",
     "MAILCHIMP_LIST_ID": "b53e4ffa66",
     "MAILCHIMP_SERVER": "us1"
   }
