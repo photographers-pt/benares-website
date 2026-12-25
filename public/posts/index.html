@@ -136,10 +136,30 @@
           <button type="button" class="pt-btn pt-btn--main" data-save="all">Descarregar tudo (.zip)</button>
         </div>
       </div>
+
+      <!-- filled by /posts/history.js -->
+      <section class="ph" aria-labelledby="ph-title">
+        <h2 id="ph-title">Já publicados</h2>
+        <p class="pt-tip">Os 53 posts e as 3 stories do perfil, a 25 de dezembro de 2026. Toca para ver maior.</p>
+        <div class="ph-grid" id="ph-grid"></div>
+        <h2>Stories</h2>
+        <div class="ph-grid" id="ph-stories"></div>
+      </section>
     </div>
   </main>
 
   <div id="footer-container"></div>
+
+  <!-- one past post, larger -->
+  <div class="ph-view" id="ph-view" role="dialog" aria-modal="true" aria-label="Já publicados" hidden>
+    <img id="ph-img" alt="">
+    <div class="ph-bar">
+      <button type="button" class="pt-ico" id="ph-prev" aria-label="Foto anterior">‹</button>
+      <span id="ph-where" translate="no"></span>
+      <button type="button" class="pt-ico" id="ph-next" aria-label="Foto seguinte">›</button>
+      <button type="button" class="pt-ico" id="ph-close" aria-label="Fechar">×</button>
+    </div>
+  </div>
 
   <!-- one photo: crop, text, place -->
   <div class="pt-ed" id="ed" role="dialog" aria-modal="true" aria-label="Editar foto" hidden>
@@ -215,5 +235,6 @@
   <script src="/shared.js"></script>
   <script src="/modal.js"></script>
   <script src="/posts/posts.js"></script>
+  <script src="/posts/history.js"></script>
 </body>
 </html>

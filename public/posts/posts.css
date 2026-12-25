@@ -125,3 +125,19 @@ body.pt-dragging { cursor: grabbing; }
   .pt-ed-box { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 0; height: 100%; }
   .pt-ed-stage { height: 100%; }
 }
+
+/* past posts */
+.ph { max-width: 760px; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.ph h2 + .ph-grid { margin-top: .9rem; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 1.1rem 0 2.4rem; }
+.ph-grid button { display: block; padding: 0; background: var(--bg-surface); border: 0; cursor: zoom-in; }
+.ph-grid img { display: block; width: 100%; height: auto; }
+.ph-grid button:hover img { opacity: .82; }
+.ph-grid button:focus-visible { position: relative; z-index: 1; }
+.ph-view { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; background: rgba(0,0,0,.93); }
+.ph-view[hidden] { display: none; }
+.ph-view img { min-height: 0; flex: 0 1 auto; width: auto; height: min(calc(100dvh - 6.5rem), 760px); max-width: 100%; object-fit: contain; }
+.ph-bar { display: flex; align-items: center; gap: .8rem; }
+.ph-bar span { min-width: 3.4rem; text-align: center; font-size: .85rem; color: var(--text-secondary); }
+.ph-view .pt-ico { color: var(--text-primary); cursor: pointer; }
+.ph-view :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }

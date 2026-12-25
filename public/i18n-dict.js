@@ -45,6 +45,16 @@
       ['Mudar idioma', 'Change language', 'Cambiar idioma'],
       ['Lisboa', 'Lisbon', 'Lisboa'],
       /* /posts/: ferramenta para o Instagram */
+      ['Já publicados', 'Already published', 'Ya publicados'],
+      ['Os 53 posts e as 3 stories do perfil, a 25 de dezembro de 2026. Toca para ver maior.', 'The 53 posts and 3 stories on the profile, on 25 December 2026. Tap to enlarge.', 'Los 53 posts y las 3 stories del perfil, a 25 de diciembre de 2026. Toca para ver más grande.'],
+      ['Stories', 'Stories', 'Stories'],
+      ['Foto de grupo', 'Group photo', 'Foto de grupo'],
+      ['Filme da Semana', 'Film of the Week', 'Película de la semana'],
+      ['Claquete', 'Clapperboard', 'Claqueta'],
+      ['Conversa', 'Conversation', 'Conversación'],
+      ['Seta', 'Arrow', 'Flecha'],
+      ['Imagem preta', 'Black image', 'Imagen negra'],
+      ['Faíscas', 'Sparks', 'Chispas'],
       ['Palavra-passe', 'Password', 'Contraseña'],
       ['Entrar', 'Enter', 'Entrar'],
       ['Palavra-passe errada.', 'Wrong password.', 'Contraseña incorrecta.'],
@@ -562,7 +572,8 @@
 
     /* Se dejan igual en los tres idiomas (marcas, nombres propios, títulos originales) */
     keep: [
-      'Night Lounge',
+      'Night Lounge', 'TheBenaresClub.com', 'CMCS Wall of Fame Festival', 'Cine Latino',
+      'Let’s work together', 'Join our events', 'Watch our films',
       // marca y secciones
       'Charlie Chaves', 'Charlie', 'Chaves', 'The Benares Club', 'Club Benares', '.KO', 'PT', 'EN', 'ES',
       'Instagram', 'YouTube', 'Email', 'Newsletter', 'Newsletter!', 'MB Way', 'PayPal', 'Subtotal', 'Total', 'Stripe', 'Drama', 'Portugal', 'Suspense',

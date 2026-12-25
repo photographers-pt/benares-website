@@ -889,6 +889,7 @@
 
   /* ── wiring ────────────────────────────────────────────── */
   $('files').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
+  if ($('files').files.length) { addFiles($('files').files); $('files').value = ''; }   // chosen before this script was ready
   document.addEventListener('dragover', function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); $('drop').classList.add('over'); } });
   document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) $('drop').classList.remove('over'); });
   document.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); $('drop').classList.remove('over'); addFiles(e.dataTransfer.files); } });
