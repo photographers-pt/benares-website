@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administração | Club Benares</title>
+  <meta name="description" content="Administração do Club Benares." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/conta/conta.css" />
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+  <div id="header-container"></div>
+  <main>
+    <div class="cl">
+      <h1>Administração</h1>
+      <p class="cl-msg" id="cl-msg" role="status"></p>
+      <p id="cl-closed" hidden>Brevemente.</p>
+      <p id="cl-enter" hidden><a class="cl-link" href="/conta/">Entrar</a></p>
+      <div id="cl-panel" hidden>
+        <h2>Novo filme</h2>
+        <form class="cl-item" id="ad-new">
+          <div class="cl-two">
+            <label><span>Título</span><input type="text" name="title" maxlength="120" required></label>
+            <label><span>Ano</span><input type="text" name="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></label>
+          </div>
+          <button class="cl-btn">Criar</button>
+        </form>
+        <h2>Filmes</h2>
+        <div id="ad-films"></div>
+        <h2>Pessoas</h2>
+        <ul class="cl-list" id="ad-users"></ul>
+      </div>
+    </div>
+  </main>
+  <div id="footer-container"></div>
+  <script src="/shared.js"></script>
+  <script src="/conta/api.js"></script>
+  <script src="/conta/admin/admin.js"></script>
+</body>
+</html>

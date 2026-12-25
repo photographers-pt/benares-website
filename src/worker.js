@@ -1,3 +1,5 @@
+import { handleClub } from './club.js';
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -5,6 +7,11 @@ export default {
     // Handle newsletter subscription
     if (url.pathname === '/api/subscribe') {
       return handleSubscribe(request, env);
+    }
+
+    // Accounts, private films and uploads: src/club.js
+    if (url.pathname.startsWith('/api/club/')) {
+      return handleClub(request, env, url);
     }
 
     // /surprise: password check, and the files behind it (see wrangler.jsonc run_worker_first)
