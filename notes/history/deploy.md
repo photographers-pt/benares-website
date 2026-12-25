@@ -11,3 +11,7 @@ Written on 2026-12-22 from the git log and the chats where the work was done.
 - 2026-10-05 `04e37ec`, `4390dff`: favicon, and tab titles with a bar instead of a dash.
 - November 2026: a push to `main` from a cloud session said "Everything up-to-date" and sent nothing, because the work was on the session's `claude/...` branch.
 - `notes/` and `CLAUDE.md` are outside `public/`, the only folder `wrangler.jsonc` uploads, so the website does not serve them. The GitHub repository is public, so anyone can read them there.
+
+## Two checks with the same name (25 Dec 2026)
+- Pushing a commit to `main` and to the `claude/...` branch starts two `Workers Builds: benares-worker` checks. The one with a "Preview URL" in its summary is the branch, not the live site. Trust the live files, not the first green check.
+- That day the live build of `7749c23` hung for over 14 minutes at "in progress" while the preview finished in 30 seconds. A new push to `main` was used to start another build.
