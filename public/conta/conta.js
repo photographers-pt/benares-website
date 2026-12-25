@@ -58,6 +58,7 @@
       if (!d.user) {
         var p = pending();
         if (p) { email = p.email; return check(p.at); }
+        if (at === 'cl-home') $('cl-email').value = email = '';     // just logged out: maybe a shared computer
         show('cl-ask');
         if (mouse) $('cl-email').focus({ preventScroll: true });
         return;
