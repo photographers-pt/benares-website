@@ -23,10 +23,45 @@
     <!-- Team tool, not linked from the menu. Everything happens in the browser: see /posts/posts.js -->
     <div class="pt" id="pt">
 
-      <section class="pt-top">
-        <h1>Posts</h1>
-        <p class="pt-lead">Junta as fotos da noite e sai com três posts prontos para o Instagram.</p>
+      <h1>Posts</h1>
+      <div class="pt-seg pt-tabs" id="tabs" role="group" aria-label="Posts">
+        <button type="button" data-tab="ad">Anúncio</button>
+        <button type="button" data-tab="photos">Fotos da noite</button>
+        <button type="button" data-tab="past">Já publicados</button>
+      </div>
 
+      <!-- announcement: /posts/announce.js -->
+      <section class="an" id="tab-ad" aria-label="Anúncio">
+        <div class="an-view"><canvas id="an-canvas" role="img" aria-label="Anúncio"></canvas></div>
+        <div class="an-side">
+          <div class="pt-seg" id="an-preset" role="group" aria-label="Evento">
+            <button type="button" data-v="night">Night Lounge</button>
+            <button type="button" data-v="battle">Battle Royale</button>
+            <button type="button" data-v="text">Outro</button>
+          </div>
+          <label class="pt-field" id="an-title-box"><span>Título</span><input type="text" id="an-title" maxlength="60" autocomplete="off"></label>
+          <label class="pt-field"><span>Frase</span><input type="text" id="an-line" maxlength="80" autocomplete="off"></label>
+          <label class="pt-field"><span>Data e hora</span><input type="text" id="an-when" maxlength="40" autocomplete="off"></label>
+          <label class="pt-field"><span>Lugar</span><input type="text" id="an-where" maxlength="60" autocomplete="off"></label>
+          <div class="pt-seg" id="an-shape" role="group" aria-label="Formato">
+            <button type="button" data-v="one">1 post</button>
+            <button type="button" data-v="three">3 posts</button>
+            <button type="button" data-v="story">Story</button>
+          </div>
+          <div class="an-files">
+            <label class="pt-pick"><input type="file" id="an-photo" accept="image/*"><span>Mudar fundo</span></label>
+            <button type="button" class="pt-link" id="an-photo-off" hidden>Tirar fundo</button>
+            <label class="pt-pick"><input type="file" id="partner" accept="image/png,image/webp"><span>Logo do parceiro</span></label>
+            <button type="button" class="pt-link" id="partner-off" hidden>Tirar logo</button>
+          </div>
+          <button type="button" class="pt-btn pt-btn--main" id="an-save">Guardar</button>
+          <p class="pt-tip" id="an-tip" hidden>Publica primeiro o Post 3, depois o 2 e por fim o 1, para a foto ficar certa no perfil.</p>
+          <p class="pt-status" id="an-status" role="status"></p>
+        </div>
+      </section>
+
+      <div id="tab-photos" hidden>
+      <section class="pt-top">
         <label class="pt-drop" id="drop">
           <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
           <strong>Escolher fotos</strong>
@@ -38,10 +73,6 @@
 
       <div id="work" hidden>
         <section class="pt-bar" aria-label="Opções">
-          <div class="pt-fields">
-            <label class="pt-field"><span>Evento</span><input type="text" id="ev-name" maxlength="80" autocomplete="off"></label>
-            <label class="pt-field"><span>Data ou lugar</span><input type="text" id="ev-date" maxlength="80" autocomplete="off"></label>
-          </div>
           <div class="pt-opts">
             <div class="pt-opt"><span id="l-mode">Primeira foto dos posts</span>
               <div class="pt-seg" role="group" aria-labelledby="l-mode" id="mode">
@@ -50,6 +81,15 @@
                 <button type="button" data-v="off">Diferente</button>
               </div>
             </div>
+          </div>
+          <p class="pt-tip" id="split-tip" hidden>Publica primeiro o Post 3, depois o 2 e por fim o 1, para a foto ficar certa no perfil.</p>
+          <p class="pt-tip">Toca numa foto para mudar o texto e o corte. Arrasta-a para a mudar de lugar; no telemóvel, prime e segura.</p>
+          <details class="pt-more"><summary>Mais opções</summary>
+          <div class="pt-fields">
+            <label class="pt-field"><span>Evento</span><input type="text" id="ev-name" maxlength="80" autocomplete="off"></label>
+            <label class="pt-field"><span>Data ou lugar</span><input type="text" id="ev-date" maxlength="80" autocomplete="off"></label>
+          </div>
+          <div class="pt-opts">
             <div class="pt-opt"><span id="l-text">Texto na capa</span>
               <div class="pt-seg" role="group" aria-labelledby="l-text" data-set="text">
                 <button type="button" data-v="off">Sem</button>
@@ -102,13 +142,8 @@
                 <button type="button" data-v="br" aria-label="Em baixo, à direita"><i></i></button>
               </div>
             </div>
-            <div class="pt-opt"><span id="l-partner">Logo do parceiro</span>
-              <label class="pt-pick"><input type="file" id="partner" accept="image/png,image/webp"><span>Escolher PNG</span></label>
-              <button type="button" class="pt-link" id="partner-off" hidden>Tirar</button>
-            </div>
           </div>
-          <p class="pt-tip" id="split-tip" hidden>Publica primeiro o Post 3, depois o 2 e por fim o 1, para a foto ficar certa no perfil.</p>
-          <p class="pt-tip">Toca numa foto para mudar o texto e o corte. Arrasta-a para a mudar de lugar; no telemóvel, prime e segura.</p>
+          </details>
           <button type="button" class="pt-link" id="undo" hidden>Anular</button>
         </section>
 
@@ -119,27 +154,29 @@
           <div class="pt-tiles" data-list="out"></div>
         </section>
 
-        <section class="pt-post pt-story">
+        <details class="pt-post pt-storybox"><summary>Story</summary>
+        <div class="pt-story">
           <div class="pt-story-box"><canvas id="story-canvas"></canvas>
             <button type="button" data-story="0" aria-label="Trocar a foto de cima"></button>
             <button type="button" data-story="1" aria-label="Trocar a foto de baixo"></button>
           </div>
           <div class="pt-story-side">
-            <h2>Story</h2>
             <label class="pt-field"><span>Título da story</span><input type="text" id="story-title" maxlength="60" autocomplete="off"></label>
             <p class="pt-tip">Toca numa das fotos para passar à seguinte, ou arrasta outra para cima dela. O espaço por baixo do título é para o autocolante do link.</p>
             <div class="pt-actions"><button type="button" class="pt-btn" data-save="story">Guardar story</button></div>
           </div>
-        </section>
+        </div>
+        </details>
 
         <div class="pt-all">
           <button type="button" class="pt-btn pt-btn--main" data-save="all">Descarregar tudo (.zip)</button>
         </div>
       </div>
 
+      </div>
+
       <!-- filled by /posts/history.js -->
-      <section class="ph" aria-labelledby="ph-title">
-        <h2 id="ph-title">Já publicados</h2>
+      <section class="ph" id="tab-past" aria-label="Já publicados" hidden>
         <p class="pt-tip">Os 53 posts e as 3 stories do perfil, a 25 de dezembro de 2026. Toca para ver maior.</p>
         <div class="ph-grid" id="ph-grid"></div>
         <h2>Stories</h2>
@@ -178,7 +215,8 @@
             <button type="button" data-scope="1" data-v="one">Só neste post</button>
           </div>
         </div>
-        <label class="pt-field"><span>Texto na foto</span><textarea id="ed-title" rows="2" maxlength="160"></textarea></label>
+        <details class="pt-more"><summary>Texto na foto</summary>
+        <label class="pt-field"><span>Título</span><textarea id="ed-title" rows="2" maxlength="160"></textarea></label>
         <label class="pt-field"><span>Linha pequena</span><input type="text" id="ed-sub" maxlength="120" autocomplete="off"></label>
         <button type="button" class="pt-link" id="ed-auto">Voltar ao texto automático</button>
         <div class="pt-opt"><span id="l-pos">Lugar do texto</span>
@@ -202,6 +240,7 @@
             <button type="button" data-v="l">Grande</button>
           </div>
         </div>
+        </details>
         <div class="pt-opt"><span id="l-fit">Corte</span>
           <div class="pt-seg" role="group" aria-labelledby="l-fit" data-ed="fit">
             <button type="button" data-v="cover">Encher</button>
@@ -235,6 +274,7 @@
   <script src="/shared.js"></script>
   <script src="/modal.js"></script>
   <script src="/posts/posts.js"></script>
+  <script src="/posts/announce.js"></script>
   <script src="/posts/history.js"></script>
 </body>
 </html>

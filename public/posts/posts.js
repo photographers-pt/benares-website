@@ -1,5 +1,6 @@
 /*
-  /posts/ — photos in, three Instagram posts out.
+  /posts/, tab "Fotos da noite" — photos in, three Instagram posts out.
+  The announcements are in announce.js, the past posts in history.js.
 
   Everything happens in the browser: photos are read, drawn on a canvas and saved again as new JPGs.
   Nothing is uploaded, and the new files carry no metadata (no location, no camera).
@@ -315,7 +316,7 @@
     var mark = cover ? !text : set.wmOn === 'all';             // with text on the cover, the logo goes above the title: always one
     mark = mark ? markBox(logos[set.wm], set.wm === 'title' ? 270 : 110, 999, set.wmPos, wide, H, top) : null;
     var corner = mark && set.wmPos === 'br' ? 'bl' : 'br';
-    var partner = cover && logos.partner ? markBox(logos.partner, 340, 130, corner, wide, H, top) : null;
+    var partner = cover && text && logos.partner ? markBox(logos.partner, 340, 130, corner, wide, H, top) : null;
     if (text) drawText(x, txt, l, wide, H, top, [mark, partner].filter(Boolean), cover && set.wm !== 'off' ? logos.title : null, k);
     [mark, partner].forEach(function (m) { if (m) stamp(x, m, k); });
   }
@@ -484,12 +485,13 @@
       var h = el('header'); h.appendChild(el('h2', '', 'Post ' + (i + 1)));
       var count = el('span', 'pt-count'); count.setAttribute('translate', 'no'); h.appendChild(count); s.appendChild(h);
       var tiles = el('div', 'pt-tiles'); tiles.dataset.list = i; s.appendChild(tiles);
-      var lab = el('label', 'pt-caption'); lab.appendChild(el('span', '', 'Legenda'));
-      var ta = el('textarea'); ta.rows = 3; ta.maxLength = 2200; ta.dataset.caption = i; lab.appendChild(ta); s.appendChild(lab);
+      var more = el('details', 'pt-more'); more.appendChild(el('summary', '', 'Legenda')); s.appendChild(more);
+      var lab = el('label', 'pt-caption');
+      var ta = el('textarea'); ta.rows = 3; ta.maxLength = 2200; ta.dataset.caption = i; ta.setAttribute('aria-label', 'Legenda'); lab.appendChild(ta); more.appendChild(lab);
       var act = el('div', 'pt-actions');
       var copy = el('button', 'pt-link', 'Copiar legenda'); copy.type = 'button'; copy.dataset.copy = i;
       var save = el('button', 'pt-btn', 'Guardar post'); save.type = 'button'; save.dataset.save = i;
-      act.appendChild(save); act.appendChild(copy); s.appendChild(act);
+      more.appendChild(copy); act.appendChild(save); s.appendChild(act);
       $('posts').appendChild(s);
     }
   }
@@ -511,7 +513,7 @@
     $('work').hidden = !any;
     $('undo').hidden = !undoStack.length;
     document.querySelectorAll('[data-set]').forEach(function (g) { press(g, set[g.dataset.set]); });
-    press($('mode'), state.mode); $('split-tip').hidden = $('o-band').hidden = state.mode !== 'split'; $('partner-off').hidden = !logos.partner;
+    press($('mode'), state.mode); $('split-tip').hidden = $('o-band').hidden = state.mode !== 'split';
     document.querySelectorAll('[data-sort]').forEach(function (b) { b.setAttribute('aria-pressed', String(!state.hand && b.dataset.sort === state.sort)); });
     if (!any) return;
 
@@ -777,8 +779,9 @@
   })();
 
   /* ── saving ────────────────────────────────────────────── */
-  function base() {
-    return (ev.name || 'club-benares').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'club-benares';
+  function base() { return slug(ev.name); }
+  function slug(name) {
+    return (name || 'club-benares').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'club-benares';
   }
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function toBlob(c) { return new Promise(function (ok, fail) { c.toBlob(function (b) { b ? ok(b) : fail(new Error('jpg')); }, 'image/jpeg', .92); }); }
@@ -823,7 +826,7 @@
   // Nothing can be changed while files are drawn, or half of them would come out the old way.
   // Photos chosen meanwhile wait too (see addNow).
   function freeze() {
-    var parts = [$('work'), ed.querySelector('.pt-ed-side'), $('ed-canvas')], back = document.activeElement, end;
+    var parts = [$('work'), $('partner').parentNode, $('partner-off'), ed.querySelector('.pt-ed-side'), $('ed-canvas')], back = document.activeElement, end;
     parts.forEach(function (n) { n.inert = true; });
     saving = new Promise(function (ok) { end = ok; });
     return function () { parts.forEach(function (n) { n.inert = false; }); if (back && document.contains(back)) back.focus({ preventScroll: true }); end(); };
@@ -897,13 +900,6 @@
   $('ev-name').addEventListener('input', function () { ev.name = this.value; soon(); });
   $('ev-date').addEventListener('input', function () { ev.date = this.value; soon(); });
   $('story-title').addEventListener('input', function () { story.title = this.value; soon(); });
-  $('partner').addEventListener('change', function () {
-    var f = this.files[0]; this.value = '';
-    if (!f) return;
-    var u = URL.createObjectURL(f);
-    setPartner(u).then(function () { say(''); }, function () { say('Não foi possível abrir:', f.name); }).then(function () { URL.revokeObjectURL(u); render(); });
-  });
-  $('partner-off').addEventListener('click', function () { setPartner(null); render(); });
   $('undo').addEventListener('click', function () { if (undoStack.length) { var was = state.mode; state = JSON.parse(undoStack.pop()); formatFor(was, state.mode); set.cover = state.mode; remember(); render(); } });
 
   $('work').addEventListener('input', function (e) { var i = e.target.dataset.caption; if (i != null) captions[+i] = e.target.value; });
@@ -928,6 +924,12 @@
   }
 
   window.addEventListener('beforeunload', function (e) { if (all().length) { e.preventDefault(); e.returnValue = ''; } });
+
+  // for announce.js
+  window.postsTool = {
+    W: W, logos: logos, assets: assets, setPartner: setPartner, loadImage: loadImage, place: place, grey: grey, stamp: stamp,
+    markBox: markBox, wrap: wrap, widest: widest, toBlob: toBlob, deliver: deliver, slug: slug, refresh: render
+  };
 
   buildPosts();
   render();

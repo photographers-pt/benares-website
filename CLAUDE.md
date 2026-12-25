@@ -24,7 +24,10 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
 - **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker. Keep `/api/*` in `run_worker_first`, or the 404 page answers instead and the sign-up stops.
-- **/posts/** (hidden team tool for Instagram posts): the Worker keeps all of `/posts/` behind the `/surprise` password, so test with `npx wrangler dev`. The club posts three at a time and one image, the "cover", opens all three, normally split across them. Its defaults copy the club's feed: black and white, thin black strips, one logo for the three images. Photos stay in the browser; never add an upload or tracking. How it works is at the top of `public/posts/posts.js`. Past posts ("Já publicados") are in `public/posts/history/`, listed in `history.js`; only store what is already public on Instagram.
+- **/posts/** (hidden team tool for Instagram posts): the Worker keeps all of `/posts/` behind the `/surprise` password, so test with `npx wrangler dev`. Keep it simple: few choices in view, the rest folded under "Mais opções". Photos stay in the browser; never add an upload or tracking. Three tabs:
+  - "Anúncio" (`announce.js`, opens first): event preset, phrase, date, place. Presets use the club's real logos in `public/posts/presets/`; adding one is explained at the top of the file.
+  - "Fotos da noite" (`posts.js`): three posts, normally one cover split across them, black and white, thin black strips, one logo for the three images.
+  - "Já publicados" (`history.js`, files in `history/`): only store what is already public on Instagram.
 - **/surprise:** read `tools/surprise/CLAUDE.md` first.
 
 ## Don't bring back
@@ -46,6 +49,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Questions I postponed on 22 Dec 2026, ask me again: the credits of Inexistente ("Antoine" on the poster, "Antonie" on the site; two people missing) and El Artista Comprendido; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - WhatsApp and YouTube links are missing in `JOIN_LINKS`.
+- The MashUp, Cine Latino and Cossoul logos are not in the repository: ask for the files to add presets and the partner logo.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
 - Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).

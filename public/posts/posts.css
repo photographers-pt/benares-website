@@ -8,6 +8,25 @@
 :where(.pt, .pt-ed) button { font: inherit; color: inherit; cursor: pointer; }
 .pt :focus-visible, .pt-ed :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
+.pt-tabs { margin: 1.1rem 0 1.6rem; }
+.pt-tabs button { min-height: 42px; padding: .4rem 1rem; font-size: .9rem; }
+.pt-more > summary { width: max-content; padding: .55rem 0; font-size: .82rem; color: var(--text-secondary); cursor: pointer; }
+.pt-more > summary:hover, .pt-storybox > summary:hover { color: var(--text-primary); }
+.pt-more[open] > summary { margin-bottom: .4rem; }
+.pt-storybox > summary { font-weight: 600; cursor: pointer; }
+
+/* announcement */
+.an { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.6rem 2rem; align-items: start; max-width: 960px; }
+.an-view { display: flex; justify-content: center; }
+.an-view canvas { display: block; max-width: 100%; max-height: min(74vh, 720px); background: #000; border: 1px solid var(--border); border-radius: 4px; }
+.an-view canvas.grab { cursor: grab; touch-action: pan-y; }
+.an-view canvas.tall { touch-action: none; }
+.an-side { display: flex; flex-direction: column; align-items: flex-start; gap: .85rem; }
+.an-side .pt-field { width: 100%; }
+.an-files { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.an-side .pt-btn { width: 100%; min-height: 48px; font-size: .95rem; }
+.an-side .pt-tip, .an-side .pt-status { margin: 0; }
+
 /* choose photos */
 .pt-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: 2.4rem 1rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); text-align: center; cursor: pointer; transition: background .2s, border-color .2s; }
 .pt-drop:hover, .pt-drop.over, .pt-drop:focus-within { background: var(--bg-surface); border-color: var(--text-primary); }
@@ -66,6 +85,7 @@
 .pt-pick:hover { color: var(--text-primary); }
 .pt-pick:focus-within { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 .pt-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.pt-storybox { margin-top: 1rem; }
 .pt-story { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; }
 .pt-story-box { position: relative; width: 230px; flex-shrink: 0; align-self: flex-start; }
 .pt-story-box canvas { display: block; width: 100%; height: auto; border-radius: 4px; }
@@ -98,6 +118,7 @@ body.pt-dragging { cursor: grabbing; }
 .pt-ed-stage canvas:active { cursor: grabbing; }
 .pt-ed-side { display: flex; flex-direction: column; gap: .75rem; min-height: 0; max-height: calc(100vh - 2.4rem); max-height: calc(100dvh - 2.4rem); overflow-y: auto; padding: 1rem; background: #111; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .pt-ed-side > * { flex-shrink: 0; }
+.pt-ed-side details > * + * { margin-top: .75rem; }
 .pt-ed-side .pt-link { align-self: flex-start; padding: 0; margin-top: -.3rem; min-height: 24px; }
 .pt-ed-side .pt-actions .pt-link { margin: 0; }
 .pt-ed-side .pt-tip { margin-top: -.5rem; }
@@ -117,6 +138,10 @@ body.pt-dragging { cursor: grabbing; }
 @media (max-width: 760px) {
   .pt { padding: 1.4rem 1rem 3rem; }
   .pt-fields { grid-template-columns: 1fr; }
+  .an { grid-template-columns: minmax(0, 1fr); }
+  .an-view canvas { max-height: 52vh; }
+  .pt-tabs { display: flex; flex-wrap: nowrap; }
+  .pt-tabs button { flex: 1 1 auto; padding: .4rem .4rem; font-size: .84rem; }
   .pt-ed-box { display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; max-width: none; height: 100%; }
   .pt-ed-stage { height: 44%; padding: .6rem; flex-shrink: 0; }
   .pt-ed-side { flex: 1; max-height: none; border-radius: var(--radius-md) var(--radius-md) 0 0; border-width: 1px 0 0; }
@@ -127,7 +152,7 @@ body.pt-dragging { cursor: grabbing; }
 }
 
 /* past posts */
-.ph { max-width: 760px; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.ph { max-width: 760px; }
 .ph h2 + .ph-grid { margin-top: .9rem; }
 .ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 1.1rem 0 2.4rem; }
 .ph-grid button { display: block; padding: 0; background: var(--bg-surface); border: 0; cursor: zoom-in; }
