@@ -13,10 +13,10 @@
     // Everything else is served straight from ./public.
     "run_worker_first": ["/api/*", "/surprise/clips/*", "/surprise/thumbs/*", "/surprise/unlock", "/posts", "/posts/*"]
   },
-  // Accounts and private films (src/club.js). OFF until the D1 database exists: create "benares" by hand in Cloudflare
-  // and put its id here. Without an id the build may not be allowed to create it, and then every deploy fails.
-  // "d1_databases": [{ "binding": "DB", "database_name": "benares", "database_id": "" }],
-  // "r2_buckets": [{ "binding": "FILMS", "bucket_name": "benares-films", "jurisdiction": "eu" }],
+  // Accounts and private films (src/club.js). The database was made by hand in Cloudflare. Keep its id here (it is not
+  // secret): without it the build may not be allowed to create one, and then every deploy fails.
+  "d1_databases": [{ "binding": "DB", "database_name": "benares", "database_id": "9e42255b-b9e1-41b9-bf42-0090e012bb14" }],
+  "r2_buckets": [{ "binding": "FILMS", "bucket_name": "benares-films", "jurisdiction": "eu" }],
   "vars": {
     "MAILCHIMP_LIST_ID": "b53e4ffa66",
     "MAILCHIMP_SERVER": "us1"
