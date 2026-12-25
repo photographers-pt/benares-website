@@ -46,10 +46,10 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
-- Questions I postponed on 22 Dec 2026, ask me again: the credits of Inexistente ("Antoine" on the poster, "Antonie" on the site; two people missing) and El Artista Comprendido; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
+- Questions I postponed on 22 Dec 2026, ask me again: "Antoine" (Inexistente poster) or "Antonie" (site); whether Carlos Calderon (El Artista, site) is Charlie, as the poster says; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
-- WhatsApp and YouTube links are missing in `JOIN_LINKS`.
-- The MashUp, Cine Latino and Cossoul logos are not in the repository: ask for the files to add presets and the partner logo.
+- `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
+- The Cine Latino and Cossoul logos are not in the repository: ask for the files (no low-res cuts). The MashUp preset uses the #2 lettering, cut from a photo; an original file would be better.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
 - Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).

@@ -262,6 +262,17 @@
       ['Fotografia Adicional', 'Additional Photography', 'Fotografía adicional'],
       ['Música Original', 'Original Music', 'Música original'],
       ['Exibição', 'Screening', 'Exhibición'],
+      ['Participação Especial', 'Special Appearance', 'Participación especial'],
+      ['Assistente de Câmara', 'Assistant Camera', 'Ayudante de cámara'],
+      ['Agradecimentos', 'Special Thanks', 'Agradecimientos'],
+      ['Ideia Original', 'Original Idea', 'Idea original'],
+      ['Assistente de Montagem', 'Assistant Editor', 'Ayudante de montaje'],
+      ['Fotografia de Cena', 'Stills', 'Foto fija'],
+      ['Assistente de Produção', 'Production Assistant', 'Ayudante de producción'],
+      ['Apoio', 'Support', 'Apoyo'],
+      ['Storyboard', 'Storyboard', 'Storyboard'],
+      ['Charlie Chaves (O Artista)', 'Charlie Chaves (The Artist)', 'Charlie Chaves (El Artista)'],
+      ['Bruno de Franclieu (O Oportuno Crítico de Arte)', 'Bruno de Franclieu (The Opportune Art Critic)', 'Bruno de Franclieu (El Oportuno Crítico de Arte)'],
 
       /* ═══════════ Charlie Chaves (portfolio) ═══════════ */
       /* roles (se combinan con " · ") */
@@ -605,6 +616,11 @@
       // personas y lugares
       'Charlie Chaves', 'Valdir Neves', 'Val Neves', 'Nityam', 'João Nobre', 'Alessandro Barboza', 'Pedro Antonie de Saint', 'Gonçalo Pereira',
       'Carlos Calderon', 'Bruno de Franclieu', 'Fabio Duarte', 'Inês Serra', 'Cinema São Jorge', 'Cinema Ideal', 'ETIC', 'Bar Tejo', 'Teatro São Luiz',
+      // fichas técnicas (cinemateca)
+      'Alessandro Barboza (Pedro Amaral)', 'Pedro Antonie de Saint (Helder Saramago)', 'Pedro Senna Nunes', 'Mario Quezada', 'Patricia Pontes', 'João Formiga',
+      'Inês Pinheiro', 'Lia Paladino', 'Madalena Oliveira', 'José Machado', 'Akshay Tharabole (Jay Gupta)', 'Nilesh Suryawanshi (Akash)', 'Varsha Mehra (Veera)',
+      'Yacine Meziti (Fábio)', 'Francisco Lopes (Gustavo)', 'Junta de Freguesia de Alvalade', 'STAL Direção Regional de Lisboa', 'João Ramos',
+      'Isabel Castelo-Branco', 'Gustavo Chaves', 'Lorena Calderon', 'MashUp',
       // /team: equipa do Firefly
       'Giovanna Domiciano Neto', 'Rita Primavera Lopes Família', 'Sinou Gomez', 'Nikolas Serra', 'Rafaela Sousa', 'Inês Garcias Lopes',
       'Sofia Aragão', 'Sara Silva Veiga', 'Jiani Shi', 'Xihe Yu', 'André de Brito', 'Dylan Cabanis', 'Marta Taborda', 'Leonor Canas',
