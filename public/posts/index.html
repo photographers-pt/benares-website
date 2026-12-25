@@ -43,6 +43,13 @@
             <label class="pt-field"><span>Data ou lugar</span><input type="text" id="ev-date" maxlength="80" autocomplete="off"></label>
           </div>
           <div class="pt-opts">
+            <div class="pt-opt"><span id="l-mode">Primeira foto dos posts</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-mode" id="mode">
+                <button type="button" data-v="same">Igual nos 3</button>
+                <button type="button" data-v="split">Dividida pelos 3</button>
+                <button type="button" data-v="off">Diferente</button>
+              </div>
+            </div>
             <div class="pt-opt"><span id="l-sort">Arrumar</span>
               <div class="pt-seg" role="group" aria-labelledby="l-sort">
                 <button type="button" data-sort="time">Por hora</button>
@@ -78,6 +85,7 @@
               </div>
             </div>
           </div>
+          <p class="pt-tip" id="split-tip" hidden>Publica primeiro o Post 3, depois o 2 e por fim o 1, para a foto ficar certa no perfil.</p>
           <p class="pt-tip">Toca numa foto para mudar o texto e o corte. Arrasta-a para a mudar de lugar; no telemóvel, prime e segura.</p>
           <button type="button" class="pt-link" id="undo" hidden>Anular</button>
         </section>
@@ -87,19 +95,6 @@
         <section class="pt-post pt-out" id="out" hidden>
           <header><h2>Fora dos posts</h2></header>
           <div class="pt-tiles" data-list="out"></div>
-        </section>
-
-        <section class="pt-post pt-reposts" id="reposts" hidden>
-          <header>
-            <h2>Reposts do Post 1</h2>
-            <div class="pt-seg" role="group" aria-label="Reposts do Post 1" data-set="repost">
-              <button type="button" data-v="each">Uma por foto</button>
-              <button type="button" data-v="split">1.ª foto em 3 partes</button>
-            </div>
-          </header>
-          <p class="pt-tip" id="repost-tip"></p>
-          <div class="pt-tiles pt-tiles--story" id="repost-tiles"></div>
-          <div class="pt-actions"><button type="button" class="pt-btn" data-save="reposts">Guardar reposts</button></div>
         </section>
 
         <div class="pt-all">
@@ -121,6 +116,12 @@
           <span id="ed-where" translate="no"></span>
           <button type="button" class="pt-ico" id="ed-next" aria-label="Foto seguinte">›</button>
           <button type="button" class="pt-ico pt-ed-x" id="ed-close" aria-label="Fechar">×</button>
+        </div>
+        <div class="pt-opt" id="ed-scope"><span id="l-scope">Mudar esta capa</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-scope">
+            <button type="button" data-scope="1" data-v="all">Nos 3 posts</button>
+            <button type="button" data-scope="1" data-v="one">Só neste post</button>
+          </div>
         </div>
         <label class="pt-field"><span>Texto na foto</span><textarea id="ed-title" rows="2" maxlength="160"></textarea></label>
         <label class="pt-field"><span>Linha pequena</span><input type="text" id="ed-sub" maxlength="120" autocomplete="off"></label>
@@ -155,12 +156,13 @@
             <button type="button" data-to="out">Fora</button>
           </div>
           <div class="pt-seg" id="ed-order">
-            <button type="button" data-step="first">Pôr em primeiro</button>
             <button type="button" data-step="-1">‹ Antes</button>
             <button type="button" data-step="1">Depois ›</button>
           </div>
         </div>
+        <p class="pt-tip" id="ed-swap">Para trocar a capa, arrasta outra foto para cima dela, ou abre essa foto e toca em «Usar como capa».</p>
         <div class="pt-actions">
+          <button type="button" class="pt-btn" id="ed-cover">Usar como capa</button>
           <button type="button" class="pt-btn" id="ed-save">Guardar esta foto</button>
           <button type="button" class="pt-link" id="ed-del">Apagar da lista</button>
         </div>

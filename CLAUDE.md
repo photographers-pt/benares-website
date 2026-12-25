@@ -24,7 +24,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
 - **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker. Keep `/api/*` in `run_worker_first`, or the 404 page answers instead and the sign-up stops.
-- **/posts/** (hidden team tool for Instagram posts): photos stay in the browser; never add an upload or tracking. How it works is at the top of `public/posts/posts.js`.
+- **/posts/** (hidden team tool for Instagram posts): the club posts three at a time and all three usually open with the same image, the "cover". Photos stay in the browser; never add an upload or tracking. How it works is at the top of `public/posts/posts.js`.
 - **/surprise:** read `tools/surprise/CLAUDE.md` first.
 
 ## Don't bring back

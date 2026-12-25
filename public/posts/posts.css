@@ -48,11 +48,10 @@
 .pt-post > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .7rem; padding: 0; background: none; border: 0; }
 .pt-count { font-size: .8rem; color: var(--text-muted); }
 .pt-count.over { color: #ff9d8a; }
-.pt-out, .pt-reposts { margin-top: 1rem; }
+.pt-out { margin-top: 1rem; }
 .pt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-height: 90px; border-radius: 6px; }
 .pt-tiles.drop { outline: 2px dashed var(--text-primary); outline-offset: 3px; }
-.pt-out .pt-tiles, .pt-tiles--story { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
-.pt-tiles--split { grid-template-columns: repeat(3, minmax(0, 180px)); gap: 3px; }
+.pt-out .pt-tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .pt-tile { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #111; border-radius: 4px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
 .pt-tile canvas { display: block; width: 100%; height: auto; pointer-events: none; }
 .pt-posts .pt-tile:first-child { grid-column: 1 / -1; }
@@ -60,6 +59,9 @@
 .pt-tile:hover::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--text-primary); border-radius: 4px; }
 .pt-tile.lifted { opacity: .25; }
 .pt-tile.before::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 4px; background: var(--text-primary); }
+.pt-tile .new { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); }
+.pt-tile.swap .new { display: flex; }
+.pt-tile.swap { outline: 3px solid var(--text-primary); }
 .pt-ghost { position: fixed; z-index: 60; width: 110px; pointer-events: none; opacity: .92; transform: translate(-50%, -60%) rotate(-2deg); border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
 .pt-ghost canvas { display: block; width: 100%; height: auto; border-radius: 4px; }
 body.pt-dragging { cursor: grabbing; }
@@ -87,6 +89,7 @@ body.pt-dragging { cursor: grabbing; }
 .pt-ed-side .pt-link { align-self: flex-start; padding: 0; margin-top: -.3rem; min-height: 24px; }
 .pt-ed-side .pt-actions .pt-link { margin: 0; }
 .pt-ed-side .pt-tip { margin-top: -.5rem; }
+.pt-ed-side #ed-swap { margin-top: 0; }
 .pt-ed-side .pt-seg + .pt-seg { margin-top: .4rem; }
 .pt-ed-head { position: sticky; top: -1rem; z-index: 2; display: flex; align-items: center; gap: .4rem; margin: -1rem -1rem 0; padding: .7rem 1rem .5rem; background: #111; }
 .pt-ed-head span { font-size: .85rem; color: var(--text-secondary); }
