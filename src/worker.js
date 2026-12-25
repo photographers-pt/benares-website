@@ -15,6 +15,11 @@ export default {
       return handleSurpriseAsset(request, env);
     }
 
+    // /posts: the whole page is behind the same password as /surprise
+    if (url.pathname === '/posts' || url.pathname.startsWith('/posts/')) {
+      return handlePosts(request, env, url);
+    }
+
     // All other requests: serve static assets
     return env.ASSETS.fetch(request);
   }
@@ -53,13 +58,13 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
 }
 
 // The cookie value: an HMAC that only this Worker can produce.
-async function surpriseToken(env) {
+async function surpriseToken(env, message = 'surprise-unlocked') {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw', enc.encode(env.SURPRISE_SECRET || 'benares-surprise-v1'),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
   );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('surprise-unlocked'));
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -128,6 +133,50 @@ async function handleSurpriseAsset(request, env) {
     return new Response('Locked', { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
   return withRange(request, await env.ASSETS.fetch(request));
+}
+
+/* ──────────────────────────────────────────────────────────────
+   /posts — the team's Instagram tool, behind the same password as /surprise
+
+   Without the cookie nothing under /posts/ is served, only the lock screen (public/posts/lock.html).
+   Files added to public/posts/ are protected by this too. The GitHub repository is public, though:
+   whatever is committed can be read there.
+   ────────────────────────────────────────────────────────────── */
+
+const POSTS_COOKIE = 'posts_pass';
+
+async function handlePosts(request, env, url) {
+  const token = await surpriseToken(env, 'posts-unlocked');
+
+  if (url.pathname === '/posts/unlock') {
+    if (request.method !== 'POST') return jsonResponse({ ok: false }, 405, { Allow: 'POST' });
+    let password = '';
+    try {
+      password = (await request.json()).password;
+    } catch {
+      return jsonResponse({ ok: false }, 400);
+    }
+    if (!sameString(normalizePassword(password), normalizePassword(env.SURPRISE_PASSWORD || SURPRISE_DEFAULT_PASSWORD))) {
+      return jsonResponse({ ok: false }, 401);
+    }
+    const secure = url.protocol === 'https:' ? '; Secure' : '';
+    return jsonResponse({ ok: true }, 200, {
+      'Set-Cookie': `${POSTS_COOKIE}=${token}; Path=/posts; Max-Age=${SURPRISE_COOKIE_MAX_AGE}; HttpOnly; SameSite=Lax${secure}`,
+    });
+  }
+
+  const cookie = readCookie(request, POSTS_COOKIE);
+  const open = !!cookie && sameString(cookie, token);
+  const isPage = ['/posts', '/posts/', '/posts/index', '/posts/index.html'].includes(url.pathname);
+  if (!open && !isPage) return new Response('Locked', { status: 403, headers: { 'Cache-Control': 'no-store' } });
+
+  // A new request, so the browser's "not modified" headers cannot mix the lock screen up with the page
+  const res = open ? await env.ASSETS.fetch(request) : await env.ASSETS.fetch(new Request(new URL('/posts/lock', url)));
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', open && !isPage ? 'private, no-cache' : 'no-store');
+  headers.set('X-Robots-Tag', 'noindex');
+  if (!open) headers.delete('ETag');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 // Serve an asset response, honouring a single "Range: bytes=a-b" request. Browsers seek in video

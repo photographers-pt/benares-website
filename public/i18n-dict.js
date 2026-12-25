@@ -45,6 +45,10 @@
       ['Mudar idioma', 'Change language', 'Cambiar idioma'],
       ['Lisboa', 'Lisbon', 'Lisboa'],
       /* /posts/: ferramenta para o Instagram */
+      ['Palavra-passe', 'Password', 'Contraseña'],
+      ['Entrar', 'Enter', 'Entrar'],
+      ['Palavra-passe errada.', 'Wrong password.', 'Contraseña incorrecta.'],
+      ['Não foi possível entrar. Tenta outra vez.', 'Could not get in. Try again.', 'No se pudo entrar. Prueba otra vez.'],
       ['Texto na capa', 'Text on the cover', 'Texto en la portada'],
       ['Evento e data', 'Event and date', 'Evento y fecha'],
       ['Faixas pretas', 'Black strips', 'Franjas negras'],

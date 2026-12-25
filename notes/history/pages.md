@@ -63,7 +63,7 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 
 ## /posts/: Instagram tool (25 Dec 2026)
 - Asked for as "a tool for we to upload photos and make 3 Instagram posts quickly sorting them and also splitting the first into reposts and with club watermark and editable text".
-- Hidden page: not in the menu or the sitemap, `noindex`. No password: it holds no photos, everything stays in the visitor's browser.
+- Hidden page: not in the menu or the sitemap, `noindex`. At first without a password, because everything stays in the visitor's browser. The same day the user asked for one, to keep past posts there: same password as `/surprise`, checked in `src/worker.js`. The repository is public, so this only hides the page on the site.
 - "Splitting the first into reposts" was first read as story-size images made from post 1. That was wrong and lasted a few hours. The user explained: "We post 3 every time, first image of each is usually the same". So one cover opens the three posts; it can also be cut in three parts for the profile grid, or be different in each post.
 - While files are being saved the page is locked, and photos chosen meanwhile wait. Without that, half of a post came out with the old settings.
 - Files: `public/posts/`, and small copies of the logos in `public/media/posts/`. No libraries: the .zip is written by hand in `posts.js`.

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Posts | Club Benares</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .lock { width: 100%; max-width: 360px; margin: auto; padding: 2rem 1.25rem; }
+    .lock h1 { font-family: var(--font-serif); font-size: 4rem; font-weight: 400; line-height: 1; text-transform: uppercase; }
+    .lock label { display: block; margin: 1.4rem 0 .3rem; font-size: .8rem; color: var(--text-secondary); }
+    .lock input, .lock button { width: 100%; min-height: 46px; padding: .6rem .8rem; font: inherit; font-size: 1rem; border-radius: var(--radius-sm); }
+    .lock input { color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-strong); }
+    .lock button { margin-top: .7rem; font-weight: 600; color: #000; background: var(--text-primary); border: 0; cursor: pointer; }
+    .lock :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+    .lock p { min-height: 1.6em; margin-top: .7rem; font-size: .9rem; color: var(--text-secondary); }
+  </style>
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+
+  <div id="grain"></div>
+  <div id="header-container"></div>
+
+  <main>
+    <!-- Shown by src/worker.js in place of /posts/ until the password is right -->
+    <form class="lock" id="lock">
+      <h1>Posts</h1>
+      <label for="pass">Palavra-passe</label>
+      <input type="password" id="pass" autocomplete="current-password" autocapitalize="none" required>
+      <button type="submit">Entrar</button>
+      <p id="msg" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="/shared.js"></script>
+  <script>
+    document.getElementById('lock').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('msg'), pass = document.getElementById('pass');
+      msg.textContent = '';
+      try {
+        var r = await fetch('/posts/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass.value }) });
+        if (r.ok) { location.replace('/posts/'); return; }
+        msg.textContent = r.status === 401 ? 'Palavra-passe errada.' : 'Não foi possível entrar. Tenta outra vez.';
+      } catch (err) { msg.textContent = 'Não foi possível entrar. Tenta outra vez.'; }
+      pass.select();
+    });
+  </script>
+</body>
+</html>
