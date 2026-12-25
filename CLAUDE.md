@@ -25,7 +25,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
 - **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker. Keep `/api/*` in `run_worker_first`, or the 404 page answers instead and the sign-up stops.
 - **/posts/** (hidden team tool for Instagram posts): the Worker keeps all of `/posts/` behind the `/surprise` password, so test with `npx wrangler dev`. Keep it simple: few choices in view, the rest folded under "Mais opções". Photos stay in the browser; never add an upload or tracking. Three tabs:
-  - "Anúncio" (`announce.js`, opens first): event preset, phrase, date, place. Presets use the club's real logos in `public/posts/presets/`; adding one is explained at the top of the file.
+  - "Anúncio" (`announce.js`, opens first): event preset, phrase, date, place. Presets use original logo files in `public/posts/presets/`: never a logo cut from a photo, redrawn or rebuilt. If there is no original, ask; adding one is explained at the top of the file.
   - "Fotos da noite" (`posts.js`): three posts, normally one cover split across them, black and white, thin black strips, one logo for the three images.
   - "Já publicados" (`history.js`, files in `history/`): only store what is already public on Instagram.
 - **/surprise:** read `tools/surprise/CLAUDE.md` first.
@@ -49,7 +49,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Questions I postponed on 22 Dec 2026, ask me again: "Antoine" (Inexistente poster) or "Antonie" (site); whether Carlos Calderon (El Artista, site) is Charlie, as the poster says; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
-- The Cine Latino and Cossoul logos are not in the repository: ask for the files (no low-res cuts). The MashUp preset uses the #2 lettering, cut from a photo; an original file would be better.
+- I will send the original logos: MashUp, Cossoul, Cine Latino, Night Lounge, Battle Royale. The last two presets still use cuts from images: replace them when the files arrive.
 - 16 of the 17 people in the team have no photo, bio or page.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
 - Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).

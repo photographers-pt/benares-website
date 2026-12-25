@@ -166,4 +166,3 @@ body.pt-dragging { cursor: grabbing; }
 .ph-bar span { min-width: 3.4rem; text-align: center; font-size: .85rem; color: var(--text-secondary); }
 .ph-view .pt-ico { color: var(--text-primary); cursor: pointer; }
 .ph-view :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
-#an-preset { display: grid; grid-template-columns: 1fr 1fr; }

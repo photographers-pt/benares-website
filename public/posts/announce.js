@@ -6,7 +6,7 @@
            bg     background used until someone chooses a photo;  cx, cy: which part shows when it is cropped
            line   what "Frase" says at first
   To add one: put the two files in /posts/presets/, add it here, and add its button in index.html (#an-preset).
-  All logos come from the club's own images: Night Lounge and MashUp (the lettering of #2) from photos where they were projected.
+  Use original logo files only, never one cut from a photo or redrawn. The two here are cuts, until the originals arrive.
 
   The layout is the club's poster: logo with name, event logo, small line on a dark label, then date and place.
   The partner's logo goes bottom right. Everything stays in this browser, like the rest of /posts/.
@@ -17,12 +17,11 @@
   var PRESETS = {
     night: { name: 'Night Lounge', logo: '/posts/presets/night-lounge.png', wide: 960, bg: '/posts/presets/night-lounge-bg.jpg', cx: .5, cy: 1, line: 'Noite de Curtas-Metragens' },
     battle: { name: 'Battle Royale', logo: '/posts/presets/battle-royale.png', wide: 860, bg: '/posts/presets/battle-royale-bg.jpg', cx: .42, cy: .5, line: '' },
-    mashup: { name: 'MashUp', logo: '/posts/presets/mashup.png', wide: 940, bg: '/posts/presets/mashup-bg.jpg', cx: .5, cy: .7, line: '' },
     text: { name: '', logo: null, bg: null, line: '' }
   };
   var SHAPES = { one: { parts: 1, h: 1440, edge: 0 }, three: { parts: 3, h: 1440, edge: 45 }, story: { parts: 1, h: 1920, edge: 0 } };
   var STORE = 'posts-ad';
-  var ad = { preset: 'night', shape: 'one', title: '', when: '', where: '', line: { night: PRESETS.night.line, battle: '', mashup: '', text: '' } };
+  var ad = { preset: 'night', shape: 'one', title: '', when: '', where: '', line: { night: PRESETS.night.line, battle: '', text: '' } };
   var photo = null, at = { cx: .5, cy: .5 };           // the visitor's own background, and which part of it shows
   var pics = {};                                       // address -> loaded image
   var ready = null, busy = false;
