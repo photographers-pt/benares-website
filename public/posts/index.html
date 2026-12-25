@@ -45,9 +45,21 @@
           <div class="pt-opts">
             <div class="pt-opt"><span id="l-mode">Primeira foto dos posts</span>
               <div class="pt-seg" role="group" aria-labelledby="l-mode" id="mode">
-                <button type="button" data-v="same">Igual nos 3</button>
                 <button type="button" data-v="split">Dividida pelos 3</button>
+                <button type="button" data-v="same">Igual nos 3</button>
                 <button type="button" data-v="off">Diferente</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-text">Texto na capa</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-text" data-set="text">
+                <button type="button" data-v="off">Sem</button>
+                <button type="button" data-v="on">Evento e data</button>
+              </div>
+            </div>
+            <div class="pt-opt" id="o-band"><span id="l-band">Faixas pretas</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-band" data-set="band">
+                <button type="button" data-v="on">Com</button>
+                <button type="button" data-v="off">Sem</button>
               </div>
             </div>
             <div class="pt-opt"><span id="l-sort">Arrumar</span>
@@ -69,11 +81,17 @@
                 <button type="button" data-v="bw">Preto e branco</button>
               </div>
             </div>
-            <div class="pt-opt"><span id="l-wm">Marca de água</span>
+            <div class="pt-opt"><span id="l-wm">Logo do clube</span>
               <div class="pt-seg" role="group" aria-labelledby="l-wm" data-set="wm">
+                <button type="button" data-v="logo">Símbolo</button>
                 <button type="button" data-v="title">Logo e nome</button>
-                <button type="button" data-v="logo">Logo</button>
                 <button type="button" data-v="off">Sem</button>
+              </div>
+            </div>
+            <div class="pt-opt"><span id="l-wmon">Onde vai o logo</span>
+              <div class="pt-seg" role="group" aria-labelledby="l-wmon" data-set="wmOn">
+                <button type="button" data-v="cover">Só na capa</button>
+                <button type="button" data-v="all">Em todas</button>
               </div>
             </div>
             <div class="pt-opt"><span id="l-wmpos">Canto</span>
@@ -83,6 +101,10 @@
                 <button type="button" data-v="bl" aria-label="Em baixo, à esquerda"><i></i></button>
                 <button type="button" data-v="br" aria-label="Em baixo, à direita"><i></i></button>
               </div>
+            </div>
+            <div class="pt-opt"><span id="l-partner">Logo do parceiro</span>
+              <label class="pt-pick"><input type="file" id="partner" accept="image/png,image/webp"><span>Escolher PNG</span></label>
+              <button type="button" class="pt-link" id="partner-off" hidden>Tirar</button>
             </div>
           </div>
           <p class="pt-tip" id="split-tip" hidden>Publica primeiro o Post 3, depois o 2 e por fim o 1, para a foto ficar certa no perfil.</p>
@@ -95,6 +117,19 @@
         <section class="pt-post pt-out" id="out" hidden>
           <header><h2>Fora dos posts</h2></header>
           <div class="pt-tiles" data-list="out"></div>
+        </section>
+
+        <section class="pt-post pt-story">
+          <div class="pt-story-box"><canvas id="story-canvas"></canvas>
+            <button type="button" data-story="0" aria-label="Trocar a foto de cima"></button>
+            <button type="button" data-story="1" aria-label="Trocar a foto de baixo"></button>
+          </div>
+          <div class="pt-story-side">
+            <h2>Story</h2>
+            <label class="pt-field"><span>Título da story</span><input type="text" id="story-title" maxlength="60" autocomplete="off"></label>
+            <p class="pt-tip">Toca numa das fotos para passar à seguinte, ou arrasta outra para cima dela. O espaço por baixo do título é para o autocolante do link.</p>
+            <div class="pt-actions"><button type="button" class="pt-btn" data-save="story">Guardar story</button></div>
+          </div>
         </section>
 
         <div class="pt-all">
@@ -131,6 +166,13 @@
             <button type="button" data-v="top">Em cima</button>
             <button type="button" data-v="mid">Ao meio</button>
             <button type="button" data-v="bot">Em baixo</button>
+          </div>
+        </div>
+        <div class="pt-opt"><span id="l-font">Letra do título</span>
+          <div class="pt-seg" role="group" aria-labelledby="l-font" data-ed="font">
+            <button type="button" data-v="club">Club</button>
+            <button type="button" data-v="night">Night Lounge</button>
+            <button type="button" data-v="battle">Battle Royale</button>
           </div>
         </div>
         <div class="pt-opt"><span id="l-size">Tamanho do texto</span>

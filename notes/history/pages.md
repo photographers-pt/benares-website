@@ -70,3 +70,4 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - The saved JPGs are redrawn, so they carry no location.
 - On phones "Guardar" opens the share window. If the browser says the tap was too long ago, the button asks for a second tap.
 - Black bars on an exported photo can come from the file itself (old film scans such as `mu5-01`): zoom in to hide them.
+- 25 Dec 2026, later: matched to screenshots of the club's Instagram ("Note the one logo in 3 image posts"). Measured there, for a 3240 x 1440 cover: strips of about 45 px; symbol about 110 px, bottom right of the third post; posters with the logo with name centred above the title, on the middle post, and the partner's logo bottom right; "film strip" covers with the whole photo in the middle, strips of 118 px and dimmed copies 167 px away. Stories: two photos with a headline and the link sticker between them. The insides of the carousels and the captions were not in the screenshots.

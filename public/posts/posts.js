@@ -9,8 +9,8 @@
 
   Words used here
     photo   one chosen file
-    look    { title, sub, pos, size, fit, zoom, cx, cy }.  title/sub === null means automatic:
-            the first image of a post shows the event name and date, the others nothing.
+    look    { title, sub, font, pos, size, fit, zoom, cx, cy }.  title/sub === null means automatic: the cover
+            shows the event name and date if "Texto na capa" is on. font === null: chosen from the title.
             photo.look    as a normal photo of a post
             photo.cover   as the cover of the three posts
             photo.own[i]  { on, look }: a cover changed only for post i
@@ -19,6 +19,12 @@
             cover  photo id, or null when mode is 'off'
             posts, out   photo ids in order, without the cover
             sort   'time' or 'mix';  hand  someone moved photos: new ones must not reshuffle them
+
+  The look follows the club's own feed (screenshots of 25 Dec 2026): black and white, cover split over the three
+  posts with thin black strips, ONE logo for the three images (small emblem, bottom right of the third) and, when
+  the cover has text, the logo with name centred above the title instead. "Foto inteira" on a split cover is the
+  film strip: the whole photo in the middle, dimmed copies at the sides. The story is photo, headline, room for
+  the link sticker, photo.
 
   Sizes are in Instagram pixels (1080 wide). Previews use the same drawing code at a smaller scale.
 */
@@ -31,7 +37,15 @@
   var MAX_PER_POST = 20;                       // Instagram's limit for one carousel
   var SIZES = { s: 84, m: 124, l: 176 };
   var THUMB = 700;                             // long side of the copy kept in memory for previews
-  var STORE = 'posts-tool';
+  var STORE = 'posts-tool-2';
+  var BAND = 45;                               // black strip above and below a split cover
+  var STRIP = { band: 118, gap: 167 };         // the same for the film strip, and the space between its photos
+  var MARGIN = 48;
+  var TITLES = {                               // k: size against the club letters;  line, base: height and baseline
+    club: { family: '"Extenda30Deca"', k: 1, line: .98, base: .84, caps: true },
+    night: { family: '"NL"', k: 1.5, line: 1, base: .74, glow: true, whole: true },
+    battle: { family: '"BR"', k: .8, line: 1.2, base: .98, caps: true, glow: true, whole: true }
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   var root = $('pt');
@@ -40,7 +54,7 @@
   var photos = {};      // id -> photo
   var nextId = 1;
   var captions = [null, null, null];           // null = automatic
-  var set = { format: '4:5', color: 'color', wm: 'title', wmPos: 'tr', cover: 'same', sort: 'time', before: '' };   // before: the format to go back to after 'split'
+  var set = { format: '3:4', color: 'bw', wm: 'logo', wmPos: 'br', wmOn: 'cover', text: 'off', band: 'on', cover: 'split', sort: 'time', before: '' };   // before: the format to go back to after 'split'
   var ev = { name: '', date: '' };
   var undoStack = [];
   var state, lastCover = null;
@@ -49,8 +63,8 @@
   try {
     var saved = JSON.parse(localStorage.getItem(STORE)) || {};
     Object.keys(set).forEach(function (k) { if (typeof saved[k] === 'string') set[k] = saved[k]; });
-    if (!FORMATS[set.format]) set.format = '4:5';
-    if (['same', 'split', 'off'].indexOf(set.cover) < 0) set.cover = 'same';
+    if (!FORMATS[set.format]) set.format = '3:4';
+    if (['same', 'split', 'off'].indexOf(set.cover) < 0) set.cover = 'split';
   } catch (e) { /* first visit or private mode */ }
   function empty() { return { mode: set.cover, cover: null, posts: [[], [], []], out: [], sort: set.sort, hand: false }; }
   state = empty();
@@ -70,8 +84,24 @@
     loadImage('/media/posts/logo-title.png').then(function (i) { logos.title = i; }),
     loadImage('/media/posts/logo.png').then(function (i) { logos.logo = i; }),
     document.fonts ? document.fonts.load('100px "Extenda30Deca"', 'Aç#1') : null,
+    document.fonts ? document.fonts.load('100px "NL"', 'Aç#1') : null,
+    document.fonts ? document.fonts.load('100px "BR"', 'Aç#1') : null,
     document.fonts ? document.fonts.load('600 40px "Montserrat"', 'Aç#1') : null
   ].map(function (p) { return Promise.resolve(p).catch(function () {}); }));
+
+  // The partner's logo (Cossoul and others). Kept in this browser only.
+  var PARTNER = STORE + '-partner';
+  function setPartner(src) {
+    if (!src) { delete logos.partner; try { localStorage.removeItem(PARTNER); } catch (e) {} return Promise.resolve(); }
+    return loadImage(src).then(function (i) {
+      var k = Math.min(1, 800 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      logos.partner = c;
+      try { localStorage.setItem(PARTNER, c.toDataURL('image/png')); } catch (e) { /* too big or private mode: this visit only */ }
+    });
+  }
+  try { var kept = localStorage.getItem(PARTNER); if (kept) assets = Promise.all([assets, setPartner(kept).catch(function () {})]); } catch (e) {}
 
   /* ── reading photos ────────────────────────────────────── */
 
@@ -106,7 +136,8 @@
     } catch (e) { return null; }
   }
 
-  function newLook() { return { title: null, sub: null, pos: 'bot', size: 'm', fit: 'cover', zoom: 1, cx: .5, cy: .5 }; }
+  function coverLook() { return Object.assign(newLook(), { pos: 'mid' }); }
+  function newLook() { return { title: null, sub: null, font: null, pos: 'bot', size: 'm', fit: 'cover', zoom: 1, cx: .5, cy: .5 }; }
 
   async function readPhoto(file) {
     var url = URL.createObjectURL(file);
@@ -119,7 +150,7 @@
       x.drawImage(img, 0, 0, c.width, c.height);
       var taken = takenAt(await file.slice(0, 262144).arrayBuffer());
       return { id: String(nextId++), file: file, url: url, name: file.name, time: taken || file.lastModified || 0, w: w, h: h, thumb: c,
-               look: newLook(), cover: newLook(), split: newLook(), own: [null, null, null] };
+               look: newLook(), cover: coverLook(), split: coverLook(), own: [null, null, null] };
     } catch (e) { URL.revokeObjectURL(url); throw e; }
   }
 
@@ -190,9 +221,10 @@
     snapshot();
     var old = state.cover;
     state.cover = lastCover = id;
-    var p = photos[id];
-    if (state.mode === 'same' && JSON.stringify(p.cover) === JSON.stringify(newLook())) {   // first time as cover: keep the text and crop it has
-      p.cover = Object.assign({}, p.look, { title: p.look.title || null, sub: p.look.sub || null });
+    var p = photos[id], key = state.mode === 'split' ? 'split' : 'cover', same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    if (same(p[key], coverLook()) && !same(p.look, newLook())) {   // first time as cover: keep the text and crop it has
+      p[key] = Object.assign({}, p.look, { title: p.look.title || null, sub: p.look.sub || null });
+      if (key === 'split') Object.assign(p.split, { fit: 'cover', zoom: 1, cx: .5, cy: .5 });   // another shape, another crop
     }
     if (!state.hand) sortInto(state.sort);
     else { var l = listOf(whereIs(id)); l.splice(l.indexOf(id), 1, old); }      // the old cover takes its place
@@ -232,11 +264,18 @@
 
   /* ── drawing ───────────────────────────────────────────── */
   function words(item) {
-    var l = item.look, first = item.kind !== 'post' || (state.mode === 'off' && state.posts.some(function (p) { return p[0] === item.photo.id; }));
+    var l = item.look, first = set.text === 'on' && (item.kind !== 'post' || (state.mode === 'off' && state.posts.some(function (p) { return p[0] === item.photo.id; })));
     return { title: l.title != null ? l.title : (first ? ev.name : ''), sub: l.sub != null ? l.sub : (first ? ev.date : '') };
   }
   function height() { return FORMATS[set.format]; }
   function boxWidth(item) { return item.kind === 'split' ? W * SPLIT : W; }
+  function strip(item) { return item.kind === 'split' && item.look.fit === 'whole'; }
+  function band(item) { return item.kind !== 'split' || set.band !== 'on' ? 0 : strip(item) ? STRIP.band : BAND; }
+  function boxHeight(item) { return height() - band(item) * 2; }
+  function fontOf(look, title) {
+    if (TITLES[look.font]) return look.font;
+    return /^\s*night\s*lounge/i.test(title) ? 'night' : /^\s*battle\s*royale/i.test(title) ? 'battle' : 'club';
+  }
 
   // Where the photo goes in a box: { x, y, w, h }
   function place(iw, ih, bw, bh, l) {
@@ -257,29 +296,45 @@
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
 
-    var r = place(item.photo.w, item.photo.h, boxWidth(item), H, l);
-    x.drawImage(src, r.x - (item.part || 0) * W, r.y, r.w, r.h);
-    if (set.color === 'bw') {                               // takes the colour out in every browser, unlike ctx.filter
-      x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-      x.globalCompositeOperation = 'source-over';
+    // From here on, a split cover is drawn as one wide image; each part shows its own third, so they always join.
+    var wide = boxWidth(item), top = band(item), high = boxHeight(item);
+    x.translate(-(item.part || 0) * W, 0);
+    var r = place(item.photo.w, item.photo.h, wide, high, l);
+    x.save();
+    x.beginPath(); x.rect(0, top, wide, high); x.clip();
+    if (strip(item)) {
+      x.globalAlpha = .5;
+      for (var side = 1; r.x - side * (r.w + STRIP.gap) + r.w > 0; side++) [-side, side].forEach(function (n) { x.drawImage(src, r.x + n * (r.w + STRIP.gap), top + r.y, r.w, r.h); });
+      x.globalAlpha = 1;
     }
+    x.drawImage(src, r.x, top + r.y, r.w, r.h);
+    x.restore();
+    if (set.color === 'bw') grey(x, wide, H);
 
-    var pad = { x: 72, top: 72, bot: 72 }, mark = markBox(pad, H);
-    drawText(x, words(item), l, pad, H, mark, !item.part);   // the words go on part 1, their shade on the three, or a line shows where they join
-    if (mark) {
-      x.save();
-      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 22 * k;   // keeps the light logo readable on light photos
-      x.globalAlpha = .94;
-      x.drawImage(mark.img, mark.x, mark.y, mark.w, mark.h);
-      x.restore();
-    }
+    var cover = item.kind !== 'post', txt = words(item), text = !!(txt.title.trim() || txt.sub.trim());
+    var mark = cover ? !text : set.wmOn === 'all';             // with text on the cover, the logo goes above the title: always one
+    mark = mark ? markBox(logos[set.wm], set.wm === 'title' ? 270 : 110, 999, set.wmPos, wide, H, top) : null;
+    var corner = mark && set.wmPos === 'br' ? 'bl' : 'br';
+    var partner = cover && logos.partner ? markBox(logos.partner, 340, 130, corner, wide, H, top) : null;
+    if (text) drawText(x, txt, l, wide, H, top, [mark, partner].filter(Boolean), cover && set.wm !== 'off' ? logos.title : null, k);
+    [mark, partner].forEach(function (m) { if (m) stamp(x, m, k); });
   }
 
-  function markBox(pad, H) {
-    var img = logos[set.wm];
-    if (set.wm === 'off' || !img) return null;
-    var w = set.wm === 'title' ? 270 : 118, h = w * img.height / img.width;
-    return { img: img, w: w, h: h, x: set.wmPos[1] === 'l' ? pad.x : W - pad.x - w, y: set.wmPos[0] === 't' ? pad.top : H - pad.bot - h, at: set.wmPos[0] };
+  // Takes the colour out in every browser, unlike ctx.filter
+  function grey(x, w, h) { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; }
+
+  function stamp(x, m, k) {
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 22 * k;   // keeps the light logo readable on light photos
+    x.globalAlpha = .94;
+    x.drawImage(m.img, m.x, m.y, m.w, m.h);
+    x.restore();
+  }
+
+  function markBox(img, maxW, maxH, pos, wide, H, top) {
+    if (!img) return null;
+    var f = Math.min(maxW / img.width, maxH / img.height), w = img.width * f, h = img.height * f;
+    return { img: img, w: w, h: h, x: pos[1] === 'l' ? MARGIN : wide - MARGIN - w, y: pos[0] === 't' ? top + MARGIN : H - top - MARGIN - h, at: pos[0] };
   }
 
   function wrap(x, text, max, breakWords) {
@@ -303,44 +358,96 @@
   }
   function widest(x, lines) { return lines.reduce(function (m, l) { return Math.max(m, x.measureText(l).width); }, 0); }
 
-  function drawText(x, txt, l, pad, H, mark, write) {
-    var title = txt.title.trim(), sub = txt.sub.trim();
-    if (!title && !sub) return;
-    var max = W - pad.x * 2, room = H - pad.top - pad.bot - (mark ? mark.h + 40 : 0);
-    var big = SIZES[l.size], a, b, small, hA, hB, gap, height;
+  // Centred, like the club's posters: logo with name (covers only), title, small line on a dark label
+  function drawText(x, txt, l, wide, H, edge, marks, logo, k) {
+    var name = fontOf(l, txt.title), f = TITLES[name], title = txt.title.trim(), sub = txt.sub.trim();
+    var max = W - 120, mid = wide / 2, logoW = 273, logoH = logo ? logoW * logo.height / logo.width + 44 : 0;
+    var near = function (at) { return marks.reduce(function (m, b) { return b.at === at ? Math.max(m, b.h + 36) : m; }, 0); };
+    var pad = edge + 72, above = l.pos === 'bot' ? 0 : near('t'), below = l.pos === 'top' ? 0 : near('b');
+    var room = H - pad * 2 - (l.pos === 'mid' ? Math.max(above, below) * 2 : above + below);
+    var big = SIZES[l.size], a, b, px, small, hA, hB, gap, box, height;
+    var titleFont = function () { return px + 'px ' + f.family + ', "Montserrat", sans-serif'; };
+    var subFont = function () { return '600 ' + small + 'px "Montserrat", sans-serif'; };
     for (;;) {                                              // smaller until it fits
-      x.font = big + 'px "Extenda30Deca", "Montserrat", sans-serif';
-      a = title ? wrap(x, title.toUpperCase(), max) : [];
+      px = Math.round(big * f.k); x.font = titleFont();
+      a = title ? wrap(x, f.caps ? title.toUpperCase() : title, max) : [];
       var wa = widest(x, a);
-      small = Math.max(24, Math.round(big * .3));
-      x.font = '600 ' + small + 'px "Montserrat", sans-serif';
-      b = sub ? wrap(x, sub, max, true) : [];
-      hA = big * .98; hB = small * 1.35; gap = a.length && b.length ? big * .16 : 0;
-      height = a.length * hA + gap + b.length * hB;
-      if ((wa <= max && widest(x, b) <= max && height <= room) || big <= 28) break;
+      small = Math.max(24, Math.round(big * .27)); x.font = subFont();
+      b = sub ? wrap(x, sub, max - 80, true) : [];
+      hA = px * f.line; hB = small * 1.35; gap = a.length && b.length ? 34 : 0; box = b.length ? b.length * hB + 36 : 0;
+      height = logoH + a.length * hA + gap + box;
+      var broken = f.whole && a.length > title.split('\n').length && big > 60;   // these names stay on one line
+      if ((!broken && wa <= max && widest(x, b) <= max - 80 && height <= room) || big <= 28) break;
       big = Math.floor(big * .92);
     }
-    // same side as the watermark: leave it its place
-    var top = l.pos === 'top' ? pad.top + (mark && mark.at === 't' ? mark.h + 40 : 0)
-            : l.pos === 'mid' ? (H - height) / 2
-            : H - pad.bot - (mark && mark.at === 'b' ? mark.h + 40 : 0) - height;
+    var top = l.pos === 'top' ? pad + above : l.pos === 'mid' ? (H - height) / 2 : H - pad - below - height;
 
     // soft shade so the text reads on any photo
-    var from = l.pos === 'top' ? 0 : top - 220, to = l.pos === 'bot' ? H : top + height + 220;
-    var g = x.createLinearGradient(0, from, 0, to), dark = 'rgba(0,0,0,.66)', none = 'rgba(0,0,0,0)';
-    var s = Math.min(.45, 220 / (to - from));
-    g.addColorStop(0, l.pos === 'top' ? dark : none); g.addColorStop(1, l.pos === 'bot' ? dark : none);
+    var from = Math.max(edge, l.pos === 'top' ? edge : top - 220), to = Math.min(H - edge, l.pos === 'bot' ? H - edge : top + height + 220);
+    var g = x.createLinearGradient(0, from, 0, to), s = Math.min(.45, 220 / (to - from));
+    g.addColorStop(0, l.pos === 'top' ? 'rgba(0,0,0,.66)' : 'rgba(0,0,0,0)'); g.addColorStop(1, l.pos === 'bot' ? 'rgba(0,0,0,.66)' : 'rgba(0,0,0,0)');
     if (l.pos !== 'top') g.addColorStop(s, 'rgba(0,0,0,.5)');
     if (l.pos !== 'bot') g.addColorStop(1 - s, 'rgba(0,0,0,.5)');
-    x.fillStyle = g; x.fillRect(0, from, W, to - from);
+    x.fillStyle = g; x.fillRect(0, from, wide, to - from);
 
-    if (!write) return;
+    if (logo) stamp(x, { img: logo, x: mid - logoW / 2, y: top, w: logoW, h: logoH - 44 }, k);
+    var y = top + logoH;
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
+    x.save();
+    if (f.glow) { x.shadowColor = 'rgba(255,255,255,.75)'; x.shadowBlur = 34 * k; }
+    x.font = titleFont();
+    a.forEach(function (line, i) { x.fillText(line, mid, y + i * hA + px * f.base); });
+    x.restore();
+    y += a.length * hA + gap;
+    if (!b.length) return;
+    x.font = subFont();
+    var w = widest(x, b) + 80;
+    x.fillStyle = 'rgba(20,17,20,.88)'; x.fillRect(mid - w / 2, y, w, box);
+    x.fillStyle = '#fff';
+    b.forEach(function (line, i) { x.fillText(line, mid, y + 18 + i * hB + small); });
+  }
 
-    x.fillStyle = '#f6f0e4'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    x.font = big + 'px "Extenda30Deca", "Montserrat", sans-serif';
-    a.forEach(function (line, i) { x.fillText(line, pad.x, top + i * hA + hA * .84); });
-    x.font = '600 ' + small + 'px "Montserrat", sans-serif';
-    b.forEach(function (line, i) { x.fillText(line, pad.x, top + a.length * hA + gap + i * hB + small); });
+  /* ── story: photo, headline, room for the link sticker, photo ── */
+  var STORY_H = 1920, STORY = [{ x: 35, y: 35, w: 1010, h: 734 }, { x: 35, y: 1122, w: 1010, h: 763 }];
+  var story = { ids: [null, null], title: null };
+  function storyPhotos() {                             // until someone chooses: the first two photos
+    var ids = all(), a = photos[story.ids[0]] ? story.ids[0] : ids[0], b = photos[story.ids[1]] ? story.ids[1] : ids.filter(function (i) { return i !== a; })[0] || a;
+    return [photos[a], photos[b]];
+  }
+  function storyTitle() { return (story.title != null ? story.title : ev.name).trim(); }
+  function drawStory(canvas, two, srcs, px) {
+    var k = px / W;
+    canvas.width = px; canvas.height = Math.round(STORY_H * k);
+    var x = canvas.getContext('2d');
+    x.setTransform(k, 0, 0, k, 0, 0); x.imageSmoothingQuality = 'high';
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, STORY_H);
+    STORY.forEach(function (b, i) {
+      var r = place(two[i].w, two[i].h, b.w, b.h, { fit: 'cover', zoom: 1, cx: two[i].look.cx, cy: two[i].look.cy });
+      x.save(); x.beginPath(); x.rect(b.x, b.y, b.w, b.h); x.clip(); x.drawImage(srcs[i], b.x + r.x, b.y + r.y, r.w, r.h); x.restore();
+    });
+    if (set.color === 'bw') grey(x, W, STORY_H);
+    if (set.wm !== 'off' && logos.logo) stamp(x, { img: logos.logo, x: 933, y: 68, w: 80, h: 80 }, k);
+    var text = storyTitle().toUpperCase(), big = 128, lines;
+    if (!text) return;
+    for (;;) {
+      x.font = big + 'px "Extenda30Deca", "Montserrat", sans-serif'; lines = wrap(x, text, 960);
+      if ((widest(x, lines) <= 960 && lines.length * big <= 160) || big <= 30) break;
+      big = Math.floor(big * .93);
+    }
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    lines.forEach(function (line, i) { x.fillText(line, W / 2, 882 - lines.length * big / 2 + i * big + big * .86); });
+  }
+  async function storyFile(name) {
+    await assets;
+    var two = storyPhotos(), c = document.createElement('canvas');
+    drawStory(c, two, [await loadImage(two[0].url), await loadImage(two[1].url)], W);
+    return new File([await toBlob(c)], name + '.jpg', { type: 'image/jpeg' });
+  }
+  function nextStoryPhoto(i) {
+    var ids = all(), at = ids.indexOf(storyPhotos()[i].id);
+    story.ids = storyPhotos().map(function (p) { return p.id; });
+    story.ids[i] = ids[(at + 1) % ids.length];
+    render();
   }
 
   /* ── the page ──────────────────────────────────────────── */
@@ -404,7 +511,7 @@
     $('work').hidden = !any;
     $('undo').hidden = !undoStack.length;
     document.querySelectorAll('[data-set]').forEach(function (g) { press(g, set[g.dataset.set]); });
-    press($('mode'), state.mode); $('split-tip').hidden = state.mode !== 'split';
+    press($('mode'), state.mode); $('split-tip').hidden = $('o-band').hidden = state.mode !== 'split'; $('partner-off').hidden = !logos.partner;
     document.querySelectorAll('[data-sort]').forEach(function (b) { b.setAttribute('aria-pressed', String(!state.hand && b.dataset.sort === state.sort)); });
     if (!any) return;
 
@@ -415,6 +522,9 @@
       s.querySelector('[data-save]').disabled = !n;
     });
     showCaptions();
+    var two = storyPhotos(), st = $('story-title');
+    drawStory($('story-canvas'), two, [two[0].thumb, two[1].thumb], 540);
+    if (st !== document.activeElement) st.value = story.title != null ? story.title : ev.name;
     $('out').hidden = !state.out.length;
     fill($('out').querySelector('.pt-tiles'), postItems('out'));
     resetSaveButtons();
@@ -471,6 +581,8 @@
     var under = document.elementFromPoint(drag.x, drag.y);
     var sec = under && under.closest('.pt-post'), box = sec && sec.querySelector('[data-list]');
     drag.to = null;
+    var half = under && under.closest('[data-story]');
+    if (half) { half.classList.add('swap'); drag.to = { story: +half.dataset.story }; return; }
     if (!box) return;
     box.classList.add('drop');
     var tiles = [].slice.call(box.children), over = under.closest('.pt-tile'), i = tiles.length;
@@ -498,7 +610,8 @@
     }
     drag = null;
   }
-  function drop() { var d = drag; stopDrag(); if (!d.on || !d.to) return; if (d.to.cover) setCover(d.id); else move(d.id, d.to.where, d.to.index); }
+  function drop() { var d = drag; stopDrag(); if (!d.on || !d.to) return; if (d.to.story != null) { story.ids = storyPhotos().map(function (p) { return p.id; }); story.ids[d.to.story] = d.id; render(); }
+    else if (d.to.cover) setCover(d.id); else move(d.id, d.to.where, d.to.index); }
 
   /* ── one photo ─────────────────────────────────────────── */
   var ed = $('ed'), cur = null, edFull = null;        // cur: { where, index }
@@ -533,7 +646,7 @@
     $('ed-prev').disabled = !cur.index; $('ed-next').disabled = cur.index >= items.length - 1;
     [['ed-title', w.title], ['ed-sub', w.sub]].forEach(function (f) { if ($(f[0]).value !== f[1]) $(f[0]).value = f[1]; });
     $('ed-zoom').value = it.look.zoom;
-    ed.querySelectorAll('[data-ed]').forEach(function (g) { press(g, it.look[g.dataset.ed]); });
+    ed.querySelectorAll('[data-ed]').forEach(function (g) { press(g, g.dataset.ed === 'font' ? fontOf(it.look, w.title) : it.look[g.dataset.ed]); });
     $('ed-move').hidden = cover;
     $('ed-scope').hidden = it.kind !== 'cover';
     $('ed-swap').hidden = !cover;
@@ -642,8 +755,8 @@
   (function () {
     var c = $('ed-canvas'), fingers = {}, last = null;
     function room() {
-      var it = item(), wide = boxWidth(it), r = place(it.photo.w, it.photo.h, wide, height(), it.look);
-      return { x: r.w - wide, y: r.h - height(), k: wide / c.getBoundingClientRect().width };
+      var it = item(), wide = boxWidth(it), high = boxHeight(it), r = place(it.photo.w, it.photo.h, wide, high, it.look);
+      return { x: r.w - wide, y: r.h - high, k: wide / c.getBoundingClientRect().width };
     }
     function zoomBy(f) { var l = item().look; l.zoom = Math.min(3, Math.max(1, l.zoom * f)); $('ed-zoom').value = l.zoom; changed(); }
     var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
@@ -702,7 +815,7 @@
     return 'done';
   }
 
-  function label(which) { return which === 'all' ? 'Descarregar tudo (.zip)' : 'Guardar post'; }
+  function label(which) { return which === 'all' ? 'Descarregar tudo (.zip)' : which === 'story' ? 'Guardar story' : 'Guardar post'; }
   function resetSaveButtons() {
     document.querySelectorAll('[data-save]').forEach(function (b) { if (!b.busy) { b.textContent = label(b.dataset.save); b.classList.remove('ready'); } });
   }
@@ -721,21 +834,25 @@
     if (btn.busy) return;
     if (ready[which]) {                                // prepared before: this tap opens the share window
       var f = ready[which]; delete ready[which];
-      await deliver(btn, f, base() + '-post-' + (+which + 1)); resetSaveButtons(); return;
+      await deliver(btn, f, base() + (which === 'story' ? '-story' : '-post-' + (+which + 1))); resetSaveButtons(); return;
     }
     var thaw = freeze(); btn.busy = true; btn.disabled = true;
     try {
       var done = 0, total, tick = function () { done++; btn.textContent = ''; btn.appendChild(document.createTextNode('A preparar')); var s = el('span', '', ' ' + done + '/' + total); s.setAttribute('translate', 'no'); btn.appendChild(s); };
       if (which === 'all') {
         var parts = [0, 1, 2].map(function (i) { return { dir: 'post-' + (i + 1), items: postItems(i) }; });
-        total = parts.reduce(function (n, p) { return n + p.items.length; }, 0);
+        total = parts.reduce(function (n, p) { return n + p.items.length; }, 1);
         var entries = [];
         for (var i = 0; i < parts.length; i++) {
           var made = await makeFiles(parts[i].items, parts[i].dir, 1, tick);
           made.forEach(function (m) { entries.push({ name: parts[i].dir + '/' + m.name, blob: m }); });
         }
         for (var j = 0; j < 3; j++) if (postItems(j).length && captionOf(j).trim()) entries.push({ name: 'post-' + (j + 1) + '/legenda.txt', blob: new Blob([captionOf(j)], { type: 'text/plain' }) });
+        entries.push({ name: 'story.jpg', blob: await storyFile('story') }); tick();
         download(await zip(entries), base() + '.zip');
+      } else if (which === 'story') {
+        var one = [await storyFile(base() + '-story')];
+        if (await deliver(btn, one) === 'again') ready[which] = one;
       } else {
         var items = postItems(which);
         total = items.length;
@@ -778,6 +895,14 @@
 
   $('ev-name').addEventListener('input', function () { ev.name = this.value; soon(); });
   $('ev-date').addEventListener('input', function () { ev.date = this.value; soon(); });
+  $('story-title').addEventListener('input', function () { story.title = this.value; soon(); });
+  $('partner').addEventListener('change', function () {
+    var f = this.files[0]; this.value = '';
+    if (!f) return;
+    var u = URL.createObjectURL(f);
+    setPartner(u).then(function () { say(''); }, function () { say('Não foi possível abrir:', f.name); }).then(function () { URL.revokeObjectURL(u); render(); });
+  });
+  $('partner-off').addEventListener('click', function () { setPartner(null); render(); });
   $('undo').addEventListener('click', function () { if (undoStack.length) { var was = state.mode; state = JSON.parse(undoStack.pop()); formatFor(was, state.mode); set.cover = state.mode; remember(); render(); } });
 
   $('work').addEventListener('input', function (e) { var i = e.target.dataset.caption; if (i != null) captions[+i] = e.target.value; });
@@ -791,6 +916,7 @@
     else if (g) { set[g.dataset.set] = b.dataset.v; remember(); render(); }
     else if (b.dataset.sort) { snapshot(); set.sort = b.dataset.sort; remember(); sortInto(set.sort); render(); }
     else if (b.closest('#mode')) setMode(b.dataset.v);
+    else if (b.dataset.story) { if (!justDragged) nextStoryPhoto(+b.dataset.story); }
     else if (b.dataset.save) save(b);
     else if (b.dataset.copy) copyCaption(b);
   });
@@ -804,4 +930,5 @@
 
   buildPosts();
   render();
+  assets.then(render);
 })();

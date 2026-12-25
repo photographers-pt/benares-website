@@ -45,6 +45,27 @@
       ['Mudar idioma', 'Change language', 'Cambiar idioma'],
       ['Lisboa', 'Lisbon', 'Lisboa'],
       /* /posts/: ferramenta para o Instagram */
+      ['Texto na capa', 'Text on the cover', 'Texto en la portada'],
+      ['Evento e data', 'Event and date', 'Evento y fecha'],
+      ['Faixas pretas', 'Black strips', 'Franjas negras'],
+      ['Com', 'With', 'Con'],
+      ['Logo do clube', 'Club logo', 'Logo del club'],
+      ['Símbolo', 'Symbol', 'Símbolo'],
+      ['Onde vai o logo', 'Where the logo goes', 'Dónde va el logo'],
+      ['Só na capa', 'Only on the cover', 'Solo en la portada'],
+      ['Em todas', 'On all photos', 'En todas'],
+      ['Logo do parceiro', 'Partner logo', 'Logo del colaborador'],
+      ['Escolher PNG', 'Choose PNG', 'Elegir PNG'],
+      ['Tirar', 'Remove', 'Quitar'],
+      ['Trocar a foto de cima', 'Change the top photo', 'Cambiar la foto de arriba'],
+      ['Trocar a foto de baixo', 'Change the bottom photo', 'Cambiar la foto de abajo'],
+      ['Story', 'Story', 'Story'],
+      ['Título da story', 'Story headline', 'Título de la story'],
+      ['Toca numa das fotos para passar à seguinte, ou arrasta outra para cima dela. O espaço por baixo do título é para o autocolante do link.', 'Tap one of the photos to go to the next one, or drag another onto it. The space under the headline is for the link sticker.', 'Toca una de las fotos para pasar a la siguiente, o arrastra otra encima. El espacio bajo el título es para el sticker del enlace.'],
+      ['Guardar story', 'Save story', 'Guardar story'],
+      ['Letra do título', 'Title lettering', 'Letra del título'],
+      ['Club', 'Club', 'Club'],
+      ['Battle Royale', 'Battle Royale', 'Battle Royale'],
       ['Primeira foto dos posts', 'First photo of each post', 'Primera foto de los posts'],
       ['Igual nos 3', 'Same on all 3', 'Igual en los 3'],
       ['Dividida pelos 3', 'Split across the 3', 'Dividida en los 3'],
@@ -70,7 +91,6 @@
       ['Cor', 'Colour', 'Color'],
       ['Cores', 'Colour', 'Color'],
       ['Preto e branco', 'Black and white', 'Blanco y negro'],
-      ['Marca de água', 'Watermark', 'Marca de agua'],
       ['Logo e nome', 'Logo and name', 'Logo y nombre'],
       ['Logo', 'Logo', 'Logo'],
       ['Sem', 'None', 'Sin marca'],
@@ -538,6 +558,7 @@
 
     /* Se dejan igual en los tres idiomas (marcas, nombres propios, títulos originales) */
     keep: [
+      'Night Lounge',
       // marca y secciones
       'Charlie Chaves', 'Charlie', 'Chaves', 'The Benares Club', 'Club Benares', '.KO', 'PT', 'EN', 'ES',
       'Instagram', 'YouTube', 'Email', 'Newsletter', 'Newsletter!', 'MB Way', 'PayPal', 'Subtotal', 'Total', 'Stripe', 'Drama', 'Portugal', 'Suspense',
