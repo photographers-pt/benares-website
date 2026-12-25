@@ -15,3 +15,6 @@ Written on 2026-12-22 from the git log and the chats where the work was done.
 ## Two checks with the same name (25 Dec 2026)
 - Pushing a commit to `main` and to the `claude/...` branch starts two `Workers Builds: benares-worker` checks. The one with a "Preview URL" in its summary is the branch, not the live site. Trust the live files, not the first green check.
 - That day the live build of `7749c23` hung for over 14 minutes at "in progress" while the preview finished in 30 seconds. A new push to `main` was used to start another build.
+
+## No "&" in file names (25 Dec 2026)
+- `/media/A00_Logo_&_title_-_light.png` broke in the header of every page: Cloudflare redirects `&` to `%26`, and its cache can answer the second address with the same redirect, so browsers stop with "too many redirects". The header now uses a copy with a plain name, `logo-title-light.png`. The old file stays for links outside the site.

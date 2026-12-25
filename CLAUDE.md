@@ -14,7 +14,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Text, on every main page:** Portuguese is the source. A new or edited sentence needs its `[pt, en, es]` row in `public/i18n-dict.js` to match; names go in the `keep` list.
 - **Text on the home page** is in `data-lang` spans, and in the `POSTS` object for the proposal, crowdfunding and feedback windows. Edit all three languages there.
 - **Checking translations:** `i18n.missing()` in the console lists missing rows, but it ignores `data-lang` text and windows not opened yet, so also look at the page in EN and ES. CSS that sets `display` on `[data-lang]` spans shows all three languages at once.
-- **Photos:** resize them, turn them upright and strip the metadata (location) before adding. Cloudflare's limit is 25 MiB per file. Browsers keep `/media/` files for a day (`public/_headers`), so a replaced photo needs a new name to show at once.
+- **Photos:** resize them, turn them upright and strip the metadata (location) before adding. Cloudflare's limit is 25 MiB per file. Browsers keep `/media/` files for a day (`public/_headers`), so a replaced photo needs a new name to show at once. File names: plain letters, digits and hyphens. A `&` made the header logo fail on every page.
 - **Windows that open over a page** use `public/modal.js` (Back button, focus, scroll). Read its header before adding one.
 - **Tab titles:** `Page | Club Benares`, with a bar, not a dash. The home page is just `Club Benares`. `/charlie/` is Charlie's own portfolio and has its own titles.
 - **Menu and header:** `createHeader()` in `public/shared.js`.

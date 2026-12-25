@@ -26,7 +26,7 @@ function createHeader() {
 
    <header>
       <a href="/">
-        <img src="/media/A00_Logo_&_title_-_light.png" alt="Club Benares" style="height: 30px;">
+        <img src="/media/logo-title-light.png" alt="Club Benares" style="height: 30px;">
       </a>
       <div id="lang-switch" class="lang-switch lang-switch--header" role="group" aria-label="Idioma" translate="no">
         <button type="button" class="lang-opt" data-set-lang="pt" lang="pt" aria-pressed="false">PT</button>
