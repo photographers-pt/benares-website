@@ -2,7 +2,8 @@
      clubCart.films(map)      what is on sale: { id: { title, poster, rent, buy, open } }, prices in cents. Call it once they are known
      clubCart.add(id, kind)   kind: 'rent' or 'buy'. One of the two per film: the other one is replaced
      clubCart.has(id, kind), clubCart.open()
-   Only the film and the kind are kept, in this browser. Prices always come from the server's list, so an old cart never shows an old price. */
+   Only the film and the kind are kept, in this browser. The server just counts how often each film is added.
+   Prices always come from the server's list, so an old cart never shows an old price. */
 (function () {
   'use strict';
   var KEY = 'club-cart', memory = [], sale = null;
@@ -58,7 +59,11 @@
 
   window.clubCart = {
     films: function (map) { sale = map; draw(); },
-    add: function (id, kind) { write(read().filter(function (i) { return i.id !== id; }).concat({ id: id, kind: kind })); },
+    add: function (id, kind) {
+      // for the club's total only: the film, not who or which cart
+      fetch('/api/club/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }).catch(function () {});
+      write(read().filter(function (i) { return i.id !== id; }).concat({ id: id, kind: kind }));
+    },
     has: function (id, kind) { return read().some(function (i) { return i.id === id && i.kind === kind; }); },
     open: open
   };

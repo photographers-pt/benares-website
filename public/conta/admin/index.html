@@ -18,27 +18,26 @@
 <body>
   <div id="header-container"></div>
   <main>
-    <div class="cl">
+    <div class="cl cl-adm">
       <div class="cl-top">
-        <h1>Administração</h1>
+        <div><span class="cl-tag">Só admins</span><h1>Administração</h1></div>
         <a class="cl-btn ghost" href="/conta/">A minha conta</a>
       </div>
       <p class="cl-msg" id="cl-msg" role="status"></p>
       <p id="cl-closed" hidden>Brevemente.</p>
       <p id="cl-enter" hidden>Entra na tua conta para continuar.</p>
       <div id="cl-panel" hidden>
-        <h2>Novo filme</h2>
-        <form class="cl-item" id="ad-new">
-          <div class="cl-two">
-            <label><span>Título</span><input type="text" name="title" maxlength="120" required></label>
-            <label><span>Ano</span><input type="text" name="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></label>
-          </div>
+        <form class="ad-new" id="ad-new">
+          <label><span>Novo filme</span><input type="text" name="title" maxlength="120" required placeholder="Título"></label>
+          <label class="ad-year"><span>Ano</span><input type="text" name="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></label>
           <button class="cl-btn">Criar</button>
         </form>
-        <h2>Filmes</h2>
-        <div id="ad-films"></div>
-        <h2>Filmes de realizadores</h2>
-        <div id="ad-guests"></div>
+        <div id="ad-films">
+          <section class="ad-group wait" id="ad-wait"><h2><span>À espera de aprovação</span> <b></b></h2><p>Ninguém vê estes filmes na Cinemateca até carregares em Aprovar.</p><div></div></section>
+          <section class="ad-group" id="ad-live"><h2><span>Na Cinemateca</span> <b></b></h2><div></div></section>
+          <section class="ad-group" id="ad-back"><h2><span>Devolvidos ao realizador</span> <b></b></h2><div></div></section>
+          <p id="ad-none">Ainda não há filmes.</p>
+        </div>
         <h2>Pessoas</h2>
         <p>Quem marcares como Realizador pode enviar filmes.</p>
         <ul class="cl-list" id="ad-users"></ul>
@@ -51,6 +50,7 @@
   <script src="/modal.js"></script>
   <script src="/conta/player.js"></script>
   <script src="/conta/upload.js"></script>
+  <script src="/conta/sheet.js"></script>
   <script src="/conta/admin/admin.js"></script>
 </body>
 </html>

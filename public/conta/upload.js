@@ -70,7 +70,7 @@
     var bar = club.el('div', { className: 'cl-bar', hidden: true }, [club.el('i')]), note = club.el('small', { role: 'status' });
     var cancel = club.el('button', { type: 'button', className: 'cl-link', textContent: 'Parar', hidden: true });
     file.addEventListener('change', function () { if (file.files[0]) start(file.files[0], { file: file, bar: bar, note: note, cancel: cancel }); });
-    return [club.el('label', {}, [club.el('span', { textContent: label }), file]), bar, note, cancel];
+    return [club.el('label', { className: 'sh-file' }, [club.el('span', { textContent: label }), file, club.el('b', { textContent: 'Escolher ficheiro' })]), bar, note, cancel];
   };
   // Prices: "5,50" → 550. Empty → null (not offered). Anything else → NaN. And back
   club.cents = function (t) { t = t.trim().replace('€', '').trim(); return !t ? null : /^\d{1,3}([.,]\d{1,2})?$/.test(t) ? Math.round(parseFloat(t.replace(',', '.')) * 100) : NaN; };

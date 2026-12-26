@@ -57,7 +57,7 @@ const TABLES = [
 // Added after the first version: the live table already existed
 const FILM_COLUMNS = {
   owner: 'TEXT', review: `TEXT NOT NULL DEFAULT ''`, note: `TEXT NOT NULL DEFAULT ''`, director: `TEXT NOT NULL DEFAULT ''`, synopsis: `TEXT NOT NULL DEFAULT ''`,
-  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
+  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0', carted: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
 };
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -254,15 +254,16 @@ async function me(c) {
   if (!c.user) return json({ open: true, user: null });
   // admins see every film that has a file, also the hidden ones
   const films = c.user.role === 'admin' ? await c.env.DB.prepare(
-    `SELECT id, title, year, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL AND review NOT IN ('draft', 'back') ORDER BY created_at DESC`
+    `SELECT id, title, year, poster, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL AND review NOT IN ('draft', 'back') ORDER BY created_at DESC`
   ).all() : await c.env.DB.prepare(
-    `SELECT f.id, f.title, f.year, (SELECT CASE WHEN SUM(g.until IS NULL) > 0 THEN NULL ELSE MAX(g.until) END FROM grants g
+    `SELECT f.id, f.title, f.year, f.poster, (SELECT CASE WHEN SUM(g.until IS NULL) > 0 THEN NULL ELSE MAX(g.until) END FROM grants g
        WHERE g.film_id = f.id AND g.user_id = ?1 AND f.access = 'private') AS until
      FROM films f WHERE ${CAN_WATCH} ORDER BY f.created_at DESC`
   ).bind(c.user.id, Date.now()).all();
   const { email, name, role } = c.user;
   const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
-  return json({ open: true, user: { email, name, role, owns }, films: films.results });
+  const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
+  return json({ open: true, user: { email, name, role, owns }, films: films.results, waiting });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks
@@ -304,7 +305,7 @@ async function adminList(c) {
   const db = c.env.DB;
   const [films, users, grants, uploads] = await db.batch([
     db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
-      f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
+      f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, f.carted, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
     db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 500`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
@@ -540,7 +541,9 @@ async function putPoster(c) {
 async function posterImage(c, id) {
   const film = await c.env.DB.prepare(`SELECT poster, owner, review, listed FROM films WHERE id = ? AND poster IS NOT NULL`).bind(id).first();
   const live = film && (film.review === 'live' || (film.review === '' && film.listed));
-  if (!film || !(live || (c.user && (c.user.role === 'admin' || c.user.id === film.owner)))) return fail('no_file', 404);
+  const may = film && (live || (c.user && (c.user.role === 'admin' || c.user.id === film.owner
+    || await c.env.DB.prepare(`SELECT 1 FROM films f WHERE f.id = ?3 AND ${CAN_WATCH}`).bind(c.user.id, Date.now(), id).first())));
+  if (!may) return fail('no_file', 404);
   const object = await c.env.FILMS.get(film.poster);
   if (!object) return fail('no_file', 404);
   return new Response(object.body, { headers: {
@@ -597,10 +600,20 @@ async function cinemateca(c) {
   return json({ house, films }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
+// How many times a film was put in a cart, for the admins: a total, with nothing about who. Once a day per visitor and film
+async function countCart(c) {
+  const id = String(c.body.id || '').slice(0, 120), ip = address(c.request);
+  const film = await c.env.DB.prepare(`SELECT id FROM films WHERE id = ? AND ((review = '' AND listed = 1) OR (review = 'live' AND published = 1)) AND (rent IS NOT NULL OR buy IS NOT NULL)`).bind(id).first();
+  if (film && await allowed(c, 'cart-ip', ip, 60, DAY) && await allowed(c, 'cart', `${id}|${ip}`, 1, DAY)) {
+    await c.env.DB.prepare(`UPDATE films SET carted = carted + 1 WHERE id = ?`).bind(id).run();
+  }
+  return json({ ok: true });
+}
+
 /* ── addresses ── */
 
 const POST = {
-  'code': [askCode, 'all'], 'login': [logIn, 'all'], 'logout': [logOut, 'all'],
+  'code': [askCode, 'all'], 'login': [logIn, 'all'], 'cart': [countCart, 'all'], 'logout': [logOut, 'all'],
   'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
   'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/list': [listFilm, 'admin'],

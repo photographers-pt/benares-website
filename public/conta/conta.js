@@ -68,6 +68,9 @@
       $('cl-who').textContent = d.user.email;
       hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
+      $('cl-all').hidden = d.user.role !== 'admin'; $('cl-mine').hidden = d.user.role === 'admin';
+      $('cl-due').hidden = !d.waiting;
+      if (d.waiting) $('cl-due').replaceChildren(d.waiting === 1 ? '1 ' : d.waiting + ' ', el('span', { textContent: d.waiting === 1 ? 'filme à espera de aprovação' : 'filmes à espera de aprovação' }));
       $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
       $('cl-offer').hidden = d.user.role !== 'member';
       $('cl-name').value = d.user.name;
@@ -80,12 +83,13 @@
 
   function film(f) {
     var box = el('span', { className: 'cl-poster' });
-    var img = el('img', { alt: '', src: '/media/cinemateca/posters-small/' + f.id + '.jpg' });
-    img.onerror = function () { box.textContent = f.title; box.setAttribute('translate', 'no'); };
+    var page = '/media/cinemateca/posters-small/' + f.id + '.jpg', own = f.poster && '/api/club/poster/' + f.id + '?v=' + f.poster.slice(-20, -4);
+    var img = el('img', { alt: '', src: own || page });
+    img.onerror = function () { if (own) { own = ''; img.src = page; return; } box.textContent = f.title; box.setAttribute('translate', 'no'); };
     box.append(img);
     var kids = [box, el('strong', { textContent: f.title, translate: false })];
     if (f.year) kids.push(el('small', { textContent: f.year }));
-    if (f.hidden) kids.push(el('small', { textContent: 'Escondido: só os admins veem' }));
+    if (f.hidden) kids.push(el('small', { className: 'cl-only', textContent: 'Escondido: só os admins veem' }));
     if (f.until) kids.push(el('small', {}, [el('span', { textContent: 'Disponível até' }), ' ' + new Date(f.until).toLocaleDateString('pt-PT')]));
     var b = el('button', { type: 'button', className: 'cl-film' }, kids);
     b.addEventListener('click', function () { play(f); });

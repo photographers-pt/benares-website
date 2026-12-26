@@ -8,7 +8,6 @@
   function say(t) { $('cl-msg').textContent = t || ''; }
   function euro(c) { return (c / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }); }
   var cents = club.cents;
-  function field(label, input, hint) { return el('label', {}, [el('span', { textContent: label }), input].concat(hint ? [el('small', { textContent: hint })] : [])); }
   function button(text, cls, fn) { var b = el('button', { type: 'button', className: cls, textContent: text }); b.addEventListener('click', function () { if (!b.busy) { b.busy = true; Promise.resolve(fn()).then(function () { b.busy = false; }); } }); return b; }
 
   // only: the film to draw again; the others may have text that isn't saved yet
@@ -42,11 +41,9 @@
     });
   }
 
-  var STATE = { draft: 'Rascunho', sent: 'À espera de aprovação', back: 'Precisa de alterações', live: 'Na Cinemateca' };
-
   // Price fields with the split under them
   function prices(f, cut) {
-    var rent = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.rent) }), buy = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.buy) });
+    var tiles = club.prices(f), rent = tiles.rent, buy = tiles.buy;
     var table = el('div', { className: 'cl-split' });
     function paint() {
       var lines = [['Alugar', cents(rent.value)], ['Comprar', cents(buy.value)]].filter(function (l) { return l[1]; });
@@ -57,14 +54,14 @@
     }
     rent.addEventListener('input', paint); buy.addEventListener('input', paint); paint();
     return {
-      nodes: [el('div', { className: 'cl-half' }, [field('Preço para alugar (€)', rent), field('Preço para comprar (€)', buy)]), el('small', { textContent: 'Podes deixar um vazio se não quiseres essa opção. Mínimo 5 €.' }), table],
+      nodes: [tiles.node, table],
       read: function () { return { rent: cents(rent.value), buy: cents(buy.value) }; }
     };
   }
   function goodPrices(p) { if (p.rent !== p.rent || p.buy !== p.buy) { say(club.text('invalid_price')); return false; } return true; }
 
   function film(f) {
-    var head = el('strong', { textContent: f.title, translate: false }), top = el('div', { className: 'cl-row cl-head' }, [head, el('span', { className: 'cl-state ' + f.review, textContent: STATE[f.review] })]);
+    var head = el('strong', { textContent: f.title, translate: false }), top = el('div', { className: 'cl-row cl-head' }, [head, club.chip(f.review)]);
     var node = el('section', { className: 'cl-item', 'data-id': f.id, tabIndex: -1 }, [top]);
     if (f.review === 'back' && f.note) node.append(el('p', { className: 'cl-note' }, [el('small', { textContent: 'Mensagem do club' }), el('span', { textContent: f.note, translate: false })]));
     node.append.apply(node, f.review === 'sent' || f.review === 'live' ? done(f) : mine ? draft(f, head) : [remove(f)]);
@@ -90,32 +87,24 @@
   function draft(f, head) {
     var cut = data.cut;                                // what this person sees and accepts, even if the club changes it meanwhile
     var busy = function () { if (sending) say('Já há um envio a decorrer.'); return !!sending; };
-    var title = el('input', { type: 'text', value: f.title, maxLength: 120 }), year = el('input', { type: 'text', value: f.year, maxLength: 4, inputMode: 'numeric' });
-    var director = el('input', { type: 'text', value: f.director, maxLength: 120 }), minutes = el('input', { type: 'text', value: f.minutes || '', maxLength: 3, inputMode: 'numeric' });
-    var synopsis = el('textarea', { rows: 4, maxLength: 1200, value: f.synopsis }), p = prices(f, cut);
+    var sheet = club.sheet(f, function (chosen) {
+      say('');
+      club.sendPoster('director', f.id, chosen).then(function (d) {
+        if (d.error) return failed(d);
+        return refresh().then(function () { say('Poster guardado.'); });
+      });
+    });
+    var title = sheet.title, director = sheet.director, synopsis = sheet.synopsis, p = prices(f, cut);
     function save() {
-      var v = p.read(), m = minutes.value.trim();
+      sheet.tidy();
+      var v = p.read();
       if (!goodPrices(v)) return Promise.resolve({ error: 'invalid_price' });
-      return call('director/film', { id: f.id, as: me, title: title.value, year: year.value, director: director.value, synopsis: synopsis.value, minutes: !m ? null : /^\d+$/.test(m) ? Number(m) : -1, rent: v.rent, buy: v.buy })
+      return call('director/film', { id: f.id, as: me, title: title.value, year: sheet.year.value, director: director.value, synopsis: synopsis.value, minutes: sheet.length(), rent: v.rent, buy: v.buy })
         .then(function (d) {
           if (d.error) say(club.text(d.error)); else { $('cl-again').hidden = true; head.textContent = title.value.trim(); }
           return d;
         });
     }
-
-    var poster = el('input', { type: 'file', accept: 'image/*' });
-    var pic = el('img', { alt: '', className: 'cl-thumb', hidden: !f.poster });
-    function showPoster() { pic.hidden = !f.poster; if (f.poster) pic.src = '/api/club/poster/' + f.id + '?v=' + f.poster.slice(-20, -4); }
-    showPoster();
-    poster.addEventListener('change', function () {
-      var chosen = poster.files[0]; if (!chosen) return;
-      say('');
-      club.sendPoster('director', f.id, chosen).then(function (d) {
-        poster.value = '';
-        if (d.error) return failed(d);
-        return refresh().then(function () { say('Poster guardado.'); });
-      });
-    });
 
     var upload = club.uploader(f.ready ? 'Trocar o ficheiro (MP4)' : 'Filme (MP4, até 15 GB)', function (chosen, ui) {
       if (busy()) { ui.file.value = ''; return; }
@@ -136,7 +125,7 @@
         if (a.error) return;
         data.uploads = a.uploads;
         var now = a.films.filter(function (x) { return x.id === f.id; })[0]; if (!now) return;
-        f.ready = now.ready; f.size = now.size; f.poster = now.poster; showPoster(); showFile();
+        f.ready = now.ready; f.size = now.size; f.poster = now.poster; sheet.cover(f); showFile();
       });
     }
     function failed(d) {
@@ -156,10 +145,9 @@
         return act('director/submit', { id: f.id, agree: true, cut: cut }, 'Enviado. Avisamos-te por email.', f.id).then(function (d) { if (d.error === 'cut_changed') return load(f.id).then(function () { say(club.text(d.error)); }); });
       });
     });
-    return [field('Título', title), el('div', { className: 'cl-half' }, [field('Ano', year), field('Duração (minutos)', minutes)]), field('Realização', director), field('Sinopse', synopsis),
-      el('div', { className: 'cl-poster-row' }, [pic, field('Poster', poster, 'Vertical, formato 2:3')])].concat(upload, state, el('h3', { textContent: 'Preço' }), p.nodes, terms, el('div', { className: 'cl-row' }, [send,
+    return [sheet.node, el('div', { className: 'cl-part' }, [el('h3', { textContent: 'Filme' })].concat(upload, state)), el('div', { className: 'cl-part' }, [el('h3', { textContent: 'Preço' })].concat(p.nodes)), terms[0], el('div', { className: 'cl-row' }, [send,
       button('Guardar rascunho', 'cl-btn ghost', function () { return saved(function () { say('Guardado.'); }); }),
-      remove(f)]));
+      remove(f)])];
   }
 
 

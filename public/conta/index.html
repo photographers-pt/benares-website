@@ -75,15 +75,25 @@
     <div class="cl" id="cl-home" hidden>
       <div class="cl-top">
         <h1><span>Olá</span><span id="cl-hi" translate="no"></span></h1>
-        <div class="cl-row">
-          <a class="cl-btn ghost" id="cl-admin" href="/conta/admin/" hidden>Administração</a>
-          <a class="cl-btn ghost" id="cl-director" href="/conta/realizador/" hidden>Enviar filmes</a>
-          <button type="button" class="cl-btn ghost" id="cl-out">Sair</button>
-        </div>
+        <button type="button" class="cl-btn ghost" id="cl-out">Sair</button>
       </div>
       <p class="cl-msg" id="cl-msg" role="status"></p>
 
-      <h2>Os meus filmes</h2>
+      <div class="cl-areas">
+        <a class="cl-area adm" id="cl-admin" href="/conta/admin/" hidden>
+          <span class="cl-tag">Só admins</span>
+          <strong>Administração</strong>
+          <small>Filmes, aprovações e pessoas</small>
+          <span class="cl-due" id="cl-due" hidden></span>
+        </a>
+        <a class="cl-area" id="cl-director" href="/conta/realizador/" hidden>
+          <strong>Enviar filmes</strong>
+          <small>Mostra e vende os teus filmes na Cinemateca</small>
+        </a>
+      </div>
+
+      <h2 id="cl-mine">Os meus filmes</h2>
+      <h2 id="cl-all" hidden><span>Filmes para ver</span> <span class="cl-tag">Só admins</span></h2>
       <div class="cl-empty" id="cl-none" hidden>
         <p>Ainda não tens filmes aqui.</p>
         <a class="cl-btn ghost" href="/cinemateca/">Ver a Cinemateca</a>

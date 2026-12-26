@@ -98,3 +98,10 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - Recipe: mix the channels in linear light (red .46, green .44, blue .10); half of the film grain smoothed with an edge-keeping filter (more looks airbrushed); a tone curve through the person's own hair and skin, set to Charlie's values (hair 11%, shadow side 31%, lit cheek 69%, highlight 87%); light local contrast. Nothing in the face is changed.
 - Crop: a square with the head (hair to chin) at 54% of the height, starting 25% from the top. Charlie's is 58%. The 4:5 page crop keeps the full height, as his does.
 - Their credits come from the technical sheets in Cinemateca.
+
+## Conta and admin redesign (26 Dec 2026)
+- The owner found the account confusing: admin-only parts looked like everyone else's, film details were rows of boxes, and a new film "did not show" because it was waiting for approval.
+- Now amber marks what only admins see. Films are grouped by state (waiting, in the Cinemateca, sent back) and each says what it still lacks. The details are a sheet that looks like the film's page (`public/conta/sheet.js`), shared with directors.
+- "Quem pode ver" became "Quem vê o filme grátis", because it was read as the price. It only decides who watches without paying. "Aprovar" only makes the film's page public.
+- Films written in the Cinemateca page itself are also listed in `PAGE` in `sheet.js`: only their price comes from the admin.
+- Cart count: `films.carted`, an anonymous total, at most one per visitor, film and day.
