@@ -1,5 +1,5 @@
 /* The door: reads passes with the camera (or a card number), lets people in and gives out what their card gets.
-   For admins and whoever an admin marked "Pode ler passes". Every limit is checked by the server (src/pass.js) */
+   For admins and whoever an admin marked "Pode ler bilhetes nos eventos". Every limit is checked by the server (src/pass.js) */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, call = club.call, el = club.el;

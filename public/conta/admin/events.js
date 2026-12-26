@@ -3,7 +3,7 @@
   'use strict';
   var el = club.el, rows = {}, fresh = null;
   var KNOWN = ['Bebida grátis', 'Bilhete extra'];      // translated on the pass; anything else shows as it was written
-  var ENTRY = [['all', 'Livre para todos'], ['paid', 'Livre só com cartão metálico'], ['none', 'Com bilhete']];
+  var ENTRY = [['all', 'Grátis: bilhete para todos'], ['paid', 'Pago: bilhete só para subscritores']];
 
   function field(label, input, cls) { return el('label', { className: cls || '' }, [el('span', { textContent: label }), input]); }
   function number(name, label, value) { return field(label, el('input', { type: 'number', name: name, min: 0, max: 20, step: 1, required: true, value: value, inputMode: 'numeric' })); }
@@ -52,14 +52,14 @@
     return b;
   }
 
-  function draw(e, act, another) {
+  function draw(e, act, another, people) {
     var totals = e.totals, id = e.id; e = Object.assign({}, e, { totals: undefined });
     // The row and its form are kept apart: opening or closing an event doesn't touch what is being typed
     var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items]), key = JSON.stringify([e, another]), old = rows[id], mine = old || (rows[id] = {});
     mine.totals = totals;
     if (mine.saved !== saved) {
       var edit = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Editar evento' }), mine.form = editor(e, act, null, function () { return mine.totals; }),
-        button('Apagar evento', 'cl-link', function () { if (confirm(club.t('Apagar este evento e as suas contagens? Não dá para voltar atrás.'))) return act('admin/event-delete', { id: id }, 'Apagado.'); })]);
+        button('Apagar evento', 'cl-link', function () { if (confirm(club.t('Apagar este evento? Deixa de contar no historial de quem foi. Não dá para voltar atrás.'))) return act('admin/event-delete', { id: id }, 'Apagado.'); })]);
       if (mine.edit) edit.open = mine.edit.open;
       mine.edit = edit; mine.saved = saved; mine.key = '';
     }
@@ -72,21 +72,26 @@
           e.open ? button('Fechar evento', 'cl-btn ghost', function () { return act('admin/event-open', { id: id, open: false }, 'Evento fechado.'); })
             : button('Abrir evento', 'cl-btn', function () {
               if (another && !confirm(club.t('Já há um evento aberto. Fechar esse e abrir este?'))) return;
-              var open = function () { return act('admin/event-open', { id: id, open: true }, 'Evento aberto. Os passes já funcionam.'); };
+              var open = function () { return act('admin/event-open', { id: id, open: true }, 'Evento aberto. Os bilhetes já aparecem.'); };
               if (!mine.form.dirty) return open();
               mine.edit.open = true;                     // changes not saved yet: save them first
               return mine.form.reportValidity() ? mine.form.save().then(function (d) { if (!d.error) return open(); }) : null;
             })]),
+        mine.who = mine.who || el('details', { className: 'ad-card' }, [el('summary', {}, [el('span', { textContent: 'Quem foi' }), ' ', el('b', { className: 'cl-n' })]), el('ul', { className: 'cl-list ad-went' })]),
         mine.edit]);
     }
     var node = mine.node;
+    mine.who.hidden = !people.length; mine.who.querySelector('b').textContent = people.length;
+    mine.who.querySelector('ul').replaceChildren.apply(mine.who.querySelector('ul'), people.map(function (p) {
+      return el('li', {}, [el('span', { translate: false, textContent: p.name + (p.number ? ' · ' + p.number : '') }), el('small', { translate: false, textContent: new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) })]);
+    }));
     var line = node.querySelector('.ev-totals'), parts = [['Entraram', totals.in || 0]].concat(e.items.map(function (i) { return [i.label, totals[i.k] || 0]; }));
     line.replaceChildren();
     parts.forEach(function (p, n) { line.append(n ? ' · ' : '', el('span', { textContent: p[0], translate: !n || KNOWN.indexOf(p[0]) >= 0 }), ': ' + p[1]); });
     return node;
   }
 
-  club.events = function (box, list, act) {
+  club.events = function (box, list, act, went) {
     if (!fresh) {
       var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10), holder = el('details', { className: 'ad-card ev-new' });
       var start = function () { holder.replaceChildren(el('summary', { textContent: 'Novo evento' }), editor({ title: '', day: today, place: '', entry: 'all', items: [{ label: KNOWN[0], metal: 1 }] }, act, function () { holder.open = false; start(); })); };
@@ -94,6 +99,6 @@
       box.append(el('datalist', { id: 'ev-known' }, KNOWN.map(function (k) { return new Option(k, k); })), holder, el('div', {}));
     }
     var open = list.find(function (e) { return e.open; });
-    box.lastElementChild.replaceChildren.apply(box.lastElementChild, list.map(function (e) { return draw(e, act, !!open && open.id !== e.id); }));
+    box.lastElementChild.replaceChildren.apply(box.lastElementChild, list.map(function (e) { return draw(e, act, !!open && open.id !== e.id, went.event[e.id] || []); }));
   };
 })();

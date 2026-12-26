@@ -1,4 +1,5 @@
-/* The pass: the card, and under it the code organisers read on event nights (src/pass.js). It keeps itself up to date:
+/* The card, always there, and under it the ticket of the open event, with the code organisers read (src/pass.js).
+   Free event: a ticket for everyone. Paid event: only for subscribers. It keeps itself up to date:
    every 5 seconds with an event open, every minute without. */
 (function () {
   'use strict';
@@ -28,37 +29,36 @@
     var n = q.getModuleCount(), d = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
-    svg.setAttribute('viewBox', '-2 -2 ' + (n + 4) + ' ' + (n + 4)); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Código QR do passe');
+    svg.setAttribute('viewBox', '-2 -2 ' + (n + 4) + ' ' + (n + 4)); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Código QR do bilhete');
     path.setAttribute('d', d); svg.append(path); box.replaceChildren(svg);
   }
   function noCode(text) { code(''); var now = $('ps-code').textContent; if (!now || $('ps-code').dataset.t !== text) $('ps-code').replaceChildren(el('span', { textContent: text })); $('ps-code').dataset.t = text; }
   function put(node, text) { if (node.dataset.t !== text) { node.dataset.t = text; node.textContent = text; } }
 
+  // An offer is a stub with one circle for each: what was used is punched out
   function item(i) {
-    var left = Math.max(0, i.total - i.used);
-    return el('li', { className: left ? '' : 'gone' }, [el('span', { textContent: i.label, translate: KNOWN.indexOf(i.label) >= 0 }),
-      el('b', {}, left ? [el('span', { textContent: left === 1 ? 'Resta' : 'Restam' }), ' ' + left + '/' + i.total] : [el('span', { textContent: 'Já usado' })])]);
+    var left = Math.max(0, i.total - i.used), holes = el('span', { className: 'tk-holes', 'aria-hidden': 'true' });
+    for (var n = 0; n < Math.max(i.total, i.used); n++) holes.append(el('i', { className: n < i.used ? 'out' : '' }));
+    return el('li', { className: 'tk-part' + (left ? '' : ' gone') }, [el('strong', { textContent: i.label, translate: KNOWN.indexOf(i.label) >= 0 }), holes,
+      el('small', {}, left ? [el('span', { textContent: left === 1 ? 'Resta' : 'Restam' }), ' ' + left + '/' + i.total] : [el('span', { textContent: 'Já usado' })])]);
   }
 
   function draw(d) {
     event = d.event;
     if (club.card) club.card(d.user);
-    $('ps-event').hidden = !event;
-    if (!event) {
-      noCode('O código aparece aqui nos dias de evento.');
-      put($('ps-state'), ''); put($('ps-hint'), ''); $('ps-items').replaceChildren(); $('ps-items').dataset.t = '';
-      return;
-    }
+    var ticket = !!event && d.ticket;
+    $('tk').hidden = !ticket;
+    put($('tk-none'), ticket ? '' : event ? 'Este evento é pago. Aqui, o bilhete é só para subscritores.' : 'O teu bilhete aparece aqui nos dias de evento.');
+    if (!ticket) { code(''); $('ps-code').replaceChildren(); $('ps-code').dataset.t = ''; put($('ps-hint'), ''); return; }
+    put($('tk-no'), 'Nº ' + d.user.number);
     put($('ps-event').querySelector('strong'), event.title); put($('ps-event').querySelector('span'), club.day(event.day) + (event.place ? ' · ' + event.place : ''));
     if (d.code) { if (window.qrcode) $('ps-code').dataset.t = ''; code(d.code); } else noCode('Ainda não tens número. Fala connosco.');
-    var state = $('ps-state'), key = String(d.entered) + d.free;
-    if (state.dataset.t !== key) {
-      state.dataset.t = key;
-      if (d.entered) state.replaceChildren(el('span', { textContent: 'Já entraste' }), ' · ' + time(d.entered)); else state.textContent = d.free ? 'Entrada livre' : 'Entrada com bilhete';
-    }
+    put($('ps-state'), event.entry === 'all' ? 'Entrada livre' : 'Subscritor');
+    var stamp = $('tk-stamp'), key = String(d.entered || '');
+    if (stamp.dataset.t !== key) { stamp.dataset.t = key; stamp.replaceChildren(); if (d.entered) stamp.append(el('span', { textContent: 'Já entraste' }), el('b', { translate: false, textContent: time(d.entered) })); }
     key = JSON.stringify(d.items);
     if ($('ps-items').dataset.t !== key) { $('ps-items').dataset.t = key; $('ps-items').replaceChildren.apply($('ps-items'), d.items.map(item)); }
-    put($('ps-hint'), d.items.length ? 'Mostra este código à entrada e no bar. Muda a cada minuto: uma captura de ecrã não serve.' : 'Mostra este código à entrada. Muda a cada minuto: uma captura de ecrã não serve.');
+    put($('ps-hint'), d.items.length ? 'Mostra o bilhete à entrada e no bar. O código muda a cada minuto: uma captura de ecrã não serve.' : 'Mostra o bilhete à entrada. O código muda a cada minuto: uma captura de ecrã não serve.');
   }
 
   function load() {
@@ -69,7 +69,7 @@
       asking = false;
       var out = d.error === 'log_in';
       if (!d.error) { got = Date.now(); draw(d); }
-      put($('ps-msg'), out ? 'Entra na tua conta para veres o teu passe.' : d.error ? club.text(d.error) : '');
+      put($('ps-msg'), out ? 'Entra na tua conta para veres o teu cartão.' : d.error ? club.text(d.error) : '');
       $('ps-login').hidden = !out;
       if (out) $('ps-pass').hidden = true; else if (!d.error) $('ps-pass').hidden = false;
       if (d.error) stale();
@@ -77,7 +77,7 @@
     });
   }
   // without a connection the code runs out: better none than one that is refused at the door
-  function stale() { if (got && Date.now() - got > OLD && event) noCode('Sem ligação. O código volta assim que houver internet.'); }
+  function stale() { if (got && Date.now() - got > OLD && !$('tk').hidden) noCode('Sem ligação. O código volta assim que houver internet.'); }
 
   // the screen stays on while the pass is open
   var lock = null;

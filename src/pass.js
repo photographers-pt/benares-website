@@ -5,7 +5,8 @@
    (users.paid, with an optional last day). There is no payment here: an admin marks who pays.
 
    Event: an admin makes it and opens it by hand. One is open at a time, and it closes by itself after OPEN_HOURS.
-   `entry`: all = free for everyone, paid = free with the metallic card, none = needs a ticket.
+   `entry`: all = free event, a ticket for everyone. paid = paid event, a ticket here only for subscribers; whoever paid
+   some other way is let in by hand, and then has the ticket too.
    `items`: what the metallic card gets at this event, [{ k, label, metal }]. The black card never gets anything free but the entry.
 
    QR code: number-minute-signature. It changes every minute and lasts about three, so a screenshot sent to a friend is no use.
@@ -62,7 +63,7 @@ export async function setCard(c) {
 
 const since = () => Date.now() - OPEN_HOURS * 3600e3;
 const isOpen = e => !!e.opened_at && e.opened_at > since();
-const readEvent = e => e && { ...e, items: JSON.parse(e.items) };
+const readEvent = e => e && { ...e, entry: e.entry === 'all' ? 'all' : 'paid', items: JSON.parse(e.items) };
 export const openNow = async db => readEvent(await db.prepare(`SELECT * FROM events WHERE opened_at > ? ORDER BY opened_at DESC LIMIT 1`).bind(since()).first());
 
 const totals = async (db, id) => Object.fromEntries((await db.prepare(`SELECT item, COUNT(*) AS n FROM uses WHERE event_id = ? GROUP BY item`).bind(id).all()).results.map(r => [r.item, r.n]));
@@ -78,12 +79,18 @@ export async function listEvents(db) {
   }));
 }
 
+// Who was let in, and where: for each person, and for the admins. Undoing an entry or deleting the event takes it away
+export const attended = async (c, user) => (await c.env.DB.prepare(`SELECT e.title, e.day, e.place FROM uses u JOIN events e ON e.id = u.event_id
+  WHERE u.item = 'in' AND (u.user_id = ? OR u.who = ?) ORDER BY e.day DESC, u.at DESC`).bind(user.id, await person(c, user)).all()).results;
+export const attendance = async db => (await db.prepare(`SELECT u.event_id AS event, u.user_id AS user, u.at FROM uses u JOIN events e ON e.id = u.event_id
+  WHERE u.item = 'in' AND u.user_id != '' ORDER BY e.day DESC, u.at`).all()).results;
+
 const line = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 export async function saveEvent(c) {
   const b = c.body, db = c.env.DB, title = line(b.title, 120), day = String(b.day || '');
   if (!title) return fail('invalid_event');
   if (!goodDay(day)) return fail('invalid_date');
-  const entry = ['all', 'paid', 'none'].includes(b.entry) ? b.entry : 'all', items = [];
+  const entry = b.entry === 'paid' ? 'paid' : 'all', items = [];
   const sent = Array.isArray(b.items) ? b.items.slice(0, 8) : [], kept = sent.map(i => i?.k);
   for (const i of sent) {
     const label = line(i?.label, 40), metal = Number(i?.metal || 0);
@@ -136,7 +143,7 @@ async function standing(c, event, user) {
     .bind(event.id, await person(c, user)).all()).results;
   const of = k => used.find(u => u.item === k) || { n: 0, at: null }, paid = isPaid(user, event);
   return {
-    free: event.entry === 'all' || (event.entry === 'paid' && paid), entered: of('in').at,
+    free: event.entry === 'all' || paid, entered: of('in').at,
     items: event.items.map(i => ({ k: i.k, label: i.label, total: limitOf(i, paid), used: of(i.k).n, at: of(i.k).at })).filter(i => i.total || i.used),
   };
 }
@@ -148,9 +155,9 @@ export async function myPass(c) {
   const u = c.user, number = u.number ?? await giveNumber(c.env.DB, u.id), event = await openNow(c.env.DB);
   const user = { name: u.name, role: u.role, number, paid: isPaid(u, event), since: new Date(u.created_at).getUTCFullYear() };
   if (!event) return json({ user, event: null });
-  const slot = Math.floor(Date.now() / SLOT);
-  const code = number && `${number}-${slot.toString(36)}-${await mark(c, { id: u.id, number }, slot)}`;
-  return json({ user, event: face(event), code, ...await standing(c, event, u) });
+  const slot = Math.floor(Date.now() / SLOT), now = await standing(c, event, u), ticket = now.free || !!now.entered;
+  const code = ticket && number && `${number}-${slot.toString(36)}-${await mark(c, { id: u.id, number }, slot)}`;
+  return json({ user, event: face(event), ticket, code, ...now });
 }
 
 /* ── the door ── */

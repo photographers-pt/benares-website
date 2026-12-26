@@ -79,10 +79,18 @@
       $('cl-door').hidden = !d.user.door;
       $('cl-tonight').hidden = !d.tonight; $('cl-tonight').querySelector('strong').textContent = d.tonight || '';
       $('cl-name').value = d.user.name;
+      went(d);
       $('cl-none').hidden = d.films.length > 0; $('cl-more').hidden = !d.films.length;
       $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
       if (isNew) show('cl-home'); else home();
     });
+  }
+  function went(d) {
+    var list = d.attended || [];
+    $('cl-went-n').textContent = list.length || ''; $('cl-went-none').hidden = list.length > 0;
+    $('cl-went').replaceChildren.apply($('cl-went'), list.map(function (e) {
+      return el('li', {}, [el('strong', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.day(e.day) + (e.place ? ' · ' + e.place : '') })]);
+    }));
   }
   function hi(name) { $('cl-hi').textContent = name ? ', ' + name.split(' ')[0] : ''; club.card({ name: name }); }
 
@@ -202,7 +210,10 @@
   // back from another tab: is it still the same person?
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || !shown) return;
-    call('me').then(function (d) { if (!d.error && (d.user ? d.user.email : null) !== shown) { club.player.close(); load(); } });
+    call('me').then(function (d) {
+      if (d.error) return;
+      if ((d.user ? d.user.email : null) !== shown) { club.player.close(); load(); } else if (d.user) went(d);
+    });
   });
   load();
 })();

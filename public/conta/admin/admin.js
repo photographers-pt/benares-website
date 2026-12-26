@@ -93,14 +93,26 @@
     $('ad-seen').replaceChildren.apply($('ad-seen'), data.interest.map(function (f) {
       return el('tr', {}, [el('th', { scope: 'row', textContent: f.title, translate: false })].concat([f.open, f.play, f.cart].map(function (n) { return el('td', { textContent: n === null ? '–' : n }); })));
     }));
-    club.events($('ad-events'), data.events, act);
+    club.events($('ad-events'), data.events, act, went());
     drawPeople();
   }
 
   // Everyone with an account: found by name or email, a page at a time
   var PAGE = 50, shownPeople = PAGE;
   var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  // Attendance, by event and by person
+  function went() {
+    var by = { event: {}, user: {} }, users = {}, events = {};
+    data.users.forEach(function (u) { users[u.id] = u; }); data.events.forEach(function (e) { events[e.id] = e; });
+    (data.attendance || []).forEach(function (a) {
+      var u = users[a.user], e = events[a.event];
+      if (u) (by.event[a.event] = by.event[a.event] || []).push({ name: u.name || u.email, number: u.number, at: a.at });
+      if (e) (by.user[a.user] = by.user[a.user] || []).push({ title: e.title, day: e.day });
+    });
+    return by;
+  }
   function drawPeople() {
+    var been = went().user;
     var words = plain($('ad-find').value).split(/\s+/).filter(Boolean), access = {};
     data.grants.forEach(function (g) {
       if (g.until && g.until <= Date.now()) return;
@@ -108,22 +120,23 @@
       if (f && list.indexOf(f.title) < 0) list.push(f.title);
     });
     var found = data.users.filter(function (u) { var t = plain(u.name + ' ' + u.email + ' ' + u.number); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
+    if ($('ad-order').value === 'went') found.sort(function (a, b) { return (been[b.id] || []).length - (been[a.id] || []).length; });
     var focus = document.activeElement && document.activeElement.dataset.user;
     $('ad-count').textContent = data.people;
-    $('ad-users').replaceChildren.apply($('ad-users'), found.slice(0, shownPeople).map(function (u) { return person(u, access[u.email] || []); }));
+    $('ad-users').replaceChildren.apply($('ad-users'), found.slice(0, shownPeople).map(function (u) { return person(u, access[u.email] || [], been[u.id] || []); }));
     $('ad-nobody').textContent = found.length ? '' : 'Ninguém encontrado.';
     $('ad-more').hidden = found.length <= shownPeople;
     if (focus) { var s = document.querySelector('[data-user="' + focus + '"]'); if (s) s.focus({ preventScroll: true }); }
   }
   var people_ = {};                                    // user id → { key, node }: what is being typed in one row survives changes in another
-  function person(u, films) {
-    var key = JSON.stringify([u, films]), old = people_[u.id];
+  function person(u, films, been) {
+    var key = JSON.stringify([u, films, been]), old = people_[u.id];
     if (old && old.key === key) return old.node;
     var who = el('div', { className: 'ad-person' }, [el('strong', { translate: false, textContent: u.name || u.email })]);
     if (u.name) who.append(el('span', { translate: false, textContent: u.email }));
     who.append(el('small', {}, [el('span', { textContent: 'Cartão' }), ' ', el('span', { translate: false, textContent: u.number || '–' }), ' · ', el('span', { textContent: 'Desde' }), ' ', el('span', { translate: false, textContent: new Date(u.created_at).toLocaleDateString('pt-PT') })]));
     if (u.paid) who.append(el('small', { className: u.metal ? 'ad-metal' : '' }, [el('span', { textContent: u.metal ? 'Cartão metálico' : 'Subscrição acabada' }), u.paid_until ? ' · ' : '', u.paid_until ? el('span', { translate: false, textContent: club.day(u.paid_until) }) : '']));
-    if (u.door && u.role !== 'admin') who.append(el('small', { textContent: 'Lê passes nos eventos' }));
+    if (u.door && u.role !== 'admin') who.append(el('small', { textContent: 'Lê bilhetes nos eventos' }));
     if (films.length) who.append(el('small', {}, [el('span', { textContent: 'Acesso a:' }), ' ', el('span', { translate: false, textContent: films.join(', ') })]));
     var side = el('span', { className: 'cl-tag', translate: false, textContent: 'Admin' });
     if (u.role !== 'admin') {
@@ -132,21 +145,25 @@
       side.addEventListener('change', function () { act('admin/role', { id: u.id, role: side.value }).then(function (d) { if (d.error) side.value = u.role; }); });
     }
     var tick = function (text, on) { var i = el('input', { type: 'checkbox', checked: !!on }); return { i: i, row: el('label', { className: 'cl-check' }, [i, el('span', { textContent: text })]) }; };
-    var metal = tick('Cartão metálico: paga a subscrição', u.paid), door = tick('Pode ler passes nos eventos', u.door);
+    var metal = tick('Cartão metálico: paga a subscrição', u.paid), door = tick('Pode ler bilhetes nos eventos', u.door);
     var until = el('input', { type: 'date', value: u.paid_until || '' }), last = field('Último dia (vazio: sem fim)', until);
     last.hidden = !u.paid; metal.i.addEventListener('change', function () { last.hidden = !metal.i.checked; });
     var form = el('form', {}, [metal.row, last, u.role === 'admin' ? '' : door.row, el('button', { className: 'cl-btn ghost', textContent: 'Guardar' })]);
     submit(form, function () { return act('admin/card', { id: u.id, paid: metal.i.checked, until: until.value, door: door.i.checked }, '', function () { people_[u.id].was = people_[u.id].now(); }); });
-    var box = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Cartão e porta' }), form]);
-    if (old) box.open = old.node.querySelector('details').open;
+    var box = el('details', { className: 'ad-card ad-form' }, [el('summary', { textContent: 'Cartão e porta' }), form]);
+    if (old) box.open = old.node.querySelector('.ad-form').open;
+    var past = !been.length ? '' : el('details', { className: 'ad-card ad-past', open: !!old && !!old.node.querySelector('.ad-past[open]') }, [
+      el('summary', {}, [el('span', { textContent: 'Eventos' }), ' ', el('b', { className: 'cl-n', textContent: been.length })]),
+      el('ul', { className: 'cl-list ad-went' }, been.map(function (e) { return el('li', {}, [el('span', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.day(e.day) })]); }))]);
     var now = function () { return [metal.i.checked, until.value, door.i.checked]; }, was = now();
     if (old) old.now().forEach(function (v, i) { if (v !== old.was[i]) { if (i === 1) until.value = v; else (i ? door : metal).i.checked = v; } });      // typed and not saved yet
     last.hidden = !metal.i.checked;
-    var node = el('li', {}, [who, side, box]);
+    var node = el('li', {}, [who, side, past, box]);
     people_[u.id] = { key: key, node: node, now: now, was: was };
     return node;
   }
   $('ad-find').addEventListener('input', function () { shownPeople = PAGE; if (data) drawPeople(); });
+  $('ad-order').addEventListener('change', function () { shownPeople = PAGE; if (data) drawPeople(); });
   $('ad-more').addEventListener('click', function () {
     var n = shownPeople; shownPeople += PAGE; drawPeople();
     var next = $('ad-users').children[n]; if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); }

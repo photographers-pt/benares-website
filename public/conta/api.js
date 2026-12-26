@@ -13,7 +13,7 @@ window.club = (function () {
     cut_changed: 'A divisão mudou. Vê os novos valores e confirma.', incomplete: 'Ainda falta alguma coisa.',
     no_note: 'Escreve o que é preciso mudar.', no_film: 'Este filme já não existe.',
     invalid_date: 'Verifica a data.', invalid_event: 'Escreve o nome do evento.', invalid_amount: 'As quantidades vão de 0 a 20.', no_event: 'Este evento já não existe.',
-    no_open_event: 'Não há nenhum evento aberto.', not_a_pass: 'Este código não é um passe do Club Benares.', old_pass: 'Este código já passou. Pede para abrir o passe outra vez.',
+    no_open_event: 'Não há nenhum evento aberto.', not_a_pass: 'Este código não é um bilhete do Club Benares.', old_pass: 'Este código já passou. Pede para abrir o bilhete outra vez.',
     no_number: 'Não há nenhum cartão com esse número.', already_used: 'Mudou entretanto. Vê o que está agora.',
     no_user: 'Essa pessoa ainda não tem conta.', invalid_days: 'Número de dias inválido.', not_mp4: 'O ficheiro não é um MP4.', invalid_size: 'O ficheiro não serve.'
   };

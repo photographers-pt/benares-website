@@ -31,7 +31,7 @@
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
-import { PASS_TABLES, USER_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, openNow, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
+import { PASS_TABLES, USER_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
 const SITE = 'https://thebenaresclub.com';
@@ -285,7 +285,7 @@ async function me(c) {
   const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
   const number = c.user.number ?? await giveNumber(c.env.DB, c.user.id), event = await openNow(c.env.DB), tonight = event?.title ?? null;
   return json({ open: true, user: { email, name, role, owns, number, paid: isPaid(c.user, event), door: role === 'admin' || !!c.user.door, since: new Date(c.user.created_at).getUTCFullYear() },
-    tonight, films: films.results, waiting });
+    tonight, attended: await attended(c, c.user), films: films.results, waiting });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks
@@ -338,7 +338,7 @@ async function adminList(c) {
   const boss = admins(c.env);
   return json({
     films: films.results, interest: interest(films.results, seen.results), grants: grants.results, uploads: uploads.results,
-    people: total.results[0].n, users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role, metal: isPaid(u) })), events: await listEvents(db),
+    people: total.results[0].n, users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role, metal: isPaid(u) })), events: await listEvents(db), attendance: await attendance(db),
   });
 }
 

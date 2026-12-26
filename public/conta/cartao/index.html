@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Passe | Club Benares</title>
-  <meta name="description" content="O teu passe do Club Benares." />
+  <title>Cartão e bilhete | Club Benares</title>
+  <meta name="description" content="O teu cartão e o teu bilhete do Club Benares." />
   <meta name="robots" content="noindex" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/conta/conta.css" />
@@ -26,11 +26,20 @@
       <a class="cl-btn" id="ps-login" href="/conta/?ir=cartao" hidden>Entrar</a>
       <div id="ps-pass" hidden>
         <section class="mc-stage" id="mc" aria-label="Cartão de membro"></section>
-        <section class="ps-area" id="ps-area" aria-label="Código do passe">
-          <div class="ps-event" id="ps-event" hidden><strong translate="no"></strong><span translate="no"></span></div>
-          <div class="ps-code" id="ps-code"></div>
-          <p class="ps-state" id="ps-state" role="status"></p>
-          <ul class="ps-items" id="ps-items"></ul>
+        <section class="tk-slot" aria-label="Bilhete">
+          <p class="tk-none" id="tk-none"></p>
+          <div class="tk" id="tk" hidden>
+            <div class="tk-part tk-top">
+              <div class="tk-brand"><i class="tk-logo"></i><span><span>Bilhete</span> <b id="tk-no" translate="no"></b></span></div>
+              <div class="tk-event" id="ps-event"><strong translate="no"></strong><span translate="no"></span></div>
+              <p class="tk-stamp" id="tk-stamp" role="status"></p>
+            </div>
+            <div class="tk-part tk-mid">
+              <div class="ps-code" id="ps-code"></div>
+              <p class="tk-kind" id="ps-state"></p>
+            </div>
+            <ul class="tk-items" id="ps-items"></ul>
+          </div>
           <p class="ps-hint" id="ps-hint"></p>
         </section>
         <a class="cl-link" href="/conta/">A minha conta</a>
