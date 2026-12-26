@@ -365,6 +365,8 @@ footer {
 footer .copyright {
   text-align: center;
 }
+footer .footer-privacy { display: inline-block; padding: 0.4rem 0.3rem; color: inherit; text-underline-offset: 0.3em; }
+@media (max-width: 400px) { footer { justify-content: flex-start; } }   /* or it runs under the icons */
 
 .social-icons {
   position: absolute;

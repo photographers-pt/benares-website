@@ -1,4 +1,4 @@
-import { handleClub, isAdmin } from './club.js';
+import { handleClub, isAdmin, underLimit } from './club.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -6,7 +6,7 @@ export default {
 
     // Handle newsletter subscription
     if (url.pathname === '/api/subscribe') {
-      return handleSubscribe(request, env);
+      return handleSubscribe(request, env, url);
     }
 
     // Accounts, private films and uploads: src/club.js
@@ -130,10 +130,12 @@ async function withRange(request, res) {
 
    The page (public/contactos/index.html) translates these answers; Mailchimp's own texts never
    leave this Worker:
-     200 { ok: true }                  subscribed (now, or already before)
-     200 { ok: true, pending: true }   had left the list: Mailchimp sends an email to confirm
+     200 { ok: true, pending: true }   Mailchimp sends an email to confirm. Nobody joins without pressing its button
+     200 { ok: true }                  was already subscribed
      400 { error: 'invalid_email' }    400 { error: 'invalid_request' }
      409 { error: 'compliance' }       only the person can come back, through Mailchimp's own form
+     403 { error: 'invalid_request' }  the form of another website
+     429 { error: 'too_many' }         see underLimit() in club.js
      502 { error: 'try_again' }        anything else
    ────────────────────────────────────────────────────────────── */
 
@@ -169,10 +171,12 @@ function subscribeError(reply) {
   return jsonResponse({ error: 'try_again' }, 502);
 }
 
-async function handleSubscribe(request, env) {
+async function handleSubscribe(request, env, url) {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'invalid_request' }, 405, { Allow: 'POST' });
   }
+
+  if (request.headers.get('Origin') !== url.origin) return jsonResponse({ error: 'invalid_request' }, 403);
 
   let email;
   try {
@@ -190,9 +194,11 @@ async function handleSubscribe(request, env) {
     return jsonResponse({ error: 'try_again' }, 502);
   }
 
+  if (!(await underLimit(request, env, email))) return jsonResponse({ error: 'too_many' }, 429);
+
   try {
-    const added = await mailchimp(env, 'POST', '', { email_address: email, status: 'subscribed' });
-    if (added.ok) return jsonResponse({ ok: true });
+    const added = await mailchimp(env, 'POST', '', { email_address: email, status: 'pending' });
+    if (added.ok) return jsonResponse({ ok: true, pending: true });
     if (added.title !== 'Member Exists') return subscribeError(added);
 
     // Already in the list, but maybe as someone who left it

@@ -206,6 +206,7 @@
       margin: 1rem 0 0;
     }
     .newsletter-msg:empty { margin: 0; }
+    .newsletter-privacy { display: inline-block; margin-top: 0.75rem; padding: 0.4rem 0; font-size: 0.78rem; color: var(--text-secondary); text-underline-offset: 0.3em; }
 
     @media (max-width: 480px) {
       .contactos-section {
@@ -304,6 +305,7 @@
           </button>
         </form>
         <p class="newsletter-msg" id="newsletter-msg" role="status"></p>
+        <a class="newsletter-privacy" href="/privacidade/">Privacidade</a>
       </div>
 
     </section>
@@ -321,12 +323,13 @@
 
       // Written in Portuguese; i18n.js translates them, also when the language changes afterwards
       var TEXT = {
-        ok:              '✓ Subscrito! Obrigado.',
-        pending:         'Confirma no email que te enviámos.',
+        ok:              'Já estás na newsletter. Obrigado!',
+        pending:         'Falta um passo: confirma no email que te enviámos.',
         empty:           'Escreve o teu email.',
         invalid_email:   'Email inválido',
         invalid_request: 'Algo falhou. Recarrega a página e tenta de novo.',
         compliance:      'Não conseguimos inscrever este email. Escreve-nos.',
+        too_many:        'Demasiadas tentativas. Espera um pouco.',
         try_again:       'Erro ao subscrever. Tenta de novo.',
         network:         'Erro de ligação. Tenta de novo.'
       };

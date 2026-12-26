@@ -62,9 +62,12 @@ const goodDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d
 export async function setCard(c) {
   const b = c.body, until = String(b.until || '');
   if (until && !goodDay(until)) return fail('invalid_date');
-  const row = await c.env.DB.prepare(`UPDATE users SET paid = ?, paid_until = ?, door = ? WHERE id = ? RETURNING id`)
-    .bind(b.paid ? 1 : 0, b.paid && until ? until : null, b.door ? 1 : 0, String(b.id || '')).first();
-  return row ? json({ ok: true }) : fail('no_user', 404);
+  // `was`: what the page was showing, here and in saveEvent, so an old tab can't undo another admin's change
+  const db = c.env.DB, was = b.was || {}, id = String(b.id || '');
+  const row = await db.prepare(`UPDATE users SET paid = ?, paid_until = ?, door = ? WHERE id = ? AND paid = ? AND paid_until IS ? AND door = ? RETURNING id`)
+    .bind(b.paid ? 1 : 0, b.paid && until ? until : null, b.door ? 1 : 0, id, was.paid ? 1 : 0, was.until || null, was.door ? 1 : 0).first();
+  if (row) return json({ ok: true });
+  return await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(id).first() ? fail('changed', 409) : fail('no_user', 404);
 }
 
 /* ── events ── */
@@ -117,8 +120,12 @@ export async function saveEvent(c) {
   if (price !== null && !(Number.isInteger(price) && price >= 100 && price <= 50000)) return fail('invalid_ticket_price');
   const values = [title, day, line(b.place, 120), entry, JSON.stringify(items), time, price, b.shown ? 1 : 0, b.test ? 1 : 0];
   if (b.id) {
-    const row = await db.prepare(`UPDATE events SET title = ?, day = ?, place = ?, entry = ?, items = ?, time = ?, price = ?, shown = ?, test = ? WHERE id = ? RETURNING id`).bind(...values, String(b.id)).first();
-    return row ? json({ ok: true }) : fail('no_event', 404);
+    const id = String(b.id), was = b.was || {};
+    const row = await db.prepare(`UPDATE events SET title = ?, day = ?, place = ?, entry = ?, items = ?, time = ?, price = ?, shown = ?, test = ?
+      WHERE id = ? AND title = ? AND day = ? AND place = ? AND (entry = 'all') = ? AND items = ? AND time = ? AND price IS ? AND shown = ? AND test = ? RETURNING id`)
+      .bind(...values, id, String(was.title), String(was.day), String(was.place ?? ''), was.entry === 'all' ? 1 : 0, JSON.stringify(was.items ?? []), String(was.time ?? ''), was.price ?? null, was.shown ? 1 : 0, was.test ? 1 : 0).first();
+    if (row) return json({ ok: true });
+    return await db.prepare(`SELECT id FROM events WHERE id = ?`).bind(id).first() ? fail('changed', 409) : fail('no_event', 404);
   }
   await db.prepare(`INSERT INTO events (title, day, place, entry, items, time, price, shown, test, id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...values, crypto.randomUUID(), Date.now()).run();
   return json({ ok: true });

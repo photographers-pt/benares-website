@@ -94,7 +94,7 @@ function createFooter() {
     </style>
     <footer>
       <div class="copyright">
-        &copy; ${new Date().getFullYear()} Club Benares.
+        <span>&copy; ${new Date().getFullYear()} Club Benares.</span> <a class="footer-privacy" href="/privacidade/">Privacidade</a>
       </div>
       
       <div class="social-icons">

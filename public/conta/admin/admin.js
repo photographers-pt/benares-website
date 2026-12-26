@@ -149,7 +149,7 @@
     var until = el('input', { type: 'date', value: u.paid_until || '' }), last = field('Último dia (vazio: sem fim)', until);
     last.hidden = !u.paid; metal.i.addEventListener('change', function () { last.hidden = !metal.i.checked; });
     var form = el('form', {}, [metal.row, last, u.role === 'admin' ? '' : door.row, el('button', { className: 'cl-btn ghost', textContent: 'Guardar' })]);
-    submit(form, function () { return act('admin/card', { id: u.id, paid: metal.i.checked, until: until.value, door: door.i.checked }, '', function () { people_[u.id].was = people_[u.id].now(); }); });
+    submit(form, function () { return act('admin/card', { id: u.id, paid: metal.i.checked, until: until.value, door: door.i.checked, was: { paid: u.paid, until: u.paid_until, door: u.door } }, '', function () { people_[u.id].was = people_[u.id].now(); }); });
     var box = el('details', { className: 'ad-card ad-form' }, [el('summary', { textContent: 'Cartão e porta' }), form]);
     if (old) box.open = old.node.querySelector('.ad-form').open;
     var past = !been.length ? '' : el('details', { className: 'ad-card ad-past', open: !!old && !!old.node.querySelector('.ad-past[open]') }, [

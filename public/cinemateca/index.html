@@ -405,6 +405,7 @@
       transition: background 0.2s;
       margin-bottom: 0.75rem;
     }
+    #modal-watch-section { margin-bottom: 1.25rem; }
     .watch-now-btn:hover { background: #fff; }
     .watch-now-btn.soon {
       opacity: 0.38; cursor: default;
@@ -1344,7 +1345,7 @@
       if (film.free) {
         heroRentBtn.appendChild(document.createTextNode(' Ver Grátis'));
         heroRentBtn.href = '#';
-        heroRentBtn.onclick = function(e) { e.preventDefault(); openModal(film); };
+        heroRentBtn.onclick = function(e) { e.preventDefault(); openModal(film); play(film); };
         heroRentBtn.style.opacity = '';
         heroRentBtn.style.pointerEvents = '';
       } else if (film.rent || film.buy) {
@@ -1479,9 +1480,11 @@
         </div>
       `;
 
-      card.addEventListener('click', () => openModal(film));
+      // On a touch screen this button is invisible until the tap itself, so there it opens the window like the rest of the card
+      const watches = e => film.free && e.target.closest('.hover-rent-btn') && (e.detail === 0 || matchMedia('(hover: hover)').matches);
+      card.addEventListener('click', e => { openModal(film); if (watches(e)) play(film); });
       card.addEventListener('keydown', e => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if ((e.key !== 'Enter' && e.key !== ' ') || e.target !== card) return;      // the button inside answers by itself
         e.preventDefault();   // or the same key press also clicks the X, which has the focus by then
         openModal(film);
       });
@@ -1585,6 +1588,13 @@
       trailerPlayerBack.focus();   // the button that was pressed is hidden now
     }
 
+    // A free film, in the window that is already open
+    function play(film) {
+      if (!film.embedUrl) return;
+      tell(film, 'play');
+      showTrailer({ trailerUrl: film.embedUrl, title: film.title });
+    }
+
     function hideTrailer() {
       trailerPlayer.classList.remove('visible');
       modal.classList.remove('player-fullscreen');
@@ -1676,7 +1686,7 @@
       if (!watchSection) {
         watchSection = document.createElement('div');
         watchSection.id = 'modal-watch-section';
-        purchaseSection.parentNode.insertBefore(watchSection, purchaseSection);
+        document.getElementById('modal-desc').before(watchSection);      // before the text, or it falls below the screen
       }
 
       if (film.free) {
@@ -1695,10 +1705,7 @@
         `;
 
         if (hasEmbed) {
-          document.getElementById('modal-watch-btn').addEventListener('click', () => {
-            tell(film, 'play');
-            showTrailer({ trailerUrl: film.embedUrl, title: film.title });
-          });
+          document.getElementById('modal-watch-btn').addEventListener('click', () => play(film));
         }
       } else {
         watchSection.style.display = 'none';

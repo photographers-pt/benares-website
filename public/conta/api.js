@@ -3,7 +3,7 @@ window.club = (function () {
   'use strict';
   if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace('https:' + location.href.slice(5));
   var TEXT = {
-    changed: 'Alguém mudou este filme entretanto. Vê os dados e guarda outra vez.', other_account: 'Entraste com outra conta noutro separador.',
+    changed: 'Alguém mudou isto entretanto. Vê os dados e guarda outra vez.', other_account: 'Entraste com outra conta noutro separador.',
     upload_lost: 'O envio perdeu-se. Escolhe o ficheiro outra vez.',
     invalid_email: 'Email inválido', too_many: 'Demasiadas tentativas. Espera um pouco.', wrong_code: 'Código errado. Verifica e tenta de novo.', code_over: 'Este código já não serve. Pede outro.',
     not_sent: 'Não conseguimos enviar o email. Tenta de novo.', log_in: 'A sessão terminou. Entra outra vez.', no_access: 'Não tens acesso.',

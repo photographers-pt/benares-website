@@ -134,6 +134,15 @@ async function allowed(c, name, who, max, span) {
   return row.hits <= max;
 }
 
+// The same counter for the newsletter form (worker.js), which must keep working when the accounts don't
+export async function underLimit(request, env, email) {
+  try {
+    const c = { env, key: await prepare(env) }, ip = address(request);
+    return await allowed(c, 'news-ip', ip, 20, HOUR) && await allowed(c, 'news-ip-day', ip, 60, DAY)
+      && await allowed(c, 'news-one', email.toLowerCase().replace(/\+[^@]*@/, '@'), 5, DAY) && await allowed(c, 'news', 'all', 200, DAY);
+  } catch (err) { console.error('club: underLimit', err && err.message); return true; }
+}
+
 /* ── who is asking ── */
 
 // http only happens in local tests: handleClub refuses it anywhere else

@@ -42,12 +42,18 @@
       el('p', { className: 'ev-note', textContent: 'Ofertas: só para o cartão metálico. Quantas recebe cada pessoa neste evento.' }), offers, more,
       el('button', { className: 'cl-btn' + (e.id ? ' ghost' : ''), textContent: e.id ? 'Guardar' : 'Criar evento' })]);
     form.addEventListener('input', function () { form.dirty = true; });
+    // Another admin changed this event: what was typed here and not saved goes on to the new form
+    var FIELDS = ['title', 'day', 'time', 'entry', 'price', 'place', 'shown', 'test'], now = function (n) { var i = get(n); return i.type === 'checkbox' ? i.checked : i.value; }, first = {};
+    FIELDS.forEach(function (n) { first[n] = now(n); });
+    form.typed = function () { var t = {}; if (form.dirty) FIELDS.forEach(function (n) { if (now(n) !== first[n]) t[n] = now(n); }); return t; };
+    form.type = function (t) { Object.keys(t).forEach(function (n) { var i = get(n); if (i.type === 'checkbox') i.checked = t[n]; else i.value = t[n]; form.dirty = true; }); priced(); };
     form.save = function () {
       if (form.busy) return Promise.resolve({ error: 'busy' });
       form.busy = true;
       return act('admin/event', { id: e.id, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value, time: get('time').value,
         price: entry.value === 'paid' && get('price').value ? Math.round(Number(get('price').value) * 100) : null, shown: get('shown').checked, test: get('test').checked,
-        items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), metal: Number(v('metal')) }; })
+        items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), metal: Number(v('metal')) }; }),
+        was: e.id && { title: e.title, day: e.day, place: e.place, entry: e.entry, items: e.items, time: e.time, price: e.price, shown: e.shown, test: e.test }
       }, e.id ? 'Guardado.' : 'Criado.', done).then(function (d) { form.busy = false; return d; });
     };
     form.addEventListener('submit', function (ev) { ev.preventDefault(); form.save(); });
@@ -66,8 +72,10 @@
     var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items, e.time, e.price, e.shown, e.test]), key = JSON.stringify([e, another]), old = rows[id], mine = old || (rows[id] = {});
     mine.totals = totals;
     if (mine.saved !== saved) {
-      var edit = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Editar evento' }), mine.form = editor(e, act, null, function () { return mine.totals; }),
+      var typed = mine.form ? mine.form.typed() : {};
+      var edit = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Editar evento' }), mine.form = editor(e, act, function () { mine.form.dirty = false; }, function () { return mine.totals; }),
         button('Apagar evento', 'cl-link', function () { if (confirm(club.t('Apagar este evento? Deixa de contar no historial de quem foi. Não dá para voltar atrás.'))) return act('admin/event-delete', { id: id }, 'Apagado.'); })]);
+      mine.form.type(typed);
       if (mine.edit) edit.open = mine.edit.open;
       mine.edit = edit; mine.saved = saved; mine.key = '';
     }

@@ -120,3 +120,9 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - 26 Dec 2026, subscription price: "paid has to cost more than subscription", "4.5 subscrption and 7.5 without", "no yearly option". One or fewer events a month, so the free drink stays one per event. Shown only on the ticket page of a paid event.
 - 26 Dec 2026, profile: "theres nothing about buying tickets or upgrading to subscriber... i want to see what the users see as admin, admin stuff you make it clear". Rebuilt with tickets, next events, the subscription and "Ver a página como". Also "show the ticket skuemorph in the events page too near the buy ticket, without the qr": the paper ticket is in each row of `/eventos/` made in the admin page, with the button under it.
 - 26 Dec 2026: "delete the 2 test events in 24h". The server deletes them with their tickets at 19:40 on the 27th.
+
+## 26 Dec 2026: fixes after the site review
+
+- "Ver grátis" and the button on a film card start the film at once; the play button in the window moved above the synopsis, because it fell below the screen. On touch screens a tap on the card still opens the details.
+- New page `/privacidade/`.
+- The newsletter used to add any address straight away. Now Mailchimp sends a confirmation first.
