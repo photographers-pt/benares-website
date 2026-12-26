@@ -77,7 +77,7 @@
           ${stats}
           <div class="mp-actions">
             <a class="tm-btn" href="${mail}">Trabalhar com ${esc(first(m.name))} →</a>
-            ${m.portfolio ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.portfolio)}">Portfolio →</a>` : ""}
+            ${m.portfolio ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.portfolio)}"${/^https?:/.test(m.portfolio) ? ' target="_blank" rel="noopener noreferrer"' : ""}>Portfolio ${/^https?:/.test(m.portfolio) ? "↗" : "→"}</a>` : ""}
             ${m.instagram ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.instagram)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>` : `<span class="tm-btn tm-btn--ghost is-off">Instagram · brevemente</span>`}
           </div>
         </div>

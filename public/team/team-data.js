@@ -7,7 +7,8 @@
      · + photo          add  photo: "/path.jpg"                   → the frame shows a black-and-white portrait
      · + profile page   add  id (+ the optional fields)           → the portrait and the name link to /team/<id>/
    TO GIVE SOMEONE A PROFILE PAGE
-     1. Fill in their block as the one for Charlie below. The order here is the order on the page.
+     1. Fill in their block as the one for Charlie below. The order here is the order on the page:
+        Charlie, Valdir, then by the first project each person worked on, and alphabetically inside the same project.
      2. Copy the folder  public/team/charlie/  to  public/team/<id>/  and change three things in its
         index.html: data-member="<id>", the <title> and the description.
      3. Add each new sentence to /i18n-dict.js as [pt, en, es] so it also shows in English and Spanish.
@@ -32,17 +33,6 @@ window.CLUB_EMAIL = "charlie@thebenaresclub.com";
 
 window.TEAM = [
   {
-    id: "valdir",
-    name: "Valdir Neves",
-    photo: "/media/team/valdir.jpg",
-    credits: [
-      ["El Artista Comprendido", "2024", "Som"],
-      ["Jay Gupta", "2025", "Som · Fotografia de Cena"],
-      ["Firefly", "2026", "Realização · Operação de Câmara"]
-    ],
-    instagram: "https://www.instagram.com/val.nevs/"
-  },
-  {
     id: "charlie",
     name: "Charlie Chaves",
     role: "Escritor e Realizador · Produtor Audiovisual · Fundador",
@@ -60,26 +50,31 @@ window.TEAM = [
     portfolio: "/charlie/home/",
     instagram: "https://www.instagram.com/CharlieChaves14"
   },
-  { name: "Giovanna Domiciano Neto" },
-  { name: "Rita Primavera Lopes Família" },
-  { name: "Sinou Gomez" },
-  { name: "Nikolas Serra" },
-  { name: "Rafaela Sousa" },
-  { name: "Inês Garcias Lopes" },
-  { name: "Sofia Aragão" },
   {
-    id: "sara",
-    name: "Sara Silva Veiga",
-    photo: "/media/team/sara.jpg",
+    id: "valdir",
+    name: "Valdir Neves",
+    photo: "/media/team/valdir.jpg",
     credits: [
-      ["Firefly", "2026", "Assistente de Realização"]
-    ]
+      ["El Artista Comprendido", "2024", "Som"],
+      ["Jay Gupta", "2025", "Som · Fotografia de Cena"],
+      ["Firefly", "2026", "Realização · Operação de Câmara"]
+    ],
+    portfolio: "https://val-nvs.com",
+    instagram: "https://www.instagram.com/val.nevs/"
   },
-  { name: "Jiani Shi" },
-  { name: "Xihe Yu" },
   { name: "André de Brito" },
   { name: "Dylan Cabanis" },
-  { name: "Marta Taborda" },
+  { name: "Giovanna Domiciano Neto" },
+  { name: "Inês Garcias Lopes" },
+  { name: "Jiani Shi" },
+  {
+    id: "joao",
+    name: "João Guilherme Gouveia",
+    photo: "/media/team/joao.jpg",
+    credits: [
+      ["Firefly", "2026", "Elenco"]
+    ]
+  },
   {
     id: "leonor",
     name: "Leonor Canas",
@@ -88,12 +83,19 @@ window.TEAM = [
       ["Firefly", "2026", "Elenco"]
     ]
   },
+  { name: "Marta Taborda" },
+  { name: "Nikolas Serra" },
+  { name: "Rafaela Sousa" },
+  { name: "Rita Primavera Lopes Família" },
   {
-    id: "joao",
-    name: "João Guilherme Gouveia",
-    photo: "/media/team/joao.jpg",
+    id: "sara",
+    name: "Sara Silva Veiga",
+    photo: "/media/team/sara.jpg",
     credits: [
-      ["Firefly", "2026", "Elenco"]
+      ["Firefly", "2026", "Assistente de Realização"]
     ]
-  }
+  },
+  { name: "Sinou Gomez" },
+  { name: "Sofia Aragão" },
+  { name: "Xihe Yu" }
 ];
