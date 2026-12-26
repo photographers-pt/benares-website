@@ -486,6 +486,8 @@
       ['Sara Silva Veiga, da equipa do Club Benares.', 'Sara Silva Veiga, part of the Club Benares team.', 'Sara Silva Veiga, del equipo del Club Benares.'],
       ['Leonor Canas, da equipa do Club Benares.', 'Leonor Canas, part of the Club Benares team.', 'Leonor Canas, del equipo del Club Benares.'],
       ['João Guilherme Gouveia, da equipa do Club Benares.', 'João Guilherme Gouveia, part of the Club Benares team.', 'João Guilherme Gouveia, del equipo del Club Benares.'],
+      ['Cineasta · Estudante de Engenharia', 'Filmmaker · Engineering Student', 'Cineasta · Estudiante de Ingeniería'],
+      ['Com base em Lisboa, faz filmes e fotografias, e constrói aplicações e ferramentas.', 'Based in Lisbon. Makes films and photos, and builds apps and tools.', 'Con base en Lisboa, hace películas y fotografías, y construye aplicaciones y herramientas.'],
       ['Biografia em breve.', 'Bio coming soon.', 'Biografía próximamente.'],
       ['Instagram · brevemente', 'Instagram · coming soon', 'Instagram · próximamente'],
       ['Som · Fotografia de Cena', 'Sound · Stills', 'Sonido · Foto fija'],

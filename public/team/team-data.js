@@ -53,7 +53,9 @@ window.TEAM = [
   {
     id: "valdir",
     name: "Valdir Neves",
+    role: "Cineasta · Estudante de Engenharia",
     photo: "/media/team/valdir.jpg",
+    bio: "Com base em Lisboa, faz filmes e fotografias, e constrói aplicações e ferramentas.",
     credits: [
       ["El Artista Comprendido", "2024", "Som"],
       ["Jay Gupta", "2025", "Som · Fotografia de Cena"],
@@ -73,7 +75,8 @@ window.TEAM = [
     photo: "/media/team/joao.jpg",
     credits: [
       ["Firefly", "2026", "Elenco"]
-    ]
+    ],
+    instagram: "https://www.instagram.com/johny_gouveia/"
   },
   {
     id: "leonor",
@@ -81,7 +84,8 @@ window.TEAM = [
     photo: "/media/team/leonor.jpg",
     credits: [
       ["Firefly", "2026", "Elenco"]
-    ]
+    ],
+    instagram: "https://www.instagram.com/leonor.canas/"
   },
   { name: "Marta Taborda" },
   { name: "Nikolas Serra" },

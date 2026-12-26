@@ -52,7 +52,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
 - I will send the original logos: MashUp, Cossoul, Cine Latino, Night Lounge, Battle Royale. The last two presets still use cuts from images: replace them when the files arrive.
-- Team: 12 of the 17 people have no photo or page. Valdir, Sara, Leonor and João have both, but no bio ("Biografia em breve."); Sara, Leonor and João have no Instagram link.
+- Team: 12 of the 17 people have no photo or page. Valdir, Sara, Leonor and João have both. Sara, Leonor and João have no bio ("Biografia em breve."), and Sara has no Instagram link.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
 - Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).
 - A second Worker, `thebenaresclub`, still builds on every push. The live one is `benares-worker`.
