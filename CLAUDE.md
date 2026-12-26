@@ -51,7 +51,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Remove personal tracking such as `member_id` from links before publishing them.
 
 ## Unfinished
-- "Feb 31" (1 Mar 2027, 18:00 free and 21:00 paid) are test events, shown to everyone: remind me to delete them in the admin page.
+- "Feb 31" (1 Mar 2027, 18:00 free and 21:00 paid) are test events. They delete themselves on 27 Dec 2026 at 19:40 (`endTests` in `src/pass.js`): after that, remove that function and this line.
 - Eventos has no real upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
 - Questions I postponed on 22 Dec 2026, ask me again: "Antoine" (Inexistente poster) or "Antonie" (site); whether Carlos Calderon (El Artista, site) is Charlie, as the poster says; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
 - Accounts (phase 1) are open. Directors can submit films (phase 3, no payment yet). Submitting is free. Later: Stripe rent/buy, paying directors, merch. A rental gives 30 days to start and 48 hours to finish once started. With the payments, admins get a sales list (film, buyer, price, time) and an email per sale. Still needed: a Stripe account, legal texts.

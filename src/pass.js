@@ -290,13 +290,14 @@ export async function takeBack(c) {
   return row ? show(c, d.event, d.user, { ok: true }) : show(c, d.event, d.user, { error: 'already_used' }, 409);
 }
 
-// Two events to try the tickets with, asked for on 26 Dec 2026. Made once: deleting them in the admin page is for good
-export const FEB31 = [
-  ...[['18:00', 'all', null, '0f31fb31-1800-4a00-8000-000000000001'], ['21:00', 'paid', 750, '0f31fb31-2100-4a00-8000-000000000002']].map(([time, entry, price, id]) =>
-    [`INSERT INTO events (id, title, day, time, entry, price, items, shown, test, created_at) SELECT ?, 'Feb 31', '2027-03-01', ?, ?, ?, '[{"k":"feb31d01","label":"Bebida grátis","metal":1}]', 1, 1, ?
-      WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key = 'feb31')`, [id, time, entry, price, 1798300800000]]),
-  [`INSERT OR IGNORE INTO settings (key, value) VALUES ('feb31', 'made')`, []],
-  // the first price was 5 €
-  [`UPDATE events SET price = 750 WHERE id = ? AND price = 500 AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'feb31-750')`, ['0f31fb31-2100-4a00-8000-000000000002']],
-  [`INSERT OR IGNORE INTO settings (key, value) VALUES ('feb31-750', 'made')`, []],
-];
+// The two "Feb 31" test events, with their tickets, go away by themselves on 27 Dec 2026 at 19:40 (Lisbon). After that this can be removed
+const TESTS_END = Date.parse('2026-12-27T19:40:00Z');
+let ended = false;
+export async function endTests(db) {
+  if (ended || Date.now() < TESTS_END) return;
+  const ids = ['0f31fb31-1800-4a00-8000-000000000001', '0f31fb31-2100-4a00-8000-000000000002'];
+  try {
+    await db.batch([['uses', 'event_id'], ['tickets', 'event_id'], ['events', 'id']].map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} IN (?, ?)`).bind(...ids)));
+    ended = true;
+  } catch { /* the next request tries again */ }
+}

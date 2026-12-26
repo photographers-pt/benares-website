@@ -33,7 +33,7 @@
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
-import { FEB31, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, events, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
+import { endTests, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, events, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
 import { hashPassword, rightPassword, weakPassword, MAX_PASSWORD } from './password.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
@@ -104,7 +104,6 @@ function prepare(env) {
         }
       }
       await env.DB.prepare(NUMBER_INDEX).run();
-      if (env.NO_SAMPLES !== 'yes') await env.DB.batch(FEB31.map(([sql, values]) => env.DB.prepare(sql).bind(...values)));
       await env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('signing', ?)`).bind(random(32)).run();
       const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'signing'`).first();
       return crypto.subtle.importKey('raw', new TextEncoder().encode(row.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -759,6 +758,7 @@ export async function handleClub(request, env, url) {
 
   try {
     const c = { request, env, url, key: await prepare(env), body: {} };
+    await endTests(env.DB);
     c.user = await visitor(c);
     if (read) {
       if (path === 'me') return await me(c);
