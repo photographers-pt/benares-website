@@ -686,7 +686,7 @@
       text-align: center; line-height: 1.5;
     }
 
-    .purchase-option[hidden], .cart-said:empty { display: none; }
+    .purchase-option[hidden], .modal-actions[hidden], .cart-said:empty { display: none; }
     .purchase-options { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
     .purchase-option { justify-content: flex-end; }
     .purchase-option-label { margin-bottom: auto; }
@@ -712,7 +712,8 @@
     .cart :is(p, ul) { margin: 0; padding: 0; list-style: none; }
     #cart-empty, .cart-soon { font-size: 0.88rem; color: var(--text-secondary); }
     .cart li { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid rgba(240,232,216,0.12); }
-    .cart li img { flex: none; width: 58px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
+    .cart-blank { background: #1b1b1b; }
+    .cart li :is(img, .cart-blank) { flex: none; width: 58px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
     .cart-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
     .cart-text button { padding: 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
     .cart-text .cart-title { font-weight: 600; }
@@ -1079,7 +1080,7 @@
      * poster         → caminho do poster (ex: "/media/cinemateca/posters/pather.jpg") ou null
      * posterSmall    → cópia do poster com 600 px de largura, para a lista de filmes
      *
-     * Preços: não ficam aqui. Escrevem-se em /conta/admin/ (Editar), no filme com o mesmo título, e chegam pela API.
+     * Preços: não ficam aqui. Escrevem-se em /conta/admin/ (Editar), no filme com o mesmo título. Depois de aprovado, chegam pela API.
      * Sem preço e sem `free`, o filme aparece como "Em breve".
      */
     /*
@@ -1488,28 +1489,30 @@
     }
     films.forEach(addCard);
 
-    // Films by directors come after the house's own. They come from their accounts (src/club.js); if that fails, the page stays as it is
+    // Films added on the admin page, then the directors'. They come from src/club.js; if that fails, the page stays as it is
     const guests = [], asked = location.hash.toLowerCase();      // modal.js tidies the address of a reloaded page before they arrive
     fetch('/api/club/cinemateca').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(data => {
-      // the house's own prices are typed on the admin page
-      (data.house || []).forEach(p => {
-        const film = films.find(f => !f.free && slug(f) === p.id);
-        if (!film) return;
+      // Films typed on the admin page. One that is already in `films` above only brings its price
+      const extra = (data.house || []).filter(p => {
+        const film = films.find(f => slug(f) === p.id);
+        if (!film) return true;
+        if (film.free) return false;
         film.rent = p.rent; film.buy = p.buy;
         addCard(film);
         if (heroes[currentSlide] === film) updateHeroContent(film);
+        return false;
       });
-      data.films.forEach(f => {
+      [...extra, ...data.films].forEach(f => {
         const film = {
           guest: true, slug: f.id, title: f.title, year: f.year, director: f.director, duration: f.minutes ? `${f.minutes} min` : '', genre: '',
           description: f.synopsis, poster: f.poster, posterSmall: f.poster, rent: f.rent, buy: f.buy,
-          tecnica: { 'Realização': f.director, ...(f.year ? { 'Ano': f.year } : {}) }
+          tecnica: { ...(f.director ? { 'Realização': f.director } : {}), ...(f.year ? { 'Ano': f.year } : {}) }
         };
         guests.push(film);
         addCard(film);
       });
       const sale = {};
-      [...films, ...guests].forEach(f => { if (f.rent || f.buy) sale[slug(f)] = { title: f.title, poster: f.posterSmall || f.poster, rent: f.rent, buy: f.buy, open: () => openModal(f) }; });
+      [...films, ...guests].forEach(f => { if (f.rent || f.buy) sale[slug(f)] = { title: f.title, poster: f.posterSmall || f.poster || '', rent: f.rent, buy: f.buy, open: () => openModal(f) }; });
       clubCart.films(sale);
       if (clubModal.isTop(backdrop) && shown && !shown.free) drawOptions(shown);      // its window was open before the prices came
       if (!guests.length) return;
@@ -1637,11 +1640,12 @@
       fichaPanel.classList.remove('visible');
       fichaBtn.classList.remove('active');
 
-      ['modal-title', 'modal-desc'].forEach(id => document.getElementById(id).toggleAttribute('data-i18n-skip', !!film.guest));
+      ['modal-title', 'modal-desc'].forEach(id => document.getElementById(id).toggleAttribute('data-i18n-skip', !!film.guest && !(id === 'modal-desc' && !film.description)));
       document.getElementById('modal-title').textContent = film.title;
       document.getElementById('modal-meta').textContent =
         [film.year, film.director, film.duration, film.genre].filter(Boolean).join(' · ');
-      document.getElementById('modal-desc').textContent = film.description;
+      document.getElementById('modal-desc').textContent = film.description || 'Em breve mais informações.';
+      fichaBtn.parentNode.hidden = !Object.keys(film.tecnica || {}).length;
 
       if (film.heroImage) {
         posterWrap.innerHTML = `<img class="modal-poster" src="${film.heroImage}" alt="${esc(film.title)}">`;

@@ -27,7 +27,8 @@
     $('cart-count').textContent = list.length || '';
     rows.replaceChildren.apply(rows, list.map(function (i) {
       var f = sale[i.id], li = el('li'), img = el('img'), text = el('div', 'cart-text'), title = el('button', 'cart-title', f.title), off = el('button', 'cart-off', 'Remover');
-      img.src = f.poster; img.alt = '';
+      if (f.poster) img.src = f.poster; else img = el('span', 'cart-blank');
+      img.alt = '';
       title.type = off.type = 'button'; title.setAttribute('translate', 'no'); title.id = 'cart-' + i.id; off.setAttribute('aria-describedby', title.id);
       title.addEventListener('click', function () { close(); f.open(); });
       off.addEventListener('click', function () {

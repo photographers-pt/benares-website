@@ -110,9 +110,7 @@
     poster.addEventListener('change', function () {
       var chosen = poster.files[0]; if (!chosen) return;
       say('');
-      shrink(chosen).then(function (blob) {
-        return fetch('/api/club/director/poster?film=' + f.id, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob }).then(function (r) { return r.json(); });
-      }).catch(function (e) { return { error: e === 'image' ? 'invalid_poster' : 'network' }; }).then(function (d) {
+      club.sendPoster('director', f.id, chosen).then(function (d) {
         poster.value = '';
         if (d.error) return failed(d);
         return refresh().then(function () { say('Poster guardado.'); });
@@ -164,21 +162,6 @@
       remove(f)]));
   }
 
-  // Smaller, and without the photo's hidden data (place, camera)
-  function shrink(file) {
-    return new Promise(function (ok, no) {
-      var img = new Image(), url = URL.createObjectURL(file);
-      img.onerror = function () { URL.revokeObjectURL(url); no('image'); };
-      img.onload = function () {
-        var k = Math.min(1, 1200 / img.naturalWidth, 1800 / img.naturalHeight), c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-        var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) { if (b) ok(b); else no('image'); }, 'image/jpeg', .88);
-      };
-      img.src = url;
-    });
-  }
 
   var fresh = $('di-new');
   fresh.addEventListener('submit', function (e) {

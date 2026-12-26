@@ -20,10 +20,11 @@
     });
   }
   // Do something, tell how it went, and show the new state
-  function act(path, body, done) {
+  function act(path, body, done, saved) {
     say('');
     return call(path, body).then(function (d) {
       if (d.error && ['log_in', 'no_access', 'changed'].indexOf(d.error) < 0) { say(club.text(d.error)); return d; }
+      if (saved && !d.error) saved();                  // before the redraw, which keeps only what is still unsaved
       return load().then(function () { say(d.error ? club.text(d.error) : done || 'Guardado.'); return d; });
     });
   }
@@ -106,10 +107,26 @@
     var access = el('select', {}, [new Option('Só pessoas escolhidas', 'private'), new Option('Todos os membros', 'members')]); access.value = f.access; keep('access', access);
     var published = keep('published', el('input', { type: 'checkbox', checked: !!f.published }));
     var rent = keep('rent', el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.rent) })), buy = keep('buy', el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.buy) }));
+    var director = keep('director', el('input', { type: 'text', value: f.director, maxLength: 120 })), minutes = keep('minutes', el('input', { type: 'text', value: f.minutes || '', maxLength: 3, inputMode: 'numeric' }));
+    var synopsis = keep('synopsis', el('textarea', { rows: 4, maxLength: 1200, value: f.synopsis }));
+    var length = function (t) { t = t.trim(); return !t ? null : /^\d+$/.test(t) ? Number(t) : -1; };
+    var poster = el('input', { type: 'file', accept: 'image/*' });
+    poster.addEventListener('change', function () {
+      if (!poster.files[0]) return;
+      say('');
+      club.sendPoster('admin', f.id, poster.files[0]).then(function (d) {
+        poster.value = '';
+        if (d.error) return say(club.text(d.error));
+        return load().then(function () { say('Poster guardado.'); });
+      });
+    });
     var form = el('form', {}, [
-      el('div', { className: 'cl-two' }, [field('Título', title), field('Ano', year)]), field('Quem pode ver', access),
+      el('div', { className: 'cl-two' }, [field('Título', title), field('Ano', year)]),
+      el('div', { className: 'cl-two' }, [field('Realização', director), field('Duração (minutos)', minutes)]), field('Sinopse', synopsis),
+      el('div', { className: 'cl-poster-row' }, [f.poster ? el('img', { alt: '', className: 'cl-thumb', src: '/api/club/poster/' + f.id + '?v=' + f.poster.slice(-20, -4) }) : '', field('Poster (vertical, formato 2:3)', poster)]),
+      field('Quem pode ver o filme', access),
       el('div', { className: 'cl-half' }, [field('Preço para alugar (€)', rent), field('Preço para comprar (€)', buy)]),
-      el('small', { textContent: 'Mínimo 5 €. Aparece na Cinemateca, no filme com o mesmo título. Vazio: sem essa opção.' }),
+      el('small', { textContent: 'Mínimo 5 €. Vazio: sem essa opção.' }),
       el('label', { className: 'cl-check' }, [published, el('span', { textContent: 'Visível para quem tem acesso' })]),
       el('div', { className: 'cl-row' }, [el('button', { className: 'cl-btn ghost', textContent: 'Guardar' }), button('Apagar filme', 'cl-link', function () {
         if (sending) return say('Já há um envio a decorrer.');
@@ -117,15 +134,24 @@
       })])
     ]);
     submit(form, function () {
-      var now = { id: f.id, title: title.value, year: year.value, access: access.value, published: published.checked, rent: club.cents(rent.value), buy: club.cents(buy.value) };
+      // as the server will keep them, so the next save compares equal
+      [title, year, director].forEach(function (i) { i.value = i.value.trim(); });
+      synopsis.value = synopsis.value.replace(/\s+/g, ' ').trim();
+      var fields = [].slice.call(form.querySelectorAll('[data-f]')), sent = fields.map(get);
+      var now = { id: f.id, title: title.value, year: year.value, access: access.value, published: published.checked, rent: club.cents(rent.value), buy: club.cents(buy.value), director: director.value, synopsis: synopsis.value, minutes: length(minutes.value) };
       if (now.rent !== now.rent || now.buy !== now.buy) { say(club.text('invalid_price')); return Promise.resolve(); }
-      now.was = { title: title.was, year: year.was, access: access.was, published: published.was, rent: club.cents(rent.was), buy: club.cents(buy.was) };
-      return act('admin/film', now).then(function (d) {
-        if (d.ok) { title.was = now.title; year.was = now.year; access.was = now.access; published.was = now.published; rent.was = rent.value; buy.was = buy.value; }
-      });
+      now.was = { title: title.was, year: year.was, access: access.was, published: published.was, rent: club.cents(rent.was), buy: club.cents(buy.was), director: director.was, synopsis: synopsis.was, minutes: length(minutes.was) };
+      return act('admin/film', now, '', function () { fields.forEach(function (i, n) { i.was = sent[n]; }); });
     });
 
-    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), el('small', { className: 'cl-seen', textContent: seen })].concat(upload,
+    // unsaved typing would not be what goes public
+    var typing = function () { return [].some.call(form.querySelectorAll('[data-f]'), function (i) { return get(i) !== i.was; }); };
+    var approve = el('div', {}, f.listed ? [button('Tirar da Cinemateca', 'cl-link', function () { return act('admin/list', { id: f.id, ok: false }, 'Já não está na Cinemateca.'); })]
+      : [button('Aprovar', 'cl-btn', function () {
+        if (typing()) return say('Guarda primeiro as alterações.');
+        return act('admin/list', { id: f.id, ok: true }, 'Aprovado. Aparece na Cinemateca dentro de um minuto.');
+      }), el('small', { textContent: 'Todos passam a ver o título, os dados e o poster. O filme em si só o vê quem tem acesso.' })]);
+    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), el('small', { className: 'cl-seen', textContent: seen }), el('small', { className: 'cl-seen', textContent: f.listed ? STATE.live : STATE.sent }), approve].concat(upload,
       f.ready ? [button('Ver filme', 'cl-link', function () { club.player.open(f); })] : [], [el('details', { 'data-k': f.id + '/e' }, [el('summary', { textContent: 'Editar' }), form])]);
     if (f.access === 'private') kids.push(people(f));
     return el('div', { className: 'cl-item' }, kids);
@@ -185,7 +211,7 @@
 
   submit($('ad-new'), function () {
     var f = $('ad-new');
-    return act('admin/film', { title: f.title.value, year: f.year.value }, 'Criado.').then(function (d) { if (d.ok) f.reset(); });
+    return act('admin/film', { title: f.title.value, year: f.year.value }, 'Criado. Falta aprovar para aparecer na Cinemateca.').then(function (d) { if (d.ok) f.reset(); });
   });
   load();
 })();

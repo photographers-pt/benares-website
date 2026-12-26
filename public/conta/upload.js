@@ -75,4 +75,26 @@
   // Prices: "5,50" → 550. Empty → null (not offered). Anything else → NaN. And back
   club.cents = function (t) { t = t.trim().replace('€', '').trim(); return !t ? null : /^\d{1,3}([.,]\d{1,2})?$/.test(t) ? Math.round(parseFloat(t.replace(',', '.')) * 100) : NaN; };
   club.price = function (c) { return c === null ? '' : (c / 100).toFixed(2).replace('.', ','); };
+
+  // Smaller, and without the photo's hidden data (place, camera)
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onerror = function () { URL.revokeObjectURL(url); no('image'); };
+      img.onload = function () {
+        var k = Math.min(1, 1200 / img.naturalWidth, 1800 / img.naturalHeight), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) ok(b); else no('image'); }, 'image/jpeg', .88);
+      };
+      img.src = url;
+    });
+  }
+  // who: 'director' or 'admin'
+  club.sendPoster = function (who, id, file) {
+    return shrink(file).then(function (blob) {
+      return fetch('/api/club/' + who + '/poster?film=' + id, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob }).then(function (r) { return r.json(); });
+    }).catch(function (e) { return { error: e === 'image' ? 'invalid_poster' : 'network' }; });
+  };
 })();

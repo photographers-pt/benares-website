@@ -2,7 +2,7 @@
    /api/club/* — accounts, private films, uploads, and directors' films for the Cinemateca
 
    Pages in public/conta/: the account, admin/ (films, uploads, people) and realizador/ (a director's own films).
-   Nothing is sold here: there is no price, basket or payment in this file.
+   Nothing is sold here: films have prices, but there is no payment in this file.
 
    CLOSED until all of this exists; until then every page says "Brevemente":
      DB              D1 database, made by hand in Cloudflare; its id goes in wrangler.jsonc
@@ -25,6 +25,8 @@
    They can change a film only in draft or back; prices always. The director gets half of what the viewer pays; the club
    keeps the rest and pays the payment fees and VAT from it (CUT).
    Each film keeps the split its director accepted when sending it (`films.cut`).
+
+   House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
 const FROM = { email: 'conta@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
@@ -55,7 +57,7 @@ const TABLES = [
 // Added after the first version: the live table already existed
 const FILM_COLUMNS = {
   owner: 'TEXT', review: `TEXT NOT NULL DEFAULT ''`, note: `TEXT NOT NULL DEFAULT ''`, director: `TEXT NOT NULL DEFAULT ''`, synopsis: `TEXT NOT NULL DEFAULT ''`,
-  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER',   // rent and buy in cents, cut in %
+  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
 };
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -302,7 +304,7 @@ async function adminList(c) {
   const db = c.env.DB;
   const [films, users, grants, uploads] = await db.batch([
     db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
-      f.rent, f.buy, f.cut, f.poster, f.sent_at, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
+      f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
     db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 500`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
@@ -322,10 +324,14 @@ async function saveFilm(c) {
   const access = b.access === 'members' ? 'members' : 'private', published = b.published ? 1 : 0, prices = readPrices(b);
   if (!prices) return fail('invalid_price');
   if (b.id) {
+    const minutes = b.minutes ?? null, was = b.was || {};
+    if (!goodMinutes(minutes)) return fail('invalid_minutes');
     // only over what the page was showing, so an old tab can't undo someone's change
-    const was = b.was || {};
-    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ?, rent = ?, buy = ? WHERE id = ? AND review = '' AND title = ? AND year = ? AND access = ? AND published = ? AND rent IS ? AND buy IS ? RETURNING id`)
-      .bind(title, year, access, published, prices.rent, prices.buy, String(b.id), String(was.title), String(was.year), String(was.access), was.published ? 1 : 0, was.rent ?? null, was.buy ?? null).first();
+    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ?, rent = ?, buy = ?, director = ?, synopsis = ?, minutes = ?
+      WHERE id = ? AND review = '' AND title = ? AND year = ? AND access = ? AND published = ? AND rent IS ? AND buy IS ? AND director = ? AND synopsis = ? AND minutes IS ? RETURNING id`)
+      .bind(title, year, access, published, prices.rent, prices.buy, line(b.director, 120), readSynopsis(b), minutes,
+        String(b.id), String(was.title), String(was.year), String(was.access), was.published ? 1 : 0, was.rent ?? null, was.buy ?? null,
+        String(was.director ?? ''), String(was.synopsis ?? ''), was.minutes ?? null).first();
     return row ? json({ ok: true, id: row.id }) : fail('changed', 409);
   }
   const id = slug(title);
@@ -333,6 +339,12 @@ async function saveFilm(c) {
   const row = await db.prepare(`INSERT OR IGNORE INTO films (id, title, year, access, published, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id`)
     .bind(id, title, year, access, published, Date.now()).first();
   return row ? json({ ok: true, id }) : fail('film_exists', 409);
+}
+
+// A house film waits for an admin's approval before everyone sees it in the Cinemateca
+async function listFilm(c) {
+  const row = await c.env.DB.prepare(`UPDATE films SET listed = ? WHERE id = ? AND review = '' RETURNING id`).bind(c.body.ok === true ? 1 : 0, String(c.body.id || '')).first();
+  return row ? json({ ok: true }) : fail('no_film', 404);
 }
 
 async function deleteFilm(c) {
@@ -483,6 +495,9 @@ function readPrices(b) {
   return good(rent) && good(buy) ? { rent, buy } : null;
 }
 
+const goodMinutes = m => m === null || (Number.isInteger(m) && m > 0 && m < 1000);
+const readSynopsis = b => String(b.synopsis || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+
 async function saveOwn(c) {
   const b = c.body, db = c.env.DB, title = line(b.title, 120), year = line(b.year, 4), prices = readPrices(b);
   if (!title || (year && !/^\d{4}$/.test(year))) return fail('invalid_film');
@@ -494,11 +509,10 @@ async function saveOwn(c) {
     return json({ ok: true, id });
   }
   const minutes = b.minutes ?? null;
-  if (minutes !== null && !(Number.isInteger(minutes) && minutes > 0 && minutes < 1000)) return fail('invalid_minutes');
+  if (!goodMinutes(minutes)) return fail('invalid_minutes');
   if (!prices) return fail('invalid_price');
-  const synopsis = String(b.synopsis || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
   const row = await db.prepare(`UPDATE films SET title = ?, year = ?, director = ?, synopsis = ?, minutes = ?, rent = ?, buy = ? WHERE id = ? AND owner = ? AND review IN ('draft', 'back') RETURNING id`)
-    .bind(title, year, line(b.director, 120), synopsis, minutes, prices.rent, prices.buy, String(b.id), c.user.id).first();
+    .bind(title, year, line(b.director, 120), readSynopsis(b), minutes, prices.rent, prices.buy, String(b.id), c.user.id).first();
   return row ? json({ ok: true, id: row.id }) : fail('not_editable', 409);
 }
 
@@ -524,8 +538,8 @@ async function putPoster(c) {
 }
 
 async function posterImage(c, id) {
-  const film = await c.env.DB.prepare(`SELECT poster, owner, review FROM films WHERE id = ? AND poster IS NOT NULL`).bind(id).first();
-  const live = film && film.review === 'live';
+  const film = await c.env.DB.prepare(`SELECT poster, owner, review, listed FROM films WHERE id = ? AND poster IS NOT NULL`).bind(id).first();
+  const live = film && (film.review === 'live' || (film.review === '' && film.listed));
   if (!film || !(live || (c.user && (c.user.role === 'admin' || c.user.id === film.owner)))) return fail('no_file', 404);
   const object = await c.env.FILMS.get(film.poster);
   if (!object) return fail('no_file', 404);
@@ -572,14 +586,15 @@ async function reviewFilm(c) {
   return json({ ok: true });
 }
 
-// What everyone sees in the Cinemateca: the directors' films, and the prices of the house's (the page has those films;
-// the price goes to the one with the same title, because the id is made from it)
+// What everyone sees in the Cinemateca: the house's listed films, then the directors'. The page already has some of the
+// house's films, with their own texts and images: for those (same title, so same id) it only takes the price from here
 async function cinemateca(c) {
-  const [films, house] = await c.env.DB.batch([
-    c.env.DB.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, poster FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`),
-    c.env.DB.prepare(`SELECT id, rent, buy FROM films WHERE review = '' AND (rent IS NOT NULL OR buy IS NOT NULL)`),
-  ]);
-  return json({ house: house.results, films: films.results.map(f => ({ ...f, poster: `/api/club/poster/${f.id}?v=${f.poster.slice(-20, -4)}` })) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  const what = `id, title, year, director, synopsis, minutes, rent, buy, poster`;
+  const [house, films] = (await c.env.DB.batch([
+    c.env.DB.prepare(`SELECT ${what} FROM films WHERE review = '' AND listed = 1 ORDER BY created_at`),
+    c.env.DB.prepare(`SELECT ${what} FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`),
+  ])).map(r => r.results.map(f => ({ ...f, poster: f.poster && `/api/club/poster/${f.id}?v=${f.poster.slice(-20, -4)}` })));
+  return json({ house, films }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
 /* ── addresses ── */
@@ -588,13 +603,13 @@ const POST = {
   'code': [askCode, 'all'], 'login': [logIn, 'all'], 'logout': [logOut, 'all'],
   'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
-  'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'],
+  'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/list': [listFilm, 'admin'],
   'upload/start': [startUpload, 'maker'], 'upload/finish': [finishUpload, 'maker'],
   'director/film': [saveOwn, 'director'], 'director/prices': [setPrices, 'director'], 'director/submit': [submitFilm, 'director'],
   // whoever stops being a director can still take their films out
   'director/withdraw': [withdrawFilm, 'user'], 'director/delete': [deleteOwn, 'user'],
 };
-const PUT = { 'upload/part': [putPart, 'maker'], 'director/poster': [putPoster, 'director'] };
+const PUT = { 'upload/part': [putPart, 'maker'], 'director/poster': [putPoster, 'director'], 'admin/poster': [putPoster, 'admin'] };
 const MAY = { all: () => true, user: r => !!r, maker: r => r === 'admin' || r === 'director', director: r => r === 'director', admin: r => r === 'admin' };
 
 export async function handleClub(request, env, url) {
