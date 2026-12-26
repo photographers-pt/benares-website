@@ -52,13 +52,10 @@
     var table = el('div', { className: 'cl-split' });
     function paint() {
       var lines = [['Alugar', cents(rent.value)], ['Comprar', cents(buy.value)]].filter(function (l) { return l[1]; });
-      if (cut === null) { table.replaceChildren(el('p', { textContent: 'O club ainda não definiu a sua parte. Podes preparar tudo; envias quando estiver definida.' })); return; }
       table.replaceChildren.apply(table, lines.map(function (l) {
-        var club_ = Math.round(l[1] * cut / 100);
-        return el('div', {}, [el('span', { textContent: l[0] }), el('span', {}, [el('small', { textContent: 'Preço' }), euro(l[1])]),
-          el('span', {}, [el('small', {}, [el('span', { textContent: 'Club' }), ' ' + cut + '%']), euro(club_)]),
-          el('span', { className: 'you' }, [el('small', {}, [el('span', { textContent: 'Recebes' }), ' ' + (100 - cut) + '%']), euro(l[1] - club_)])]);
-      }).concat(el('p', { textContent: 'O club paga as taxas de pagamento e o IVA com a sua parte. As vendas ainda não estão abertas.' })));
+        return el('div', {}, [el('span', { textContent: l[0] }), el('span', {}, [el('small', { textContent: 'O público paga' }), euro(l[1])]),
+          el('span', { className: 'you' }, [el('small', { textContent: 'Recebes' }), euro(l[1] - Math.floor(l[1] * cut / 100))])]);
+      }).concat(el('p', { textContent: 'O club fica com o resto e paga as taxas de pagamento e o IVA. As vendas ainda não estão abertas.' })));
     }
     rent.addEventListener('input', paint); buy.addEventListener('input', paint); paint();
     return {
@@ -153,14 +150,13 @@
     function saved(then) { say(''); return save().then(function (d) { return d.error ? d.error === 'invalid_price' ? null : failed(d) : then(); }); }
 
     var agree = el('input', { type: 'checkbox' });
-    var terms = cut === null ? [] : [el('label', { className: 'cl-check' }, [agree, el('span', {}, [el('span', { textContent: 'Tenho os direitos deste filme e aceito que o club fique com' }), ' ' + cut + '%.'])])];
+    var terms = [el('label', { className: 'cl-check' }, [agree, el('span', {}, [el('span', { textContent: 'Tenho os direitos deste filme e aceito receber metade do que o público paga.' })])])];
     var send = button('Enviar para aprovação', 'cl-btn', function () {
       if (busy()) return;
       return saved(function () {
         var v = p.read(), miss = [[!director.value.trim(), 'realização'], [!synopsis.value.trim(), 'sinopse'], [!f.poster, 'poster'], [!f.ready, 'filme'], [v.rent === null && v.buy === null, 'preço']].filter(function (m) { return m[0]; });
         if (miss.length) return say(club.t('Falta:') + ' ' + miss.map(function (m) { return club.t(m[1]); }).join(', ') + '.');
-        if (cut === null) return call('director').then(function (a) { if (a.error || a.cut === null) return say(club.text('no_cut')); return load(f.id).then(function () { say(club.text('cut_changed')); }); });
-        if (!agree.checked) { say('Confirma primeiro os direitos e a divisão.'); agree.focus(); return; }
+        if (!agree.checked) { say('Confirma primeiro que tens os direitos e aceitas a divisão.'); agree.focus(); return; }
         return act('director/submit', { id: f.id, agree: true, cut: cut }, 'Enviado. Avisamos-te por email.', f.id).then(function (d) { if (d.error === 'cut_changed') return load(f.id).then(function () { say(club.text(d.error)); }); });
       });
     });

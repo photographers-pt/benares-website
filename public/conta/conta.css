@@ -108,7 +108,7 @@
 .cl-poster-row { display: flex; align-items: center; gap: 1rem; }
 .cl-poster-row label { flex: 1; min-width: 0; }
 .cl-thumb { width: 72px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
-.cl-split > div { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.2fr; gap: .6rem; align-items: end; padding: .7rem 0; border-top: 1px solid rgba(240,232,216,.12); font-variant-numeric: tabular-nums; }
+.cl-split > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; align-items: end; padding: .7rem 0; border-top: 1px solid rgba(240,232,216,.12); font-variant-numeric: tabular-nums; }
 .cl-split small { display: block; margin: 0 0 .15rem; font-size: .74rem; color: var(--text-secondary); }
 .cl-split .you { font-size: 1.1rem; font-weight: 600; }
 .cl-split p { margin: .5rem 0 0; font-size: .8rem; }

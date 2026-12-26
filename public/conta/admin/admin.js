@@ -79,7 +79,6 @@
     guests.sort(function (a, b) { return (b.review === 'sent') - (a.review === 'sent'); });      // waiting ones first
     fill($('ad-films'), house.length ? house.map(row) : [el('p', { textContent: 'Ainda não há filmes.' })]);
     fill($('ad-guests'), guests.length ? guests.map(row) : [el('p', { textContent: 'Nenhum realizador enviou filmes.' })]);
-    if (document.activeElement !== $('ad-cut')) $('ad-cut').value = data.cut === null ? '' : data.cut;
     after.splice(0).forEach(function (fn) { fn(); });
     $('ad-users').replaceChildren.apply($('ad-users'), data.users.map(function (u) {
       var who = el('span', { translate: false, textContent: u.name ? u.name + ' (' + u.email + ')' : u.email });
@@ -142,7 +141,7 @@
     var kids = [el('div', { className: 'cl-guest' }, [
       f.poster ? el('img', { alt: '', src: '/api/club/poster/' + f.id + '?v=' + f.sent_at }) : '',
       el('div', {}, [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: facts, translate: false }), el('small', { textContent: f.owner || '', translate: false }), price,
-        el('small', {}, [el('span', { textContent: 'Parte do club' }), ' ' + f.cut + '%']), el('small', { className: 'cl-seen', textContent: STATE[f.review] })])]),
+        el('small', { className: 'cl-seen', textContent: STATE[f.review] })])]),
       el('p', { textContent: f.synopsis, translate: false })];
     if (f.ready) kids.push(button('Ver filme', 'cl-btn ghost', function () { club.player.open(f); }));
     if (f.review === 'back') kids.push(el('p', { textContent: f.note, translate: false }), button('Apagar', 'cl-link', function () {
@@ -180,10 +179,6 @@
   }
   window.addEventListener('beforeunload', function (e) { if (sending) { e.preventDefault(); e.returnValue = ''; } });
 
-  submit($('ad-cut-form'), function () {
-    var v = $('ad-cut').value.trim();
-    return act('admin/cut', { cut: /^\d+$/.test(v) ? Number(v) : -1 });
-  });
   submit($('ad-new'), function () {
     var f = $('ad-new');
     return act('admin/film', { title: f.title.value, year: f.year.value }, 'Criado.').then(function (d) { if (d.ok) f.reset(); });

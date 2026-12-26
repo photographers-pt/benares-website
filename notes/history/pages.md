@@ -89,7 +89,7 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 ## Directors' films and the player (26 Dec 2026)
 - Films by directors live in the same `films` table (`owner`, `review`). Columns were added with ALTER TABLE because the live table already existed (`FILM_COLUMNS` in `src/club.js`).
 - Path: draft → sent → live, or back with a note. The director can always change prices; anything else means taking the film out and sending it again.
-- The percentage is saved on the film when it is sent, so changing the setting never changes an agreement already accepted.
+- The split is saved on the film when it is sent, so changing `CUT` never changes an agreement already accepted. It was first a percentage typed on the admin page; on 26 Dec the user chose a fixed half for the director instead.
 - `/cinemateca/` asks `/api/club/cinemateca` after drawing the house's films. If that fails, nobody notices.
 - The player replaced the browser's own controls. The place where each person stopped stays in their browser and is cleared on log out.
 

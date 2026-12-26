@@ -22,8 +22,9 @@
 
    Directors (role given by an admin): they make a film, upload it and set its prices. `review` says where it is:
      ''  the house's own    draft  being prepared    sent  waiting for an admin    back  returned with a note    live  in the Cinemateca
-   They can change a film only in draft or back; prices always. The club's percentage is the `cut` setting (admin page).
-   Each film keeps the percentage its director accepted when sending it (`films.cut`).
+   They can change a film only in draft or back; prices always. The director gets half of what the viewer pays; the club
+   keeps the rest and pays the payment fees and VAT from it (CUT).
+   Each film keeps the split its director accepted when sending it (`films.cut`).
    ────────────────────────────────────────────────────────────── */
 
 const FROM = { email: 'conta@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
@@ -35,6 +36,7 @@ const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare 
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
+const CUT = 50;                                           // % of the price that stays with the club
 const MAX_DIRECTOR_FILM = 15 * 1024 * 1024 * 1024, MAX_DIRECTOR_FILMS = 10, MAX_POSTER = 3 * 1024 * 1024;
 const MINUTE = 60e3, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 
@@ -307,7 +309,7 @@ async function adminList(c) {
   ]);
   const boss = admins(c.env);
   return json({
-    cut: await getCut(db), films: films.results, grants: grants.results, uploads: uploads.results,
+    films: films.results, grants: grants.results, uploads: uploads.results,
     users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role })),
   });
 }
@@ -462,10 +464,6 @@ async function finishUpload(c) {
 
 /* ── directors ── */
 
-async function getCut(db) {
-  const row = await db.prepare(`SELECT value FROM settings WHERE key = 'cut'`).first();
-  return row ? Number(row.value) : null;
-}
 const line = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
 async function ownFilms(c) {
@@ -474,7 +472,7 @@ async function ownFilms(c) {
     db.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, cut, review, note, poster, size, file IS NOT NULL AS ready FROM films WHERE owner = ? ORDER BY created_at DESC`).bind(c.user.id),
     db.prepare(`SELECT p.film_id FROM uploads p JOIN films f ON f.id = p.film_id WHERE f.owner = ?`).bind(c.user.id),
   ]);
-  return json({ cut: await getCut(db), films: films.results, uploads: uploads.results });
+  return json({ cut: CUT, films: films.results, uploads: uploads.results });
 }
 
 // Cents, or null for "not offered". 0,50 € is the least Stripe can charge
@@ -544,11 +542,10 @@ async function tell(c, to, subject, text) {
 }
 
 async function submitFilm(c) {
-  const db = c.env.DB, id = String(c.body.id || ''), cut = await getCut(db);
-  if (cut === null) return fail('no_cut', 409);
-  if (c.body.agree !== true || c.body.cut !== cut) return fail('cut_changed', 409);
+  const db = c.env.DB, id = String(c.body.id || '');
+  if (c.body.agree !== true || c.body.cut !== CUT) return fail('cut_changed', 409);
   const film = await db.prepare(`UPDATE films SET review = 'sent', note = '', cut = ?, sent_at = ? WHERE id = ? AND owner = ? AND review IN ('draft', 'back')
-    AND file IS NOT NULL AND poster IS NOT NULL AND synopsis != '' AND director != '' AND (rent IS NOT NULL OR buy IS NOT NULL) RETURNING title`).bind(cut, Date.now(), id, c.user.id).first();
+    AND file IS NOT NULL AND poster IS NOT NULL AND synopsis != '' AND director != '' AND (rent IS NOT NULL OR buy IS NOT NULL) RETURNING title`).bind(CUT, Date.now(), id, c.user.id).first();
   if (!film) return fail('incomplete', 409);
   const open = await db.prepare(`SELECT id, file FROM uploads WHERE film_id = ?`).bind(id).all();
   for (const u of open.results) await dropUpload(c, u);
@@ -574,13 +571,6 @@ async function reviewFilm(c) {
   return json({ ok: true });
 }
 
-async function setCut(c) {
-  const cut = c.body.cut;
-  if (!Number.isInteger(cut) || cut < 0 || cut > 100) return fail('invalid_cut');
-  await c.env.DB.prepare(`INSERT OR REPLACE INTO settings (key, value) VALUES ('cut', ?)`).bind(String(cut)).run();
-  return json({ ok: true });
-}
-
 // What everyone sees in the Cinemateca, after the house's films
 async function cinemateca(c) {
   const films = await c.env.DB.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, poster FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`).all();
@@ -593,7 +583,7 @@ const POST = {
   'code': [askCode, 'all'], 'login': [logIn, 'all'], 'logout': [logOut, 'all'],
   'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
-  'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/cut': [setCut, 'admin'],
+  'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'],
   'upload/start': [startUpload, 'maker'], 'upload/finish': [finishUpload, 'maker'],
   'director/film': [saveOwn, 'director'], 'director/prices': [setPrices, 'director'], 'director/submit': [submitFilm, 'director'],
   // whoever stops being a director can still take their films out
