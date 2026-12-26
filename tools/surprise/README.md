@@ -33,6 +33,7 @@ The timeline starts **blank**. A cut the visitor builds is kept in their browser
 ## How the password works
 
 - `/surprise` itself is public, but it only shows a lock screen. The editor does not start, and no clip or thumbnail is requested, until the password is accepted.
+- Admins logged in at `/conta/` go straight in, without the password.
 - The password is checked **by the Worker** (`POST /surprise/unlock`), not in the browser, so it is not in the page source. A correct password sets a cookie (`surprise_pass`, 30 days, only sent to `/surprise`).
 - The Worker only serves `/surprise/clips/*` and `/surprise/thumbs/*` to browsers that have that cookie. Without it those URLs answer `403`, so the videos can't be fetched by guessing their address.
 - This is a light lock for a surprise, not strong security: the password is short and there is no limit on attempts. For something sensitive use [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) instead.

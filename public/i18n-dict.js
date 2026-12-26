@@ -61,7 +61,7 @@
       ['Ferramentas', 'Tools', 'Herramientas'],
       ['Posts para Instagram', 'Instagram posts', 'Posts para Instagram'],
       ['Anúncios e fotos da noite', 'Announcements and photos of the night', 'Anuncios y fotos de la noche'],
-      ['Montagem dos clips. Pede a palavra-passe.', 'Editing the clips. Asks for the password.', 'Montaje de los clips. Pide la contraseña.'],
+      ['Montagem dos clips', 'Editing the clips', 'Montaje de los clips'],
       ['Só admins', 'Admins only', 'Solo admins'],
       ['Filmes, aprovações e pessoas', 'Films, approvals and people', 'Películas, aprobaciones y personas'],
       ['filme à espera de aprovação', 'film waiting for approval', 'película esperando aprobación'],

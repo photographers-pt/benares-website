@@ -107,3 +107,4 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - Cart count: `films.carted`, an anonymous total, at most one per visitor, film and day.
 - Same day, later: the cart count moved from each film's row to one table, "O que o público faz", with windows opened and "Ver Agora" presses. Table `seen` in the database; the cart stays in `films.carted`. It counts internet connections, not people: better would need a cookie. Trailers were asked for too, but no film has one.
 - 26 Dec 2026: `/posts/` moved from the shared `/surprise` password to admin accounts. The default password is readable in the public code, so it kept nobody out. `/surprise` still uses it. Both are linked from the admin page.
+- Same day: `/surprise` also opens for admins, without the password. The password still works for people without an account.

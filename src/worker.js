@@ -38,7 +38,7 @@ export default {
    The page itself (public/surprise/index.html) is public and only shows a lock screen.
    What is protected are the clips and thumbnails: the Worker only serves
    /surprise/clips/* and /surprise/thumbs/* to browsers that carry a cookie that
-   POST /surprise/unlock hands out after a correct password.
+   POST /surprise/unlock hands out after a correct password, and to admins logged in at /conta/.
 
    Password: "lala", any capitalization. Change it by editing the default below, or set a
    SURPRISE_PASSWORD secret in Cloudflare (use type Secret so it survives deploys). Optionally set a
@@ -93,9 +93,10 @@ function readCookie(request, name) {
 
 const surpriseDownloadUrl = env => env.SURPRISE_DOWNLOAD_URL || SURPRISE_DEFAULT_DOWNLOAD_URL;
 
+// The password's cookie, or an admin logged in at /conta/
 async function isSurpriseUnlocked(request, env) {
   const cookie = readCookie(request, SURPRISE_COOKIE);
-  return !!cookie && sameString(cookie, await surpriseToken(env));
+  return (!!cookie && sameString(cookie, await surpriseToken(env))) || isAdmin(request, env, new URL(request.url));
 }
 
 async function handleSurpriseUnlock(request, env, url) {
