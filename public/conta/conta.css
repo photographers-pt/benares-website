@@ -69,7 +69,10 @@
 /* inside */
 .cl-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .cl-top h1 { margin: 0; min-width: 0; }
-.cl-empty { padding: 2.4rem 1.2rem; text-align: center; border: 1px dashed rgba(240,232,216,.25); border-radius: 10px; }
+.cl-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding: 1.4rem 1.5rem; border: 1px solid rgba(240,232,216,.18); border-radius: 10px; }
+.cl .cl-empty p { margin: 0; }
+.cl-head2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; }
+.cl .cl-head2 .cl-link { align-self: baseline; min-height: 0; padding: .6rem 0; }
 .cl-card { max-width: 460px; }
 .cl-card form { flex-direction: row; align-items: flex-end; }
 .cl-card form label { flex: 1; min-width: 0; }

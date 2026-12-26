@@ -68,13 +68,12 @@
       $('cl-who').textContent = d.user.email;
       hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
-      $('cl-all').hidden = d.user.role !== 'admin'; $('cl-mine').hidden = d.user.role === 'admin';
       $('cl-due').hidden = !d.waiting;
       if (d.waiting) $('cl-due').replaceChildren(d.waiting === 1 ? '1 ' : d.waiting + ' ', el('span', { textContent: d.waiting === 1 ? 'filme à espera de aprovação' : 'filmes à espera de aprovação' }));
       $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
       $('cl-offer').hidden = d.user.role !== 'member';
       $('cl-name').value = d.user.name;
-      $('cl-none').hidden = d.films.length > 0;
+      $('cl-none').hidden = d.films.length > 0; $('cl-more').hidden = !d.films.length;
       $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
       show('cl-home');
     });
