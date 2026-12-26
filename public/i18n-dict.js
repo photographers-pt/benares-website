@@ -48,6 +48,11 @@
       ['Envia o teu filme para a Cinemateca.', 'Send your film to the Cinemateca.', 'Envía tu película a la Cinemateca.'],
       ['Entrar noutro separador', 'Log in on another tab', 'Entrar en otra pestaña'],
       ['O que escreveste fica aqui.', 'What you typed stays here.', 'Lo que escribiste se queda aquí.'],
+      ['Mínimo 5 €. Aparece na Cinemateca, no filme com o mesmo título. Vazio: sem essa opção.', 'Minimum €5. It shows in the Cinemateca, on the film with the same title. Empty: not offered.', 'Mínimo 5 €. Aparece en la Cinemateca, en la película con el mismo título. Vacío: sin esa opción.'],
+      ['O pagamento abre em breve.', 'Payment opens soon.', 'El pago abre próximamente.'],
+      ['Não foi possível ver os preços. Tenta mais tarde.', 'We couldn’t load the prices. Try again later.', 'No pudimos cargar los precios. Inténtalo más tarde.'],
+      ['Ver carrinho', 'View cart', 'Ver carrito'],
+      ['No carrinho.', 'In your cart.', 'En el carrito.'],
       ['Enviar filmes', 'Submit films', 'Enviar películas'],
       ['Queres mostrar e vender o teu filme na Cinemateca?', 'Want to show and sell your film in the Cinemateca?', '¿Quieres mostrar y vender tu película en la Cinemateca?'],
       ['Fala connosco', 'Talk to us', 'Habla con nosotros'],
@@ -762,7 +767,7 @@
       { re: /^Ver detalhes: (.+)$/, fn: function (m, lang, tr) {
           return ({ pt: 'Ver detalhes: ', en: 'View details: ', es: 'Ver detalles: ' })[lang] + tr(m[1]);
       } },
-      { re: /^Alugar — (.+)$/, t: ['Alugar — $1', 'Rent — $1', 'Alquilar — $1'] },
+      { re: /^Desde ([\d.,]+\s?€)$/, t: ['Desde $1', 'From $1', 'Desde $1'] },
       /* The band: "Trabalhar com Charlie →", aria-label "Conhecer Charlie Chaves" */
       { re: /^Trabalhar com (.+?)( →)?$/, t: ['Trabalhar com $1$2', 'Work with $1$2', 'Trabajar con $1$2'] },
       { re: /^Conhecer (.+)$/, t: ['Conhecer $1', 'Meet $1', 'Conocer a $1'] },

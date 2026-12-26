@@ -684,6 +684,44 @@
       text-align: center; line-height: 1.5;
     }
 
+    .purchase-option[hidden], .cart-said:empty { display: none; }
+    .purchase-options { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+    .purchase-option { justify-content: flex-end; }
+    .purchase-option-label { margin-bottom: auto; }
+    .cart-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* Cart */
+    .cart-pill {
+      position: fixed; z-index: 20; right: 1rem; bottom: 4.2rem;
+      display: flex; align-items: center; gap: 0.5rem; height: 44px; padding: 0 1.1rem 0 0.95rem;
+      font: 500 0.82rem var(--font-family); color: var(--text-primary);
+      background: rgba(12,12,12,0.92); border: 1px solid rgba(240,232,216,0.35); border-radius: 44px; cursor: pointer;
+    }
+    .cart-pill:hover { background: #1c1c1a; }
+    .cart-pill b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; font-size: 0.72rem; font-weight: 600; color: #0a0a0a; background: var(--text-primary); border-radius: 20px; }
+    .cart-pill b:empty { display: none; }
+    .cart { position: fixed; inset: 0; z-index: 3000; display: none; justify-content: flex-end; background: rgba(0,0,0,0.7); }
+    .cart.open { display: flex; }
+    .cart-box { display: flex; flex-direction: column; box-sizing: border-box; width: min(430px, 100%); height: 100%; padding: 1.4rem 1.4rem max(1.4rem, env(safe-area-inset-bottom)); overflow-y: auto; font-family: var(--font-family); color: var(--text-primary); background: #0d0d0d; border-left: 1px solid rgba(240,232,216,0.14); }
+    .cart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .cart-head h2 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 2.6rem; line-height: 1; text-transform: uppercase; }
+    .cart-head button { width: 44px; height: 44px; margin-right: -0.6rem; font-size: 1rem; color: inherit; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+    .cart-head button:hover { background: rgba(240,232,216,0.1); }
+    .cart :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+    #cart-empty, .cart-soon { font-size: 0.88rem; color: var(--text-secondary); }
+    .cart li { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid rgba(240,232,216,0.12); }
+    .cart li img { flex: none; width: 58px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
+    .cart-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+    .cart-text button { padding: 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
+    .cart-text .cart-title { font-weight: 600; }
+    .cart-kind { font-size: 0.82rem; color: var(--text-secondary); }
+    .cart-text .cart-off { margin-top: auto; min-height: 28px; font-size: 0.8rem; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; }
+    .cart-text button:hover { color: var(--text-primary); }
+    .cart-price, .cart-line { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cart-line { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 0 0.5rem !important; border-top: 1px solid rgba(240,232,216,0.35); }
+    .cart-line strong { font-size: 1.3rem; }
+    .cart-pill:focus-visible, .cart button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
     /* Sticky, so it stays in view while the window scrolls. The margins add up to no height. */
     .modal-close {
       position: sticky; top: 1rem;
@@ -998,23 +1036,38 @@
             <span class="purchase-option-label">Alugar</span>
             <span class="purchase-option-detail">30 dias para começar, 48 horas para acabar</span>
             <span class="purchase-option-price" id="modal-rent-price">—</span>
-            <a id="modal-rent-btn" href="#" target="_blank" rel="noopener noreferrer" class="purchase-option-btn primary">Alugar agora</a>
+            <button type="button" id="modal-rent-btn" class="purchase-option-btn secondary">Adicionar ao carrinho</button>
           </div>
           <div class="purchase-option">
             <span class="purchase-option-label">Comprar</span>
             <span class="purchase-option-detail">Acesso permanente</span>
             <span class="purchase-option-price" id="modal-buy-price">—</span>
-            <a id="modal-buy-btn" href="#" target="_blank" rel="noopener noreferrer" class="purchase-option-btn secondary">Comprar</a>
+            <button type="button" id="modal-buy-btn" class="purchase-option-btn secondary">Adicionar ao carrinho</button>
           </div>
         </div>
-        <p class="modal-note">Pagamento seguro via Stripe. Após a compra recebes o link do filme por email.</p>
+        <p class="modal-note">O pagamento abre em breve.</p>
+        <p class="cart-said" id="cart-said" role="status"></p>
       </div>
+    </div>
+  </div>
+
+  <button type="button" class="cart-pill" id="cart-pill">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10l2-8H6.5"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+    <span>Carrinho</span> <b id="cart-count"></b>
+  </button>
+  <div class="cart" id="cart" role="dialog" aria-modal="true" aria-label="Carrinho">
+    <div class="cart-box">
+      <div class="cart-head"><h2>Carrinho</h2><button type="button" id="cart-close" aria-label="Fechar">✕</button></div>
+      <p id="cart-empty">O teu carrinho está vazio.</p>
+      <ul id="cart-rows"></ul>
+      <div id="cart-sum" hidden><p class="cart-line"><span>Total</span><strong id="cart-total"></strong></p><p class="cart-soon">O pagamento abre em breve.</p></div>
     </div>
   </div>
 
   <div id="footer-container"></div>
 
   <script src="/modal.js"></script>
+  <script src="/cinemateca/cart.js"></script>
   <script>
     /*
      * CATÁLOGO DE FILMES
@@ -1023,14 +1076,12 @@
      * trailerUrl     → URL do trailer para o modal: YouTube, Vimeo ou ficheiro .mp4
      * poster         → caminho do poster (ex: "/media/cinemateca/posters/pather.jpg") ou null
      * posterSmall    → cópia do poster com 600 px de largura, para a lista de filmes
-     * rentPrice      → preço de aluguer (ex: "€3,50")
-     * rentStripeUrl  → Stripe Payment Link para aluguer
-     * buyPrice       → preço de compra (ex: "€9,90")
-     * buyStripeUrl   → Stripe Payment Link para compra
+     *
+     * Preços: não ficam aqui. Escrevem-se em /conta/admin/ (Editar), no filme com o mesmo título, e chegam pela API.
+     * Sem preço e sem `free`, o filme aparece como "Em breve".
      */
     /*
      * free      → true = ver grátis (embed). Adiciona embedUrl quando tiveres o link.
-     * comingSoon→ true = disponível em breve (mostra preço mas botões desactivados)
      * embedUrl  → URL do YouTube/Vimeo para ver o filme completo (substituir null)
      */
     const films = [
@@ -1111,7 +1162,6 @@
         },
         heroImage: "/media/cinemateca/stills/elprofesor-still1.jpg",
         free: false,
-        comingSoon: true,
         featured: false
       },
       {
@@ -1145,7 +1195,6 @@
         },
         heroImage: "/media/cinemateca/stills/jaygupta-still1.jpg",
         free: false,
-        comingSoon: true,
         featured: false
       },
       {
@@ -1278,18 +1327,18 @@
         heroRentBtn.onclick = function(e) { e.preventDefault(); openModal(film); };
         heroRentBtn.style.opacity = '';
         heroRentBtn.style.pointerEvents = '';
-      } else if (film.comingSoon) {
+      } else if (film.rent || film.buy) {
+        heroRentBtn.replaceChildren(document.createTextNode('Ver opções'));
+        heroRentBtn.href = '#';
+        heroRentBtn.onclick = function(e) { e.preventDefault(); openModal(film); };
+        heroRentBtn.style.opacity = '';
+        heroRentBtn.style.pointerEvents = '';
+      } else {
         heroRentBtn.appendChild(document.createTextNode(' Em breve'));
         heroRentBtn.href = '#';
         heroRentBtn.onclick = function(e) { e.preventDefault(); };
         heroRentBtn.style.opacity = '0.4';
         heroRentBtn.style.pointerEvents = 'none';
-      } else {
-        heroRentBtn.appendChild(document.createTextNode(` Alugar — ${film.rentPrice}`));
-        heroRentBtn.href = film.rentStripeUrl;
-        heroRentBtn.onclick = null;
-        heroRentBtn.style.opacity = '';
-        heroRentBtn.style.pointerEvents = '';
       }
     }
 
@@ -1372,9 +1421,11 @@
     // Directors write their own titles and names: never put them in the page as code
     const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 
+    const euro = cents => (cents / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+
     function addCard(film) {
       const card = document.createElement('div');
-      card.className = 'film-card' + (film.comingSoon ? ' coming-soon' : '');
+      card.className = 'film-card' + (film.free || film.rent || film.buy ? '' : ' coming-soon');
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
       card.setAttribute('aria-label', `Ver detalhes de ${film.title}`);
@@ -1383,17 +1434,14 @@
         ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${esc(film.title)}" loading="lazy">`
         : `<div class="film-poster-placeholder">${film.icon}</div>`;
 
+      const low = Math.min(film.rent || Infinity, film.buy || Infinity), onSale = low < Infinity;
       const badgeHTML = film.free
         ? `<span class="price-badge free">Grátis</span>`
-        : film.comingSoon
-          ? `<span class="price-badge soon">Em breve</span>`
-          : `<span class="price-badge">${film.rentPrice}</span>`;
+        : onSale
+          ? `<span class="price-badge">Desde ${euro(low)}</span>`
+          : `<span class="price-badge soon">Em breve</span>`;
 
-      const hoverLabel = film.free
-        ? 'Ver agora'
-        : film.comingSoon
-          ? 'Em breve'
-          : 'Ver opções';
+      const hoverLabel = film.free ? 'Ver agora' : onSale ? 'Ver opções' : 'Em breve';
 
       card.innerHTML = `
         <div class="film-card-inner">
@@ -1417,23 +1465,35 @@
         e.preventDefault();   // or the same key press also clicks the X, which has the focus by then
         openModal(film);
       });
-      filmRow.appendChild(card);
+      if (film.card) film.card.replaceWith(card); else filmRow.appendChild(card);
+      film.card = card;
     }
     films.forEach(addCard);
 
     // Films by directors come after the house's own. They come from their accounts (src/club.js); if that fails, the page stays as it is
     const guests = [], asked = location.hash.toLowerCase();      // modal.js tidies the address of a reloaded page before they arrive
-    const euro = cents => cents ? (cents / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }) : null;
-    fetch('/api/club/cinemateca').then(r => r.ok ? r.json() : { films: [] }).then(data => {
+    fetch('/api/club/cinemateca').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(data => {
+      // the house's own prices are typed on the admin page
+      (data.house || []).forEach(p => {
+        const film = films.find(f => !f.free && slug(f) === p.id);
+        if (!film) return;
+        film.rent = p.rent; film.buy = p.buy;
+        addCard(film);
+        if (films[currentSlide] === film) updateHeroContent(film);
+      });
       data.films.forEach(f => {
         const film = {
           guest: true, slug: f.id, title: f.title, year: f.year, director: f.director, duration: f.minutes ? `${f.minutes} min` : '', genre: '',
-          description: f.synopsis, poster: f.poster, posterSmall: f.poster, comingSoon: true, rentPrice: euro(f.rent), buyPrice: euro(f.buy),
+          description: f.synopsis, poster: f.poster, posterSmall: f.poster, rent: f.rent, buy: f.buy,
           tecnica: { 'Realização': f.director, ...(f.year ? { 'Ano': f.year } : {}) }
         };
         guests.push(film);
         addCard(film);
       });
+      const sale = {};
+      [...films, ...guests].forEach(f => { if (f.rent || f.buy) sale[slug(f)] = { title: f.title, poster: f.posterSmall || f.poster, rent: f.rent, buy: f.buy, open: () => openModal(f) }; });
+      clubCart.films(sale);
+      if (clubModal.isTop(backdrop) && shown && !shown.free) drawOptions(shown);      // its window was open before the prices came
       if (!guests.length) return;
       rowCount.textContent = `${films.length + guests.length} filmes`;
       updateScrollBtns();
@@ -1530,7 +1590,30 @@
     const slug = film => film.slug || film.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+    let shown = null;
+    // Rent and buy, each with its price and a cart button. No payment yet: nothing here may lead to one
+    function drawOptions(film) {
+      document.querySelector('.purchase-options').style.display = film.rent || film.buy ? '' : 'none';
+      document.querySelector('.modal-note').textContent = film.rent || film.buy ? 'O pagamento abre em breve.' : 'Brevemente disponível para alugar e comprar.';
+      ['rent', 'buy'].forEach(kind => {
+        const btn = document.getElementById(`modal-${kind}-btn`), inCart = clubCart.has(slug(film), kind);
+        btn.closest('.purchase-option').hidden = !film[kind];
+        if (!film[kind]) return;
+        document.getElementById(`modal-${kind}-price`).textContent = euro(film[kind]);
+        btn.textContent = inCart ? 'Ver carrinho' : 'Adicionar ao carrinho';
+        btn.classList.toggle('primary', inCart);
+        btn.onclick = () => {
+          if (inCart) { closeModal(); clubCart.open(); return; }
+          clubCart.add(slug(film), kind);
+          drawOptions(film);
+          document.getElementById('cart-said').textContent = 'No carrinho.';
+        };
+      });
+    }
+
     function openModal(film) {
+      shown = film;
+      document.getElementById('cart-said').textContent = '';
       // Reset state
       hideTrailer();
       fichaPanel.classList.remove('visible');
@@ -1583,51 +1666,10 @@
             showTrailer({ trailerUrl: film.embedUrl, title: film.title });
           });
         }
-      } else if (film.comingSoon) {
-        watchSection.style.display = 'none';
-        modalNote.style.display = '';
-        modalNote.textContent = 'Brevemente disponível para alugar e comprar.';
-
-        if (film.rentPrice || film.buyPrice) {
-          purchaseSection.style.display = '';
-          document.getElementById('modal-rent-price').textContent = film.rentPrice || '—';
-          document.getElementById('modal-buy-price').textContent = film.buyPrice || '—';
-
-          const rentBtn = document.getElementById('modal-rent-btn');
-          rentBtn.textContent = 'Em breve';
-          rentBtn.removeAttribute('href');
-          rentBtn.style.opacity = '0.4';
-          rentBtn.style.pointerEvents = 'none';
-
-          const buyBtn = document.getElementById('modal-buy-btn');
-          buyBtn.textContent = 'Em breve';
-          buyBtn.removeAttribute('href');
-          buyBtn.style.opacity = '0.4';
-          buyBtn.style.pointerEvents = 'none';
-        } else {
-          purchaseSection.style.display = 'none';
-        }
       } else {
-        // Normal paid film
         watchSection.style.display = 'none';
-        purchaseSection.style.display = '';
         modalNote.style.display = '';
-        modalNote.textContent = 'Pagamento seguro via Stripe. Após a compra recebes o link do filme por email.';
-
-        document.getElementById('modal-rent-price').textContent = film.rentPrice;
-        document.getElementById('modal-buy-price').textContent = film.buyPrice;
-
-        const rentBtn = document.getElementById('modal-rent-btn');
-        rentBtn.textContent = 'Alugar agora';
-        rentBtn.href = film.rentStripeUrl;
-        rentBtn.style.opacity = '';
-        rentBtn.style.pointerEvents = '';
-
-        const buyBtn = document.getElementById('modal-buy-btn');
-        buyBtn.textContent = 'Comprar';
-        buyBtn.href = film.buyStripeUrl;
-        buyBtn.style.opacity = '';
-        buyBtn.style.pointerEvents = '';
+        drawOptions(film);
       }
 
       backdrop.classList.add('open');

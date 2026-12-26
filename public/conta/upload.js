@@ -72,4 +72,7 @@
     file.addEventListener('change', function () { if (file.files[0]) start(file.files[0], { file: file, bar: bar, note: note, cancel: cancel }); });
     return [club.el('label', {}, [club.el('span', { textContent: label }), file]), bar, note, cancel];
   };
+  // Prices: "5,50" → 550. Empty → null (not offered). Anything else → NaN. And back
+  club.cents = function (t) { t = t.trim().replace('€', '').trim(); return !t ? null : /^\d{1,3}([.,]\d{1,2})?$/.test(t) ? Math.round(parseFloat(t.replace(',', '.')) * 100) : NaN; };
+  club.price = function (c) { return c === null ? '' : (c / 100).toFixed(2).replace('.', ','); };
 })();

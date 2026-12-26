@@ -7,8 +7,7 @@
   var data = null, sending = null, me = '', mine = false;
   function say(t) { $('cl-msg').textContent = t || ''; }
   function euro(c) { return (c / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }); }
-  // "3,50" → 350. Empty → null (not offered). Anything else → NaN
-  function cents(t) { t = t.trim().replace('€', '').trim(); return !t ? null : /^\d{1,3}([.,]\d{1,2})?$/.test(t) ? Math.round(parseFloat(t.replace(',', '.')) * 100) : NaN; }
+  var cents = club.cents;
   function field(label, input, hint) { return el('label', {}, [el('span', { textContent: label }), input].concat(hint ? [el('small', { textContent: hint })] : [])); }
   function button(text, cls, fn) { var b = el('button', { type: 'button', className: cls, textContent: text }); b.addEventListener('click', function () { if (!b.busy) { b.busy = true; Promise.resolve(fn()).then(function () { b.busy = false; }); } }); return b; }
 
@@ -47,8 +46,7 @@
 
   // Price fields with the split under them
   function prices(f, cut) {
-    var show = function (c) { return c === null ? '' : (c / 100).toFixed(2).replace('.', ','); };
-    var rent = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: show(f.rent) }), buy = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: show(f.buy) });
+    var rent = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.rent) }), buy = el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.buy) });
     var table = el('div', { className: 'cl-split' });
     function paint() {
       var lines = [['Alugar', cents(rent.value)], ['Comprar', cents(buy.value)]].filter(function (l) { return l[1]; });

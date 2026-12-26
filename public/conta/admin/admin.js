@@ -105,8 +105,11 @@
     var year = keep('year', el('input', { type: 'text', value: f.year, maxLength: 4, inputMode: 'numeric' }));
     var access = el('select', {}, [new Option('Só pessoas escolhidas', 'private'), new Option('Todos os membros', 'members')]); access.value = f.access; keep('access', access);
     var published = keep('published', el('input', { type: 'checkbox', checked: !!f.published }));
+    var rent = keep('rent', el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.rent) })), buy = keep('buy', el('input', { type: 'text', inputMode: 'decimal', maxLength: 7, value: club.price(f.buy) }));
     var form = el('form', {}, [
       el('div', { className: 'cl-two' }, [field('Título', title), field('Ano', year)]), field('Quem pode ver', access),
+      el('div', { className: 'cl-half' }, [field('Preço para alugar (€)', rent), field('Preço para comprar (€)', buy)]),
+      el('small', { textContent: 'Mínimo 5 €. Aparece na Cinemateca, no filme com o mesmo título. Vazio: sem essa opção.' }),
       el('label', { className: 'cl-check' }, [published, el('span', { textContent: 'Visível para quem tem acesso' })]),
       el('div', { className: 'cl-row' }, [el('button', { className: 'cl-btn ghost', textContent: 'Guardar' }), button('Apagar filme', 'cl-link', function () {
         if (sending) return say('Já há um envio a decorrer.');
@@ -114,10 +117,11 @@
       })])
     ]);
     submit(form, function () {
-      var now = { id: f.id, title: title.value, year: year.value, access: access.value, published: published.checked };
-      now.was = { title: title.was, year: year.was, access: access.was, published: published.was };
+      var now = { id: f.id, title: title.value, year: year.value, access: access.value, published: published.checked, rent: club.cents(rent.value), buy: club.cents(buy.value) };
+      if (now.rent !== now.rent || now.buy !== now.buy) { say(club.text('invalid_price')); return Promise.resolve(); }
+      now.was = { title: title.was, year: year.was, access: access.was, published: published.was, rent: club.cents(rent.was), buy: club.cents(buy.was) };
       return act('admin/film', now).then(function (d) {
-        if (d.ok) { title.was = now.title; year.was = now.year; access.was = now.access; published.was = now.published; }
+        if (d.ok) { title.was = now.title; year.was = now.year; access.was = now.access; published.was = now.published; rent.was = rent.value; buy.was = buy.value; }
       });
     });
 

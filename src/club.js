@@ -319,12 +319,13 @@ const slug = title => title.toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 async function saveFilm(c) {
   const b = c.body, db = c.env.DB, title = String(b.title || '').trim().slice(0, 120), year = String(b.year || '').trim().slice(0, 4);
   if (!title || (year && !/^\d{4}$/.test(year))) return fail('invalid_film');
-  const access = b.access === 'members' ? 'members' : 'private', published = b.published ? 1 : 0;
+  const access = b.access === 'members' ? 'members' : 'private', published = b.published ? 1 : 0, prices = readPrices(b);
+  if (!prices) return fail('invalid_price');
   if (b.id) {
     // only over what the page was showing, so an old tab can't undo someone's change
     const was = b.was || {};
-    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ? WHERE id = ? AND review = '' AND title = ? AND year = ? AND access = ? AND published = ? RETURNING id`)
-      .bind(title, year, access, published, String(b.id), String(was.title), String(was.year), String(was.access), was.published ? 1 : 0).first();
+    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ?, rent = ?, buy = ? WHERE id = ? AND review = '' AND title = ? AND year = ? AND access = ? AND published = ? AND rent IS ? AND buy IS ? RETURNING id`)
+      .bind(title, year, access, published, prices.rent, prices.buy, String(b.id), String(was.title), String(was.year), String(was.access), was.published ? 1 : 0, was.rent ?? null, was.buy ?? null).first();
     return row ? json({ ok: true, id: row.id }) : fail('changed', 409);
   }
   const id = slug(title);
@@ -571,10 +572,14 @@ async function reviewFilm(c) {
   return json({ ok: true });
 }
 
-// What everyone sees in the Cinemateca, after the house's films
+// What everyone sees in the Cinemateca: the directors' films, and the prices of the house's (the page has those films;
+// the price goes to the one with the same title, because the id is made from it)
 async function cinemateca(c) {
-  const films = await c.env.DB.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, poster FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`).all();
-  return json({ films: films.results.map(f => ({ ...f, poster: `/api/club/poster/${f.id}?v=${f.poster.slice(-20, -4)}` })) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  const [films, house] = await c.env.DB.batch([
+    c.env.DB.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, poster FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`),
+    c.env.DB.prepare(`SELECT id, rent, buy FROM films WHERE review = '' AND (rent IS NOT NULL OR buy IS NOT NULL)`),
+  ]);
+  return json({ house: house.results, films: films.results.map(f => ({ ...f, poster: `/api/club/poster/${f.id}?v=${f.poster.slice(-20, -4)}` })) }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
 /* ── addresses ── */
