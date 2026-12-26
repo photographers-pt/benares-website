@@ -1,8 +1,8 @@
 # Surprise page: Rita Cutting Room
 
-`https://thebenaresclub.com/surprise` is a password-protected page with a one-page video editor for the Rita footage. People drag clips onto a timeline, trim and reorder them, preview the cut, and export it as an MP4. Everything runs in the browser: no build step.
+`https://thebenaresclub.com/surprise` is a page for admins of the site, with a one-page video editor for the Rita footage. People drag clips onto a timeline, trim and reorder them, preview the cut, and export it as an MP4. Everything runs in the browser: no build step.
 
-The password is **`lala`**, in any capitalization (`LALA`, `Lala`, ` lala `...).
+To open it, log in at `/conta/` with an admin's email (`ADMIN_EMAILS`, a secret in Cloudflare).
 
 ## Where things are
 
@@ -11,7 +11,7 @@ public/surprise/               served at /surprise  (part of the main site, depl
   index.html                   lock screen + the whole editor in one file
   clips/                       the 42 web clips, 1280×720, 25 fps, H.264 + AAC (about 40 MB)  ← PUT THE VIDEOS HERE
   thumbs/                      one 320×180 poster per clip
-src/worker.js                  the password check and the gate in front of clips/ and thumbs/
+src/worker.js                  the admin check and the gate in front of clips/ and thumbs/
 wrangler.jsonc                 "run_worker_first" sends those paths through the Worker
 tools/surprise/                not served by the website
   compress.sh                  turns camera originals into clips/ and thumbs/
@@ -30,21 +30,18 @@ Three panels side by side (stacked on a phone), then the timeline underneath:
 
 The timeline starts **blank**. A cut the visitor builds is kept in their browser and restored next time.
 
-## How the password works
+## How the lock works
 
-- `/surprise` itself is public, but it only shows a lock screen. The editor does not start, and no clip or thumbnail is requested, until the password is accepted.
-- Admins logged in at `/conta/` go straight in, without the password.
-- The password is checked **by the Worker** (`POST /surprise/unlock`), not in the browser, so it is not in the page source. A correct password sets a cookie (`surprise_pass`, 30 days, only sent to `/surprise`).
-- The Worker only serves `/surprise/clips/*` and `/surprise/thumbs/*` to browsers that have that cookie. Without it those URLs answer `403`, so the videos can't be fetched by guessing their address.
-- This is a light lock for a surprise, not strong security: the password is short and there is no limit on attempts. For something sensitive use [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) instead.
-
-**Change the password:** edit `SURPRISE_DEFAULT_PASSWORD` in `src/worker.js`, or in Cloudflare (Workers & Pages → `benares-worker` → Settings → Variables and Secrets) add a **Secret** called `SURPRISE_PASSWORD` (use type Secret, not Text: plain-text variables that aren't in `wrangler.jsonc` can be wiped by the next deploy). Optionally add a secret `SURPRISE_SECRET` (a long random string) so the cookie can't be worked out from the code. Anyone already unlocked stays unlocked until their cookie expires, unless you change `SURPRISE_SECRET`.
+- `/surprise` itself is public, but it only shows a lock screen. The editor does not start, and no clip or thumbnail is requested, unless the visitor is an admin.
+- The page asks the Worker (`GET /surprise/unlock`), which checks the session from `/conta/` (`isAdmin` in `src/club.js`).
+- The Worker only serves `/surprise/clips/*` and `/surprise/thumbs/*` to admins. Anyone else gets `403`. Clips already watched stay in that browser for up to a week.
+- There used to be a shared password. It was removed on 26 Dec 2026: anyone could read it in the public code.
 
 ## Download link
 
-After unlocking, a **Download clips** button next to *Export MP4* opens a SwissTransfer link with the clips in a new tab.
+A **Download clips** button next to *Export MP4* opens a SwissTransfer link with the clips in a new tab.
 
-The link is not written in `index.html`. The Worker sends it to the page only once the password was accepted (`downloadUrl` in the `/surprise/unlock` response), so it can't be read from the public page source. (If this repo is public, the link is of course visible in `src/worker.js` on GitHub.)
+The link is not written in `index.html`. The Worker sends it to the page only for an admin (`downloadUrl` in the `/surprise/unlock` response), so it can't be read from the public page source. (If this repo is public, the link is of course visible in `src/worker.js` on GitHub.)
 
 SwissTransfer links expire (the free plan keeps them for a limited time), so when the button stops working, upload again and replace `SURPRISE_DEFAULT_DOWNLOAD_URL` in `src/worker.js` (or set a Secret `SURPRISE_DOWNLOAD_URL`).
 
@@ -63,13 +60,13 @@ Cloudflare's per-file limit for the site is 25 MiB; the largest clip is about 3 
 
 ## Run it locally
 
-The password check needs the Worker, so a plain static server won't do. From the repo root:
+The lock needs the Worker, so a plain static server won't do. From the repo root:
 
 ```bash
 npx wrangler dev
 ```
 
-then open <http://localhost:8787/surprise>. (With a static server the lock screen shows but can't unlock.)
+then open <http://localhost:8787/surprise>. (With a static server the lock screen shows but can't open. To log in locally the accounts must be set up: see the header of `src/club.js`.)
 
 ## How export works
 

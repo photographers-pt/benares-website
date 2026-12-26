@@ -14,12 +14,12 @@ export default {
       return handleClub(request, env, url);
     }
 
-    // /surprise: password check, and the files behind it (see wrangler.jsonc run_worker_first)
+    // /surprise: is this an admin, and the files behind the lock (see wrangler.jsonc run_worker_first)
     if (url.pathname === '/surprise/unlock') {
       return handleSurpriseUnlock(request, env, url);
     }
     if (url.pathname.startsWith('/surprise/clips/') || url.pathname.startsWith('/surprise/thumbs/')) {
-      return handleSurpriseAsset(request, env);
+      return handleSurpriseAsset(request, env, url);
     }
 
     // /posts: the whole page is for admins only
@@ -33,30 +33,19 @@ export default {
 };
 
 /* ──────────────────────────────────────────────────────────────
-   /surprise — password gate
+   /surprise — video editor for admins of the site (accounts: src/club.js)
 
    The page itself (public/surprise/index.html) is public and only shows a lock screen.
-   What is protected are the clips and thumbnails: the Worker only serves
-   /surprise/clips/* and /surprise/thumbs/* to browsers that carry a cookie that
-   POST /surprise/unlock hands out after a correct password, and to admins logged in at /conta/.
-
-   Password: "lala", any capitalization. Change it by editing the default below, or set a
-   SURPRISE_PASSWORD secret in Cloudflare (use type Secret so it survives deploys). Optionally set a
-   SURPRISE_SECRET secret, a long random string, so the cookie can't be worked out from this file.
+   What is protected are the clips and thumbnails: the Worker only serves /surprise/clips/* and
+   /surprise/thumbs/* to an admin logged in at /conta/. GET /surprise/unlock tells the page whether to open.
 
    The "download the clips" link (SwissTransfer) is not written in the page: this Worker hands it to
-   the page only after the password was accepted, so it can't be read from the public HTML.
+   the page only when an admin is asking, so it can't be read from the public HTML.
    Links expire, so when it does, change SURPRISE_DEFAULT_DOWNLOAD_URL below (or set a
    SURPRISE_DOWNLOAD_URL secret).
    ────────────────────────────────────────────────────────────── */
 
-const SURPRISE_DEFAULT_PASSWORD = 'lala';
 const SURPRISE_DEFAULT_DOWNLOAD_URL = 'https://www.swisstransfer.com/dl/01a14efc-0e4b-714e-bb47-9f3faf77996b';
-const SURPRISE_COOKIE = 'surprise_pass';
-const SURPRISE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-
-const normalizePassword = s => String(s == null ? '' : s).trim().toLowerCase();
-
 function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -64,80 +53,18 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
-// The cookie value: an HMAC that only this Worker can produce.
-async function surpriseToken(env) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw', enc.encode(env.SURPRISE_SECRET || 'benares-surprise-v1'),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('surprise-unlocked'));
-  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function sameString(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-function readCookie(request, name) {
-  const header = request.headers.get('Cookie') || '';
-  for (const part of header.split(';')) {
-    const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
-  }
-  return null;
-}
-
 const surpriseDownloadUrl = env => env.SURPRISE_DOWNLOAD_URL || SURPRISE_DEFAULT_DOWNLOAD_URL;
 
-// The password's cookie, or an admin logged in at /conta/
-async function isSurpriseUnlocked(request, env) {
-  const cookie = readCookie(request, SURPRISE_COOKIE);
-  return (!!cookie && sameString(cookie, await surpriseToken(env))) || isAdmin(request, env, new URL(request.url));
-}
-
 async function handleSurpriseUnlock(request, env, url) {
-  // GET: is this browser already unlocked?
-  if (request.method === 'GET') {
-    return (await isSurpriseUnlocked(request, env))
-      ? jsonResponse({ ok: true, downloadUrl: surpriseDownloadUrl(env) })
-      : jsonResponse({ ok: false });
-  }
-  if (request.method !== 'POST') {
-    return jsonResponse({ ok: false }, 405, { Allow: 'GET, POST' });
-  }
-
-  let password = '';
-  try {
-    password = (await request.json()).password;
-  } catch {
-    return jsonResponse({ ok: false }, 400);
-  }
-
-  const expected = normalizePassword(env.SURPRISE_PASSWORD || SURPRISE_DEFAULT_PASSWORD);
-  if (!sameString(normalizePassword(password), expected)) {
-    return jsonResponse({ ok: false }, 401);
-  }
-
-  const cookie = [
-    `${SURPRISE_COOKIE}=${await surpriseToken(env)}`,
-    'Path=/surprise',
-    `Max-Age=${SURPRISE_COOKIE_MAX_AGE}`,
-    'HttpOnly',
-    'SameSite=Lax',
-    url.protocol === 'https:' ? 'Secure' : '',
-  ].filter(Boolean).join('; ');
-  return jsonResponse({ ok: true, downloadUrl: surpriseDownloadUrl(env) }, 200, { 'Set-Cookie': cookie });
+  if (request.method !== 'GET') return jsonResponse({ ok: false }, 405, { Allow: 'GET' });
+  return (await isAdmin(request, env, url)) ? jsonResponse({ ok: true, downloadUrl: surpriseDownloadUrl(env) }) : jsonResponse({ ok: false });
 }
 
-async function handleSurpriseAsset(request, env) {
+async function handleSurpriseAsset(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
-  if (!(await isSurpriseUnlocked(request, env))) {
+  if (!(await isAdmin(request, env, url))) {
     return new Response('Locked', { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
   return withRange(request, await env.ASSETS.fetch(request));
@@ -171,7 +98,7 @@ async function handlePosts(request, env, url) {
 async function withRange(request, res) {
   const headers = new Headers(res.headers);
   headers.set('Accept-Ranges', 'bytes');
-  // behind a password: browsers may keep it for a week, shared caches must not
+  // for admins only: browsers may keep it for a week, shared caches must not
   if (res.ok) headers.set('Cache-Control', 'private, max-age=604800');
 
   const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get('Range') || '').trim());

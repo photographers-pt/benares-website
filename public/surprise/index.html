@@ -241,20 +241,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .sheet-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .sheet-sum{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
 
-/* ---------- password lock ---------- */
+/* ---------- lock ---------- */
 .lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--bg)}
 .lock-card{width:min(360px,100%);display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
 .lock-logo{display:block;width:72px;height:72px;border-radius:50%;margin:0 auto 6px}
 .lock-title{margin:0;font-family:var(--f-display);font-weight:760;font-stretch:118%;font-size:1.35rem;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
 .lock-sub{margin:0 0 8px;color:var(--muted)}
-.lock-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.lock-input{height:42px;padding:0 14px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-size:1rem;text-align:center;letter-spacing:.08em}
-.lock-input:focus{border-color:var(--accent)}
-.lock-btn{height:42px}
-.lock-error{margin:4px 0 0;color:var(--danger);font-size:.9rem}
-.lock-card.shake{animation:lockShake .35s}
-@keyframes lockShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-@media (prefers-reduced-motion: reduce){ .lock-card.shake{animation:none} }
+.lock-btn{height:42px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* ---------- phone / narrow ---------- */
 /* medium widths: the preview sits under the clip bin, the timeline monitor keeps the right column */
@@ -287,15 +280,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 </head>
 <body>
 <div class="lock" id="lock" hidden>
-  <form class="lock-card" id="lockForm" autocomplete="off">
+  <div class="lock-card">
     <img class="lock-logo" src="/icon-192.png" width="72" height="72" alt="Club Benares">
-    <h1 class="lock-title">A surprise is waiting</h1>
-    <p class="lock-sub">Enter the password to open it.</p>
-    <label class="lock-label" for="lockInput">Password</label>
-    <input class="lock-input" id="lockInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-    <button class="btn primary lock-btn" id="lockBtn" type="submit">Unlock</button>
-    <p class="lock-error" id="lockError" role="alert" hidden></p>
-  </form>
+    <h1 class="lock-title">Rita Cutting Room</h1>
+    <p class="lock-sub" id="lockText">Admins only. Log in with your account.</p>
+    <a class="btn primary lock-btn" id="lockGo" href="/conta/">Log in</a>
+  </div>
 </div>
 
 <div class="app" hidden>
@@ -409,7 +399,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 </div>
 
 <script>
-// Started by the lock screen below once the password was accepted (nothing loads before that).
+// Started by the lock screen below once the Worker says this is an admin (nothing loads before that).
 window.startCuttingRoom = () => {
 "use strict";
 
@@ -1361,13 +1351,12 @@ requestAnimationFrame(refit);
 };
 </script>
 <script>
-// Password lock. The password is checked by the Worker (POST /surprise/unlock), which also hands out
-// the cookie that lets the browser load the clips and thumbnails. Nothing about the password lives here.
+// Lock. The Worker (GET /surprise/unlock) says whether this is an admin logged in at /conta/, and only then serves
+// the clips and thumbnails.
 (() => {
-  const lock = document.getElementById("lock"), form = document.getElementById("lockForm");
-  const input = document.getElementById("lockInput"), btn = document.getElementById("lockBtn"), err = document.getElementById("lockError");
+  const lock = document.getElementById("lock");
   let started = false;
-  // The download link comes from the Worker after unlocking; it is not written in this file.
+  // The download link comes from the Worker, for admins only; it is not written in this file.
   function open(downloadUrl) {
     if (started) return;
     started = true;
@@ -1380,32 +1369,20 @@ requestAnimationFrame(refit);
     }
     window.startCuttingRoom();
   }
-  function showLock() { lock.hidden = false; input.focus(); }
+  function showLock() {
+    lock.hidden = false;
+    // Logged in, but not as an admin
+    fetch("/api/club/me").then(r => r.json()).then(d => {
+      if (!d.user) return;
+      document.getElementById("lockText").textContent = "Your account isn't an admin.";
+      document.getElementById("lockGo").textContent = "My account";
+    }).catch(() => {});
+  }
 
-  // Already unlocked on this browser (cookie from an earlier visit)? Go straight in.
   fetch("/surprise/unlock", { credentials: "same-origin", cache: "no-store" })
     .then(r => r.json())
     .then(d => { if (d && d.ok) open(d.downloadUrl); else showLock(); })
     .catch(showLock);
-
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    err.hidden = true; btn.disabled = true;
-    try {
-      const r = await fetch("/surprise/unlock", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: input.value })
-      });
-      if (r.ok) { open((await r.json()).downloadUrl); return; }
-      err.textContent = r.status === 401 ? "That's not it. Try again." : "Something went wrong. Try again.";
-    } catch (e2) {
-      err.textContent = "Couldn't reach the server. Check your connection and try again.";
-    }
-    err.hidden = false; btn.disabled = false;
-    input.select();
-    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
-  });
 })();
 </script>
 </body>
