@@ -58,7 +58,7 @@
     }
     key = JSON.stringify(d.items);
     if ($('ps-items').dataset.t !== key) { $('ps-items').dataset.t = key; $('ps-items').replaceChildren.apply($('ps-items'), d.items.map(item)); }
-    put($('ps-hint'), 'Mostra este código à entrada e no bar. Muda a cada minuto: uma captura de ecrã não serve.');
+    put($('ps-hint'), d.items.length ? 'Mostra este código à entrada e no bar. Muda a cada minuto: uma captura de ecrã não serve.' : 'Mostra este código à entrada. Muda a cada minuto: uma captura de ecrã não serve.');
   }
 
   function load() {

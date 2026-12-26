@@ -6,7 +6,7 @@
 
    Event: an admin makes it and opens it by hand. One is open at a time, and it closes by itself after OPEN_HOURS.
    `entry`: all = free for everyone, paid = free with the metallic card, none = needs a ticket.
-   `items`: what is given out, [{ k, label, black, metal }]: how many each kind of card gets at this event.
+   `items`: what the metallic card gets at this event, [{ k, label, metal }]. The black card never gets anything free but the entry.
 
    QR code: number-minute-signature. It changes every minute and lasts about three, so a screenshot sent to a friend is no use.
    It opens /conta/porta/, which only works for admins and people with `door`.
@@ -86,14 +86,14 @@ export async function saveEvent(c) {
   const entry = ['all', 'paid', 'none'].includes(b.entry) ? b.entry : 'all', items = [];
   const sent = Array.isArray(b.items) ? b.items.slice(0, 8) : [], kept = sent.map(i => i?.k);
   for (const i of sent) {
-    const label = line(i?.label, 40), black = Number(i?.black || 0), metal = Number(i?.metal || 0);
+    const label = line(i?.label, 40), metal = Number(i?.metal || 0);
     if (!label) continue;
-    if (![black, metal].every(n => Number.isInteger(n) && n >= 0 && n <= 20)) return fail('invalid_amount');
+    if (!(Number.isInteger(metal) && metal >= 0 && metal <= 20)) return fail('invalid_amount');
     // The key ties it to what was already given, whatever it is called later. A new one gets it from its name,
     // so taking an offer away and adding it back in the middle of the night doesn't start its count over
     const own = (await sign(c.key, `item|${label.toLowerCase()}`)).slice(0, 8), free = x => !items.some(y => y.k === x);
     const k = /^[0-9a-f]{8}$/.test(i.k) && free(i.k) ? i.k : free(own) && !kept.includes(own) ? own : crypto.randomUUID().slice(0, 8);
-    items.push({ k, label, black, metal });
+    items.push({ k, label, metal });
   }
   const values = [title, day, line(b.place, 120), entry, JSON.stringify(items)];
   if (b.id) {
@@ -129,7 +129,7 @@ export const forgetUses = (db, userId) => [
 /* ── one person at the open event ── */
 
 const person = (c, user) => sign(c.key, `who|${user.email.replace(/\+[^@]*@/, '@')}`);      // name+anything@ is the same inbox
-const limitOf = (item, paid) => paid ? item.metal : item.black;
+const limitOf = (item, paid) => paid ? item.metal : 0;
 
 async function standing(c, event, user) {
   const used = (await c.env.DB.prepare(`SELECT item, COUNT(*) AS n, MAX(at) AS at FROM uses WHERE event_id = ? AND who = ? GROUP BY item`)

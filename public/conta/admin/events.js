@@ -11,7 +11,7 @@
   function offer(i, totals) {
     var out = el('button', { type: 'button', className: 'cl-link', textContent: 'Retirar' });
     var row = el('div', { className: 'ev-offer' }, [
-      field('Oferta', el('input', { type: 'text', name: 'label', maxLength: 40, required: true, value: i.label })), number('black', 'Cartão preto', i.black), number('metal', 'Cartão metálico', i.metal), out]);
+      field('Oferta', el('input', { type: 'text', name: 'label', maxLength: 40, required: true, value: i.label })), number('metal', 'Quantidade', i.metal), out]);
     row.querySelector('[name=label]').setAttribute('list', 'ev-known');
     row.dataset.k = i.k || '';
     out.addEventListener('click', function () {
@@ -27,19 +27,19 @@
     entry.value = e.entry;
     var offers = el('div', { className: 'ev-offers' }, e.items.map(function (i) { return offer(i, totals); }));
     var more = el('button', { type: 'button', className: 'cl-link', textContent: 'Juntar oferta' });
-    more.addEventListener('click', function () { var r = offer({ label: '', black: 0, metal: 1 }); offers.append(r); form.dirty = true; r.querySelector('input').focus(); });
+    more.addEventListener('click', function () { var r = offer({ label: '', metal: 1 }); offers.append(r); form.dirty = true; r.querySelector('input').focus(); });
     var form = el('form', {}, [
       field('Nome do evento', el('input', { type: 'text', name: 'title', maxLength: 120, required: true, value: e.title })),
       el('div', { className: 'ev-two' }, [field('Data', el('input', { type: 'date', name: 'day', required: true, value: e.day })), field('Entrada', entry)]),
       field('Local', el('input', { type: 'text', name: 'place', maxLength: 120, value: e.place })),
-      el('p', { className: 'ev-note', textContent: 'Ofertas: quantas recebe cada pessoa neste evento, conforme o cartão.' }), offers, more,
+      el('p', { className: 'ev-note', textContent: 'Ofertas: só para o cartão metálico. Quantas recebe cada pessoa neste evento.' }), offers, more,
       el('button', { className: 'cl-btn' + (e.id ? ' ghost' : ''), textContent: e.id ? 'Guardar' : 'Criar evento' })]);
     form.addEventListener('input', function () { form.dirty = true; });
     form.save = function () {
       if (form.busy) return Promise.resolve({ error: 'busy' });
       form.busy = true;
       return act('admin/event', { id: e.id, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value,
-        items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), black: Number(v('black')), metal: Number(v('metal')) }; })
+        items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), metal: Number(v('metal')) }; })
       }, e.id ? 'Guardado.' : 'Criado.', done).then(function (d) { form.busy = false; return d; });
     };
     form.addEventListener('submit', function (ev) { ev.preventDefault(); form.save(); });
@@ -89,7 +89,7 @@
   club.events = function (box, list, act) {
     if (!fresh) {
       var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10), holder = el('details', { className: 'ad-card ev-new' });
-      var start = function () { holder.replaceChildren(el('summary', { textContent: 'Novo evento' }), editor({ title: '', day: today, place: '', entry: 'all', items: [{ label: KNOWN[0], black: 0, metal: 1 }] }, act, function () { holder.open = false; start(); })); };
+      var start = function () { holder.replaceChildren(el('summary', { textContent: 'Novo evento' }), editor({ title: '', day: today, place: '', entry: 'all', items: [{ label: KNOWN[0], metal: 1 }] }, act, function () { holder.open = false; start(); })); };
       start(); fresh = holder;
       box.append(el('datalist', { id: 'ev-known' }, KNOWN.map(function (k) { return new Option(k, k); })), holder, el('div', {}));
     }

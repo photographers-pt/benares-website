@@ -65,7 +65,7 @@
 .ev-on::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: .45rem; background: #35c26f; border-radius: 50%; }
 .ev-two { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
 .ev-offers { display: grid; gap: .85rem; }
-.ev-offer { display: grid; grid-template-columns: 1fr 100px 110px auto; align-items: end; gap: .6rem; }
+.ev-offer { display: grid; grid-template-columns: 1fr 110px auto; align-items: end; gap: .6rem; }
 .ev-offer .cl-link { align-self: end; min-height: 46px; }
 .cl .ev-note { margin: .4rem 0 0; font-size: .85rem; }
 .cl-mine { text-align: center; }

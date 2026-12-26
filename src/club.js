@@ -40,7 +40,7 @@ const CODE_MINUTES = 10;
 const CODE_TRIES = 5;
 const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare includes 3,000, then charges
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
-const MAILS_EVENT = 400;                     // both, on a day with an event open: people make their card at the door, on the same wifi
+const MAILS_EVENT = 150;                     // both, on a day with an event open: people make their card at the door, on the same wifi
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
 const CUT = 50;                                           // % of the price that stays with the club
@@ -200,7 +200,7 @@ async function askCode(c) {
   const ip = address(c.request), inbox = email.replace(/\+[^@]*@/, '@'), boss = admins(c.env).includes(email);
   const known = boss || await c.env.DB.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
   const night = !!(await openNow(c.env.DB));
-  const ok = await allowed(c, 'code-ip', ip, night ? 200 : 20, HOUR) && await allowed(c, 'code-ip-day', ip, night ? MAILS_EVENT : 40, DAY)
+  const ok = await allowed(c, 'code-ip', ip, night ? 100 : 20, HOUR) && await allowed(c, 'code-ip-day', ip, night ? MAILS_EVENT : 40, DAY)
     && await allowed(c, 'code-one', `${inbox}|${ip}`, 5, HOUR) && await allowed(c, 'code-inbox', inbox, boss ? 20 : 10, DAY)
     && (known || await allowed(c, 'mail-new', 'all', night ? MAILS_EVENT : MAILS_NEW, DAY)) && await allowed(c, 'mail', 'all', night ? MAILS_EVENT : MAILS_A_DAY, DAY);
   if (!ok) return fail('too_many', 429);
@@ -223,7 +223,7 @@ async function askCode(c) {
 async function logIn(c) {
   const email = readEmail(c.body.email), code = String(c.body.code || '').replace(/\s/g, ''), db = c.env.DB, now = Date.now();
   if (!email || !/^\d{6}$/.test(code)) return fail('wrong_code', 401);
-  if (!(await allowed(c, 'login-ip', address(c.request), (await openNow(c.env.DB)) ? 400 : 40, HOUR))) return fail('too_many', 429);
+  if (!(await allowed(c, 'login-ip', address(c.request), (await openNow(c.env.DB)) ? 200 : 40, HOUR))) return fail('too_many', 429);
   const browser = await sha256(token(c.request, c.url, 'club-ask'));
   // the try is counted before the code is compared, so tries sent at the same time count too
   const row = await db.prepare(`UPDATE codes SET tries = tries + 1 WHERE email = ? AND browser = ? AND expires_at > ? AND tries < ? RETURNING hash`)
