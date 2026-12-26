@@ -1,4 +1,4 @@
-import { handleClub } from './club.js';
+import { handleClub, isAdmin } from './club.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -22,7 +22,7 @@ export default {
       return handleSurpriseAsset(request, env);
     }
 
-    // /posts: the whole page is behind the same password as /surprise
+    // /posts: the whole page is for admins only
     if (url.pathname === '/posts' || url.pathname.startsWith('/posts/')) {
       return handlePosts(request, env, url);
     }
@@ -65,13 +65,13 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
 }
 
 // The cookie value: an HMAC that only this Worker can produce.
-async function surpriseToken(env, message = 'surprise-unlocked') {
+async function surpriseToken(env) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw', enc.encode(env.SURPRISE_SECRET || 'benares-surprise-v1'),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
   );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('surprise-unlocked'));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -143,37 +143,15 @@ async function handleSurpriseAsset(request, env) {
 }
 
 /* ──────────────────────────────────────────────────────────────
-   /posts — the team's Instagram tool, behind the same password as /surprise
+   /posts — the team's Instagram tool, for admins of the site (accounts: src/club.js)
 
-   Without the cookie nothing under /posts/ is served, only the lock screen (public/posts/lock.html).
+   Without an admin's session nothing under /posts/ is served, only the lock screen (public/posts/lock.html).
    Files added to public/posts/ are protected by this too. The GitHub repository is public, though:
    whatever is committed can be read there.
    ────────────────────────────────────────────────────────────── */
 
-const POSTS_COOKIE = 'posts_pass';
-
 async function handlePosts(request, env, url) {
-  const token = await surpriseToken(env, 'posts-unlocked');
-
-  if (url.pathname === '/posts/unlock') {
-    if (request.method !== 'POST') return jsonResponse({ ok: false }, 405, { Allow: 'POST' });
-    let password = '';
-    try {
-      password = (await request.json()).password;
-    } catch {
-      return jsonResponse({ ok: false }, 400);
-    }
-    if (!sameString(normalizePassword(password), normalizePassword(env.SURPRISE_PASSWORD || SURPRISE_DEFAULT_PASSWORD))) {
-      return jsonResponse({ ok: false }, 401);
-    }
-    const secure = url.protocol === 'https:' ? '; Secure' : '';
-    return jsonResponse({ ok: true }, 200, {
-      'Set-Cookie': `${POSTS_COOKIE}=${token}; Path=/posts; Max-Age=${SURPRISE_COOKIE_MAX_AGE}; HttpOnly; SameSite=Lax${secure}`,
-    });
-  }
-
-  const cookie = readCookie(request, POSTS_COOKIE);
-  const open = !!cookie && sameString(cookie, token);
+  const open = await isAdmin(request, env, url);
   const isPage = ['/posts', '/posts/', '/posts/index', '/posts/index.html'].includes(url.pathname);
   if (!open && !isPage) return new Response('Locked', { status: 403, headers: { 'Cache-Control': 'no-store' } });
 

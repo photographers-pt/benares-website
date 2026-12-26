@@ -9,12 +9,9 @@
   <style>
     .lock { width: 100%; max-width: 360px; margin: auto; padding: 2rem 1.25rem; }
     .lock h1 { font-family: var(--font-serif); font-size: 4rem; font-weight: 400; line-height: 1; text-transform: uppercase; }
-    .lock label { display: block; margin: 1.4rem 0 .3rem; font-size: .8rem; color: var(--text-secondary); }
-    .lock input, .lock button { width: 100%; min-height: 46px; padding: .6rem .8rem; font: inherit; font-size: 1rem; border-radius: var(--radius-sm); }
-    .lock input { color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-strong); }
-    .lock button { margin-top: .7rem; font-weight: 600; color: #000; background: var(--text-primary); border: 0; cursor: pointer; }
-    .lock :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
-    .lock p { min-height: 1.6em; margin-top: .7rem; font-size: .9rem; color: var(--text-secondary); }
+    .lock p { margin: 1.2rem 0; font-size: .95rem; color: var(--text-secondary); }
+    main .lock a { display: block; text-decoration: none; padding: .8rem; font-weight: 600; text-align: center; color: #000; background: var(--text-primary); border-radius: var(--radius-sm); }
+    .lock a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
   </style>
   <script src="/i18n-dict.js"></script>
   <script src="/i18n.js"></script>
@@ -29,31 +26,27 @@
   <div id="header-container"></div>
 
   <main>
-    <!-- Shown by src/worker.js in place of /posts/ until the password is right -->
-    <form class="lock" id="lock">
+    <!-- Shown by src/worker.js in place of /posts/ to anyone who is not an admin -->
+    <div class="lock">
       <h1>Posts</h1>
-      <label for="pass">Palavra-passe</label>
-      <input type="password" id="pass" autocomplete="current-password" autocapitalize="none" required>
-      <button type="submit">Entrar</button>
-      <p id="msg" role="alert"></p>
-    </form>
+      <p id="msg">Só para admins. Entra com a tua conta.</p>
+      <a href="/conta/" id="go">Entrar</a>
+    </div>
   </main>
 
   <div id="footer-container"></div>
 
   <script src="/shared.js"></script>
   <script>
-    document.getElementById('lock').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var msg = document.getElementById('msg'), pass = document.getElementById('pass');
-      msg.textContent = '';
-      try {
-        var r = await fetch('/posts/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass.value }) });
-        if (r.ok) { location.replace('/posts/'); return; }
-        msg.textContent = r.status === 401 ? 'Palavra-passe errada.' : 'Não foi possível entrar. Tenta outra vez.';
-      } catch (err) { msg.textContent = 'Não foi possível entrar. Tenta outra vez.'; }
-      pass.select();
-    });
+    // The session only exists on https (as in /conta/api.js)
+    if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace('https:' + location.href.slice(5));
+    // Logged in, but not as an admin
+    fetch('/api/club/me').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.user) return;
+      if (d.user.role === 'admin') return location.replace('/posts/');     // logged in meanwhile, in another tab
+      document.getElementById('msg').textContent = 'A tua conta não é de admin.';
+      document.getElementById('go').textContent = 'A minha conta';
+    }).catch(function () {});
   </script>
 </body>
 </html>

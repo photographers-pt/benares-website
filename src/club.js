@@ -150,6 +150,14 @@ async function visitor(c) {
   return user;
 }
 
+// For the pages outside /api/club/ that only admins may open (/posts/, in worker.js). Any problem means no
+export async function isAdmin(request, env, url) {
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  if ((url.protocol !== 'https:' && !local) || missing(env).length || !token(request, url)) return false;
+  try { return (await visitor({ request, env, url }))?.role === 'admin'; }
+  catch (err) { console.error('club: isAdmin', err && err.message); return false; }
+}
+
 /* ── log in ── */
 
 const EMAIL = {
