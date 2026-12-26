@@ -1,9 +1,13 @@
 /* The membership card: club.card(user) writes it, and it floats and tilts by itself. Looks: card.css.
    The light follows the tilt. The mouse, a finger or (Android) the phone's own movement tilt it.
-   No number yet: when there is one, it goes in .mc-line. */
+   Black for everyone, metallic for subscribers (user.paid). */
 (function () {
   'use strict';
-  var stage = document.getElementById('mc'), card = stage.querySelector('.mc');
+  var stage = document.getElementById('mc');
+  stage.innerHTML = '<div class="mc black"><div class="mc-face"><div class="mc-cut"><div class="mc-symbol"></div></div><div class="mc-cut"><div class="mc-logo"></div></div>' +
+    '<div class="mc-text"><div class="mc-row"><div class="mc-name" translate="no" hidden></div><div class="mc-number" translate="no"></div></div>' +
+    '<div class="mc-line"><span class="mc-role">Membro</span><span><span>Desde</span> <span class="mc-year" translate="no"></span></span></div></div></div></div>';
+  var card = stage.querySelector('.mc');
   var film = document.getElementById('cl-player'), still = matchMedia('(prefers-reduced-motion: reduce)');
   var MOST = 15;                                  // degrees
   var x = 4, y = -65, tx = 0, ty = 0, held = false, seen = false, frame = 0, last = 0, phone = null, phoneAt = 0;
@@ -58,12 +62,14 @@
   club.card = function (user) {
     var name = stage.querySelector('.mc-name'), n = user.name.length;
     name.textContent = user.name; name.hidden = !n;
-    name.className = 'mc-name' + (n > 34 ? ' longer' : n > 17 ? ' long' : '');
+    name.className = 'mc-name' + (n > 30 ? ' longer' : n > 14 ? ' long' : '');
     if (user.role) {
       var role = stage.querySelector('.mc-role');
-      role.textContent = { admin: 'Admin', director: 'Realizador' }[user.role] || 'Membro';
+      role.textContent = { admin: 'Admin', director: 'Realizador' }[user.role] || (user.paid ? 'Subscritor' : 'Membro');
       if (user.role === 'admin') role.setAttribute('translate', 'no'); else role.removeAttribute('translate');
     }
+    if (user.paid !== undefined) card.classList.toggle('black', !user.paid);
+    if (user.number) stage.querySelector('.mc-number').textContent = user.number;
     if (user.since) stage.querySelector('.mc-year').textContent = user.since;
   };
 })();

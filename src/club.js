@@ -26,8 +26,12 @@
    keeps the rest and pays the payment fees and VAT from it (CUT).
    Each film keeps the split its director accepted when sending it (`films.cut`).
 
+   Card numbers, passes with a QR code, events and the door: pass.js.
+
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
+
+import { PASS_TABLES, USER_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, openNow, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
 const SITE = 'https://thebenaresclub.com';
@@ -36,6 +40,7 @@ const CODE_MINUTES = 10;
 const CODE_TRIES = 5;
 const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare includes 3,000, then charges
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
+const MAILS_EVENT = 400;                     // both, on a day with an event open: people make their card at the door, on the same wifi
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
 const CUT = 50;                                           // % of the price that stays with the club
@@ -61,16 +66,16 @@ const FILM_COLUMNS = {
   minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0', carted: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
 };
 
-const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
+export const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
 });
-const fail = (error, status = 400) => json({ error }, status);
+export const fail = (error, status = 400) => json({ error }, status);
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
 const random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async text => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 const admins = env => String(env.ADMIN_EMAILS || '').split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
 
-function same(a, b) {
+export function same(a, b) {
   if (a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -86,13 +91,16 @@ let setup = null;
 function prepare(env) {
   if (!setup) {
     setup = (async () => {
-      await env.DB.batch(TABLES.map(sql => env.DB.prepare(sql)));
-      const have = (await env.DB.prepare(`PRAGMA table_info(films)`).all()).results.map(r => r.name);
-      for (const [name, type] of Object.entries(FILM_COLUMNS)) {
-        if (have.includes(name)) continue;
-        try { await env.DB.prepare(`ALTER TABLE films ADD COLUMN ${name} ${type}`).run(); }
-        catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }   // another instance was faster
+      await env.DB.batch([...TABLES, ...PASS_TABLES].map(sql => env.DB.prepare(sql)));
+      for (const [table, columns] of [['films', FILM_COLUMNS], ['users', USER_COLUMNS]]) {
+        const have = (await env.DB.prepare(`PRAGMA table_info(${table})`).all()).results.map(r => r.name);
+        for (const [name, type] of Object.entries(columns)) {
+          if (have.includes(name)) continue;
+          try { await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`).run(); }
+          catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }   // another instance was faster
+        }
       }
+      await env.DB.prepare(NUMBER_INDEX).run();
       await env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('signing', ?)`).bind(random(32)).run();
       const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'signing'`).first();
       return crypto.subtle.importKey('raw', new TextEncoder().encode(row.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -101,7 +109,7 @@ function prepare(env) {
   }
   return setup;
 }
-const sign = async (key, text) => hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
+export const sign = async (key, text) => hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
 
 // One person's address. A home connection has a whole IPv6 /64, so that counts as one
 function address(request) {
@@ -144,7 +152,7 @@ async function visitor(c) {
   const t = token(c.request, c.url);
   if (!t) return null;
   const user = await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.role, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
+    `SELECT u.id, u.email, u.name, u.role, u.created_at, u.number, u.paid, u.paid_until, u.door FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
   ).bind(await sha256(t), Date.now()).first();
   if (user && admins(c.env).includes(user.email)) user.role = 'admin';
   return user;
@@ -154,7 +162,7 @@ async function visitor(c) {
 export async function isAdmin(request, env, url) {
   const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if ((url.protocol !== 'https:' && !local) || missing(env).length || !token(request, url)) return false;
-  try { return (await visitor({ request, env, url }))?.role === 'admin'; }
+  try { await prepare(env); return (await visitor({ request, env, url }))?.role === 'admin'; }
   catch (err) { console.error('club: isAdmin', err && err.message); return false; }
 }
 
@@ -191,9 +199,10 @@ async function askCode(c) {
   if (!email) return fail('invalid_email');
   const ip = address(c.request), inbox = email.replace(/\+[^@]*@/, '@'), boss = admins(c.env).includes(email);
   const known = boss || await c.env.DB.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
-  const ok = await allowed(c, 'code-ip', ip, 20, HOUR) && await allowed(c, 'code-ip-day', ip, 40, DAY)
+  const night = !!(await openNow(c.env.DB));
+  const ok = await allowed(c, 'code-ip', ip, night ? 200 : 20, HOUR) && await allowed(c, 'code-ip-day', ip, night ? MAILS_EVENT : 40, DAY)
     && await allowed(c, 'code-one', `${inbox}|${ip}`, 5, HOUR) && await allowed(c, 'code-inbox', inbox, boss ? 20 : 10, DAY)
-    && (known || await allowed(c, 'mail-new', 'all', MAILS_NEW, DAY)) && await allowed(c, 'mail', 'all', MAILS_A_DAY, DAY);
+    && (known || await allowed(c, 'mail-new', 'all', night ? MAILS_EVENT : MAILS_NEW, DAY)) && await allowed(c, 'mail', 'all', night ? MAILS_EVENT : MAILS_A_DAY, DAY);
   if (!ok) return fail('too_many', 429);
 
   const n = crypto.getRandomValues(new Uint32Array(2));
@@ -214,7 +223,7 @@ async function askCode(c) {
 async function logIn(c) {
   const email = readEmail(c.body.email), code = String(c.body.code || '').replace(/\s/g, ''), db = c.env.DB, now = Date.now();
   if (!email || !/^\d{6}$/.test(code)) return fail('wrong_code', 401);
-  if (!(await allowed(c, 'login-ip', address(c.request), 40, HOUR))) return fail('too_many', 429);
+  if (!(await allowed(c, 'login-ip', address(c.request), (await openNow(c.env.DB)) ? 400 : 40, HOUR))) return fail('too_many', 429);
   const browser = await sha256(token(c.request, c.url, 'club-ask'));
   // the try is counted before the code is compared, so tries sent at the same time count too
   const row = await db.prepare(`UPDATE codes SET tries = tries + 1 WHERE email = ? AND browser = ? AND expires_at > ? AND tries < ? RETURNING hash`)
@@ -225,6 +234,7 @@ async function logIn(c) {
 
   const first = await db.prepare(`INSERT OR IGNORE INTO users (id, email, created_at) VALUES (?, ?, ?) RETURNING id`).bind(random(12), email, now).first();
   const user = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
+  if (first) await giveNumber(db, user.id);
   const t = random(32);
   await db.prepare(`INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)`).bind(await sha256(t), user.id, now + SESSION_DAYS * DAY).run();
   return json({ ok: true, first: !!first }, 200, { 'Set-Cookie': cookie(c.url, t, SESSION_DAYS * DAY / 1000) });
@@ -248,6 +258,7 @@ async function deleteAccount(c) {
   const db = c.env.DB, id = c.user.id;
   if (await db.prepare(`SELECT id FROM films WHERE owner = ?`).bind(id).first()) return fail('has_films', 409);
   await db.batch([
+    ...forgetUses(db, id),
     db.prepare(`DELETE FROM grants WHERE user_id = ?`).bind(id), db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(id),
     db.prepare(`DELETE FROM codes WHERE email = ?`).bind(c.user.email), db.prepare(`DELETE FROM users WHERE id = ?`).bind(id),
   ]);
@@ -272,7 +283,9 @@ async function me(c) {
   const { email, name, role } = c.user;
   const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
   const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
-  return json({ open: true, user: { email, name, role, owns, since: new Date(c.user.created_at).getUTCFullYear() }, films: films.results, waiting });
+  const number = c.user.number ?? await giveNumber(c.env.DB, c.user.id), event = await openNow(c.env.DB), tonight = event?.title ?? null;
+  return json({ open: true, user: { email, name, role, owns, number, paid: isPaid(c.user, event), door: role === 'admin' || !!c.user.door, since: new Date(c.user.created_at).getUTCFullYear() },
+    tonight, films: films.results, waiting });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks
@@ -312,10 +325,11 @@ async function filmVideo(c, id) {
 
 async function adminList(c) {
   const db = c.env.DB;
+  await giveNumbers(db);
   const [films, users, grants, uploads, seen, total] = await db.batch([
     db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
       f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, f.carted, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
-    db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 5000`),
+    db.prepare(`SELECT id, email, name, role, created_at, number, paid, paid_until, door FROM users ORDER BY created_at DESC LIMIT 5000`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
     db.prepare(`SELECT film_id, what, n FROM seen`),
@@ -324,7 +338,7 @@ async function adminList(c) {
   const boss = admins(c.env);
   return json({
     films: films.results, interest: interest(films.results, seen.results), grants: grants.results, uploads: uploads.results,
-    people: total.results[0].n, users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role })),
+    people: total.results[0].n, users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role, metal: isPaid(u) })), events: await listEvents(db),
   });
 }
 
@@ -662,13 +676,15 @@ const POST = {
   'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
   'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/list': [listFilm, 'admin'],
+  'admin/card': [setCard, 'admin'], 'admin/event': [saveEvent, 'admin'], 'admin/event-open': [switchEvent, 'admin'], 'admin/event-delete': [deleteEvent, 'admin'],
+  'door/read': [readPass, 'door'], 'door/give': [giveItem, 'door'], 'door/undo': [takeBack, 'door'],
   'upload/start': [startUpload, 'maker'], 'upload/finish': [finishUpload, 'maker'],
   'director/film': [saveOwn, 'director'], 'director/prices': [setPrices, 'director'], 'director/submit': [submitFilm, 'director'],
   // whoever stops being a director can still take their films out
   'director/withdraw': [withdrawFilm, 'user'], 'director/delete': [deleteOwn, 'user'],
 };
 const PUT = { 'upload/part': [putPart, 'maker'], 'director/poster': [putPoster, 'director'], 'admin/poster': [putPoster, 'admin'] };
-const MAY = { all: () => true, user: r => !!r, maker: r => r === 'admin' || r === 'director', director: r => r === 'director', admin: r => r === 'admin' };
+const MAY = { all: () => true, user: r => !!r, maker: r => r === 'admin' || r === 'director', director: r => r === 'director', admin: r => r === 'admin', door: (r, u) => r === 'admin' || !!u?.door };
 
 export async function handleClub(request, env, url) {
   const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
@@ -688,6 +704,8 @@ export async function handleClub(request, env, url) {
       if (film) return await filmVideo(c, film[1]);
       const poster = /^poster\/([a-z0-9-]{1,120})$/.exec(path);
       if (poster) return await posterImage(c, poster[1]);
+      if (path === 'pass') return c.user ? await myPass(c) : fail('log_in', 401);
+      if (path === 'door') return !c.user ? fail('log_in', 401) : MAY.door(c.user.role, c.user) ? await doorNow(c) : fail('no_access', 403);
       if (path === 'cinemateca') return await cinemateca(c);
       if (path === 'director') return c.user ? await ownFilms(c) : fail('log_in', 401);
       if (path === 'admin') return c.user?.role === 'admin' ? await adminList(c) : fail('no_access', c.user ? 403 : 401);
@@ -696,7 +714,7 @@ export async function handleClub(request, env, url) {
     const table = { POST, PUT }[method], route = table && Object.hasOwn(table, path) ? table[path] : null;
     if (!route) return fail('not_found', 404);
     if (route[1] !== 'all' && !c.user) return fail('log_in', 401);
-    if (!MAY[route[1]](c.user?.role)) return fail('no_access', 403);
+    if (!MAY[route[1]](c.user?.role, c.user)) return fail('no_access', 403);
     if (method === 'POST') {
       if (Number(request.headers.get('Content-Length')) > 10000) return fail('invalid_request');
       try { c.body = await request.json(); } catch (e) { return fail('invalid_request'); }

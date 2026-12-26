@@ -47,6 +47,10 @@
     return null;
   }
 
+  // /conta/?ir=cartao: whoever came here to log in goes back to where they were going
+  var go = { cartao: '/conta/cartao/', porta: '/conta/porta/' }[new URLSearchParams(location.search).get('ir')], isNew = false;
+  function home() { if (go) location.replace(go); else show('cl-home'); }
+
   function load() {
     return call('me').then(function (d) {
       if (d.error) {
@@ -72,10 +76,12 @@
       if (d.waiting) $('cl-due').replaceChildren(d.waiting === 1 ? '1 ' : d.waiting + ' ', el('span', { textContent: d.waiting === 1 ? 'filme à espera de aprovação' : 'filmes à espera de aprovação' }));
       $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
       $('cl-offer').hidden = d.user.role !== 'member';
+      $('cl-door').hidden = !d.user.door;
+      $('cl-tonight').hidden = !d.tonight; $('cl-tonight').querySelector('strong').textContent = d.tonight || '';
       $('cl-name').value = d.user.name;
       $('cl-none').hidden = d.films.length > 0; $('cl-more').hidden = !d.films.length;
       $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
-      show('cl-home');
+      if (isNew) show('cl-home'); else home();
     });
   }
   function hi(name) { $('cl-hi').textContent = name ? ', ' + name.split(' ')[0] : ''; club.card({ name: name }); }
@@ -150,7 +156,8 @@
         return;
       }
       pending(null); clearInterval(timer);
-      return load().then(function () { if (d.first && at === 'cl-home') { show('cl-hello'); $('cl-first').value = ''; $('cl-first').focus({ preventScroll: true }); } });
+      isNew = !!d.first;
+      return load().then(function () { isNew = false; if (d.first && at === 'cl-home') { show('cl-hello'); $('cl-first').value = ''; $('cl-first').focus({ preventScroll: true }); } });
     });
   });
   code.addEventListener('input', function () {
@@ -171,13 +178,13 @@
   $('cl-retry').addEventListener('click', load);
   form('cl-hello', function () {
     var name = $('cl-first').value.trim();
-    if (!name) { show('cl-home'); return Promise.resolve(); }
+    if (!name) { home(); return Promise.resolve(); }
     return call('name', { name: name, as: shown }).then(function (d) {
       if (d.error) return say(club.text(d.error));
-      hi(d.name); $('cl-name').value = d.name; show('cl-home');
+      hi(d.name); $('cl-name').value = d.name; home();
     });
   });
-  $('cl-skip').addEventListener('click', function () { show('cl-home'); });
+  $('cl-skip').addEventListener('click', home);
 
   form('cl-data', function () {
     return call('name', { name: $('cl-name').value, as: shown }).then(function (d) {

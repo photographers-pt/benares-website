@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ler passes | Club Benares</title>
+  <meta name="description" content="Entrada nos eventos do Club Benares." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/conta/conta.css" />
+  <link rel="stylesheet" href="/conta/pass.css" />
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+  <div id="header-container"></div>
+  <main>
+    <noscript><div class="cl"><p>Esta página precisa de JavaScript.</p></div></noscript>
+    <div class="cl dr">
+      <h1>Ler passes</h1>
+      <p class="cl-msg" id="dr-msg" role="status">A carregar…</p>
+      <a class="cl-btn" id="dr-login" href="/conta/?ir=porta" hidden>Entrar</a>
+      <a class="cl-btn ghost" id="dr-open" href="/conta/admin/#eventos" hidden>Abrir um evento</a>
+      <div id="dr-panel" hidden>
+        <p class="dr-event"><strong id="dr-title" translate="no"></strong> <span id="dr-totals"></span></p>
+        <div id="dr-scan">
+          <div class="dr-cam" id="dr-cam"><video id="dr-video" playsinline muted></video><i></i><button type="button" class="cl-btn" id="dr-start">Abrir câmara</button></div>
+          <form id="dr-form"><label><span>Ou escreve o número do cartão</span><input type="text" id="dr-number" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required></label><button class="cl-btn ghost">Ver</button></form>
+        </div>
+        <section id="dr-person" tabindex="-1" hidden>
+          <div class="dr-who"><div><strong id="dr-name"></strong><small><span>Cartão</span> <span id="dr-no" translate="no"></span></small></div><span class="dr-kind" id="dr-kind"></span></div>
+          <p class="dr-verdict" id="dr-verdict" role="status"></p>
+          <ul class="dr-items" id="dr-items"></ul>
+          <button type="button" class="cl-btn" id="dr-next">Ler o próximo</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="/shared.js"></script>
+  <script src="/conta/api.js"></script>
+  <script src="/conta/porta/porta.js"></script>
+</body>
+</html>

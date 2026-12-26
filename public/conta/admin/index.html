@@ -8,6 +8,7 @@
   <meta name="robots" content="noindex" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/conta/conta.css" />
+  <link rel="stylesheet" href="/conta/pass.css" />
   <script src="/i18n-dict.js"></script>
   <script src="/i18n.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -28,7 +29,7 @@
       <p id="cl-enter" hidden>Entra na tua conta para continuar.</p>
       <div id="cl-panel" hidden>
         <div class="ad-jump" role="navigation" aria-label="Nesta página">
-          <a href="#filmes">Filmes</a><a href="#pessoas"><span>Pessoas</span> <b id="ad-count"></b></a><a href="#ferramentas">Ferramentas</a><a href="#publico">Público</a>
+          <a href="#filmes">Filmes</a><a href="#eventos">Eventos</a><a href="#pessoas"><span>Pessoas</span> <b id="ad-count"></b></a><a href="#ferramentas">Ferramentas</a><a href="#publico">Público</a>
         </div>
         <div id="filmes" tabindex="-1"></div>
         <form class="ad-new" id="ad-new">
@@ -42,9 +43,13 @@
           <section class="ad-group" id="ad-back"><h2><span>Devolvidos ao realizador</span> <b></b></h2><div></div></section>
           <p id="ad-none">Ainda não há filmes.</p>
         </div>
+        <h2 id="eventos" tabindex="-1">Eventos</h2>
+        <p>Abre o evento quando começar: os códigos dos passes só funcionam com um evento aberto. Fecha sozinho ao fim de 18 horas.</p>
+        <p><a class="cl-link" href="/conta/porta/">Ler passes</a></p>
+        <div id="ad-events"></div>
         <h2 id="pessoas" tabindex="-1">Pessoas</h2>
-        <p>Todas as contas do site, a mais recente primeiro. Quem marcares como Realizador pode enviar filmes.</p>
-        <input type="search" class="ad-find" id="ad-find" maxlength="120" autocomplete="off" placeholder="Procurar por nome ou email" aria-label="Procurar por nome ou email">
+        <p>Todas as contas do site, a mais recente primeiro. Quem marcares como Realizador pode enviar filmes. O cartão metálico é para quem paga a subscrição.</p>
+        <input type="search" class="ad-find" id="ad-find" maxlength="120" autocomplete="off" placeholder="Procurar por nome, email ou número" aria-label="Procurar por nome, email ou número">
         <ul class="cl-list" id="ad-users"></ul>
         <p class="ad-hint" id="ad-nobody" role="status"></p>
         <button type="button" class="cl-btn ghost" id="ad-more" hidden>Mostrar mais</button>
@@ -70,6 +75,7 @@
   <script src="/conta/player.js"></script>
   <script src="/conta/upload.js"></script>
   <script src="/conta/sheet.js"></script>
+  <script src="/conta/admin/events.js"></script>
   <script src="/conta/admin/admin.js"></script>
 </body>
 </html>

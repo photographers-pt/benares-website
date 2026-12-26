@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/conta/conta.css" />
   <link rel="stylesheet" href="/conta/card.css" />
+  <link rel="stylesheet" href="/conta/pass.css" />
   <script src="/i18n-dict.js"></script>
   <script src="/i18n.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -81,22 +82,21 @@
       <p class="cl-msg" id="cl-msg" role="status"></p>
 
       <div class="cl-hero">
-        <section class="mc-stage" id="mc" aria-label="Cartão de membro">
-          <div class="mc"><div class="mc-face">
-            <div class="mc-cut"><div class="mc-symbol"></div></div>
-            <div class="mc-cut"><div class="mc-logo"></div></div>
-            <div class="mc-text">
-              <div class="mc-name" translate="no" hidden></div>
-              <div class="mc-line"><span class="mc-role">Membro</span><span><span>Desde</span> <span class="mc-year" translate="no"></span></span></div>
-            </div>
-          </div></div>
-        </section>
+        <div class="cl-mine">
+          <section class="mc-stage" id="mc" aria-label="Cartão de membro"></section>
+          <a class="cl-btn" id="cl-pass" href="/conta/cartao/">Abrir o meu passe</a>
+          <p class="cl-tonight" id="cl-tonight" hidden><span>Aberto agora:</span> <strong translate="no"></strong></p>
+        </div>
         <div class="cl-areas">
           <a class="cl-area adm" id="cl-admin" href="/conta/admin/" hidden>
             <span class="cl-tag">Só admins</span>
             <strong>Administração</strong>
-            <small>Filmes, aprovações e pessoas</small>
+            <small>Filmes, eventos e pessoas</small>
             <span class="cl-due" id="cl-due" hidden></span>
+          </a>
+          <a class="cl-area" id="cl-door" href="/conta/porta/" hidden>
+            <strong>Ler passes</strong>
+            <small>Entrada e ofertas nos dias de evento</small>
           </a>
           <a class="cl-area" id="cl-director" href="/conta/realizador/" hidden>
             <strong>Enviar filmes</strong>
