@@ -475,9 +475,9 @@ async function ownFilms(c) {
   return json({ cut: CUT, films: films.results, uploads: uploads.results });
 }
 
-// Cents, or null for "not offered". 0,50 € is the least Stripe can charge
+// Cents, or null for "not offered". From 5 € to 500 €
 function readPrices(b) {
-  const good = v => v === null || (Number.isSafeInteger(v) && v >= 50 && v <= 50000);
+  const good = v => v === null || (Number.isSafeInteger(v) && v >= 500 && v <= 50000);
   const rent = b.rent ?? null, buy = b.buy ?? null;
   return good(rent) && good(buy) ? { rent, buy } : null;
 }

@@ -59,7 +59,7 @@
     }
     rent.addEventListener('input', paint); buy.addEventListener('input', paint); paint();
     return {
-      nodes: [el('div', { className: 'cl-half' }, [field('Preço para alugar (€)', rent), field('Preço para comprar (€)', buy)]), el('small', { textContent: 'Podes deixar um vazio se não quiseres essa opção. Mínimo 0,50 €.' }), table],
+      nodes: [el('div', { className: 'cl-half' }, [field('Preço para alugar (€)', rent), field('Preço para comprar (€)', buy)]), el('small', { textContent: 'Podes deixar um vazio se não quiseres essa opção. Mínimo 5 €.' }), table],
       read: function () { return { rent: cents(rent.value), buy: cents(buy.value) }; }
     };
   }
