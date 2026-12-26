@@ -3,7 +3,7 @@
   'use strict';
   var el = club.el, rows = {}, fresh = null;
   var KNOWN = ['Bebida grátis', 'Bilhete extra'];      // translated on the pass; anything else shows as it was written
-  var ENTRY = [['all', 'Grátis: bilhete para todos'], ['paid', 'Pago: bilhete só para subscritores']];
+  var ENTRY = [['all', 'Grátis: bilhete para todos'], ['paid', 'Pago: subscritores grátis']];
 
   function field(label, input, cls) { return el('label', { className: cls || '' }, [el('span', { textContent: label }), input]); }
   function number(name, label, value) { return field(label, el('input', { type: 'number', name: name, min: 0, max: 20, step: 1, required: true, value: value, inputMode: 'numeric' })); }
@@ -25,20 +25,28 @@
     var get = function (n) { return form.querySelector('[name=' + n + ']'); };
     var entry = el('select', { name: 'entry' }, ENTRY.map(function (o) { return new Option(o[1], o[0]); }));
     entry.value = e.entry;
+    var price = field('Preço (€)', el('input', { type: 'number', name: 'price', min: 1, max: 500, step: 0.01, inputMode: 'decimal', value: e.price ? e.price / 100 : '' }));
+    function priced() { price.hidden = price.querySelector('input').disabled = entry.value !== 'paid'; }
+    entry.addEventListener('change', priced); priced();
+    function tick(name, label, on) { return el('label', { className: 'cl-check' }, [el('input', { type: 'checkbox', name: name, checked: !!on }), el('span', { textContent: label })]); }
     var offers = el('div', { className: 'ev-offers' }, e.items.map(function (i) { return offer(i, totals); }));
     var more = el('button', { type: 'button', className: 'cl-link', textContent: 'Juntar oferta' });
     more.addEventListener('click', function () { var r = offer({ label: '', metal: 1 }); offers.append(r); form.dirty = true; r.querySelector('input').focus(); });
     var form = el('form', {}, [
       field('Nome do evento', el('input', { type: 'text', name: 'title', maxLength: 120, required: true, value: e.title })),
-      el('div', { className: 'ev-two' }, [field('Data', el('input', { type: 'date', name: 'day', required: true, value: e.day })), field('Entrada', entry)]),
+      el('div', { className: 'ev-two' }, [field('Data', el('input', { type: 'date', name: 'day', required: true, value: e.day })), field('Hora', el('input', { type: 'time', name: 'time', value: e.time || '' })), field('Entrada', entry), price]),
       field('Local', el('input', { type: 'text', name: 'place', maxLength: 120, value: e.place })),
+      tick('shown', 'Mostrar na página Eventos', e.shown),
+      tick('test', 'Evento de teste: comprar não cobra nada', e.test),
+      el('p', { className: 'ev-note', textContent: 'Ainda não há pagamentos no site. Um evento pago só se pode comprar se for de teste.' }),
       el('p', { className: 'ev-note', textContent: 'Ofertas: só para o cartão metálico. Quantas recebe cada pessoa neste evento.' }), offers, more,
       el('button', { className: 'cl-btn' + (e.id ? ' ghost' : ''), textContent: e.id ? 'Guardar' : 'Criar evento' })]);
     form.addEventListener('input', function () { form.dirty = true; });
     form.save = function () {
       if (form.busy) return Promise.resolve({ error: 'busy' });
       form.busy = true;
-      return act('admin/event', { id: e.id, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value,
+      return act('admin/event', { id: e.id, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value, time: get('time').value,
+        price: entry.value === 'paid' && get('price').value ? Math.round(Number(get('price').value) * 100) : null, shown: get('shown').checked, test: get('test').checked,
         items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), metal: Number(v('metal')) }; })
       }, e.id ? 'Guardado.' : 'Criado.', done).then(function (d) { form.busy = false; return d; });
     };
@@ -53,9 +61,9 @@
   }
 
   function draw(e, act, another, people) {
-    var totals = e.totals, id = e.id; e = Object.assign({}, e, { totals: undefined });
+    var totals = e.totals, id = e.id, sold = e.tickets || 0; e = Object.assign({}, e, { totals: undefined, tickets: undefined });
     // The row and its form are kept apart: opening or closing an event doesn't touch what is being typed
-    var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items]), key = JSON.stringify([e, another]), old = rows[id], mine = old || (rows[id] = {});
+    var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items, e.time, e.price, e.shown, e.test]), key = JSON.stringify([e, another]), old = rows[id], mine = old || (rows[id] = {});
     mine.totals = totals;
     if (mine.saved !== saved) {
       var edit = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Editar evento' }), mine.form = editor(e, act, null, function () { return mine.totals; }),
@@ -67,7 +75,8 @@
       mine.key = key;
       mine.node = el('div', { className: 'cl-item ev' + (e.open ? ' open' : '') }, [
         el('div', { className: 'ev-head' }, [
-          el('div', { className: 'ad-person' }, [el('strong', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.day(e.day) + (e.place ? ' · ' + e.place : '') }), el('small', { className: 'ev-totals' })]),
+          el('div', { className: 'ad-person' }, [el('strong', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.day(e.day) + (e.time ? ' · ' + e.time : '') + (e.price ? ' · ' + club.euros(e.price) : '') + (e.place ? ' · ' + e.place : '') }),
+            el('small', {}, [el('span', { textContent: e.shown ? 'Na página Eventos' : 'Só os admins veem' })].concat(e.test ? [' · ', el('span', { textContent: 'Teste' })] : [])), el('small', { className: 'ev-totals' })]),
           e.open ? el('span', { className: 'ev-on', textContent: 'Aberto agora' }) : '',
           e.open ? button('Fechar evento', 'cl-btn ghost', function () { return act('admin/event-open', { id: id, open: false }, 'Evento fechado.'); })
             : button('Abrir evento', 'cl-btn', function () {
@@ -85,9 +94,9 @@
     mine.who.querySelector('ul').replaceChildren.apply(mine.who.querySelector('ul'), people.map(function (p) {
       return el('li', {}, [el('span', { translate: false, textContent: p.name + (p.number ? ' · ' + p.number : '') }), el('small', { translate: false, textContent: new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) })]);
     }));
-    var line = node.querySelector('.ev-totals'), parts = [['Entraram', totals.in || 0]].concat(e.items.map(function (i) { return [i.label, totals[i.k] || 0]; }));
+    var line = node.querySelector('.ev-totals'), parts = [['Bilhetes', sold], ['Entraram', totals.in || 0]].concat(e.items.map(function (i) { return [i.label, totals[i.k] || 0]; }));
     line.replaceChildren();
-    parts.forEach(function (p, n) { line.append(n ? ' · ' : '', el('span', { textContent: p[0], translate: !n || KNOWN.indexOf(p[0]) >= 0 }), ': ' + p[1]); });
+    parts.forEach(function (p, n) { line.append(n ? ' · ' : '', el('span', { textContent: p[0], translate: n < 2 || KNOWN.indexOf(p[0]) >= 0 }), ': ' + p[1]); });
     return node;
   }
 

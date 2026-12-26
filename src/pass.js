@@ -5,8 +5,11 @@
    (users.paid, with an optional last day). There is no payment here: an admin marks who pays.
 
    Event: an admin makes it and opens it by hand. One is open at a time, and it closes by itself after OPEN_HOURS.
-   `entry`: all = free event, a ticket for everyone. paid = paid event, a ticket here only for subscribers; whoever paid
-   some other way is let in by hand, and then has the ticket too.
+   `entry`: all = free event, a ticket for everyone. paid = paid event, a ticket for subscribers and for whoever got one here
+   (`tickets`); whoever paid some other way is let in by hand, and then has the ticket too.
+   `shown`: it is in the public Eventos page, and tickets can be taken before the day. `price` in cents.
+   `test`: a rehearsal. ONLY there can a paid ticket be got, with a pretend payment that charges nothing: a real paid event
+   can't be bought until there is a real payment. Tickets got that way (kind 'test') stop counting if the event stops being a test.
    `items`: what the metallic card gets at this event, [{ k, label, metal }]. The black card never gets anything free but the entry.
 
    QR code: number-minute-signature. It changes every minute and lasts about three, so a screenshot sent to a friend is no use.
@@ -26,8 +29,10 @@ export const PASS_TABLES = [
   `CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, title TEXT NOT NULL, day TEXT NOT NULL, place TEXT NOT NULL DEFAULT '', entry TEXT NOT NULL DEFAULT 'all', items TEXT NOT NULL DEFAULT '[]', opened_at INTEGER, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS uses (id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT NOT NULL, who TEXT NOT NULL, user_id TEXT NOT NULL, item TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS uses_who ON uses (event_id, who, item)`,
+  `CREATE TABLE IF NOT EXISTS tickets (event_id TEXT NOT NULL, who TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, price INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (event_id, who))`,
 ];
 export const USER_COLUMNS = { number: 'INTEGER', paid: 'INTEGER NOT NULL DEFAULT 0', paid_until: 'TEXT', door: 'INTEGER NOT NULL DEFAULT 0' };
+export const EVENT_COLUMNS = { time: `TEXT NOT NULL DEFAULT ''`, price: 'INTEGER', shown: 'INTEGER NOT NULL DEFAULT 0', test: 'INTEGER NOT NULL DEFAULT 0' };
 export const NUMBER_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS users_number ON users (number)`;
 
 /* ── numbers and cards ── */
@@ -48,6 +53,8 @@ export async function giveNumbers(db) {
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });      // 2026-12-31
 // At an event its own date counts too: a subscription that ends that day lasts the whole night, past midnight
 export const isPaid = (u, event) => u.paid === 1 && (!u.paid_until || today() <= u.paid_until || (!!event && event.day <= u.paid_until));
+// To enter, only the event's date counts: a subscription that ends before it doesn't cover it
+const covers = (u, event) => u.paid === 1 && (!u.paid_until || event.day <= u.paid_until);
 const goodDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 
 // Admins: which card, until when, and whether this person may read passes
@@ -69,12 +76,14 @@ export const openNow = async db => readEvent(await db.prepare(`SELECT * FROM eve
 const totals = async (db, id) => Object.fromEntries((await db.prepare(`SELECT item, COUNT(*) AS n FROM uses WHERE event_id = ? GROUP BY item`).bind(id).all()).results.map(r => [r.item, r.n]));
 
 export async function listEvents(db) {
-  const [events, uses] = await db.batch([
-    db.prepare(`SELECT * FROM events ORDER BY day DESC, created_at DESC LIMIT 200`),
+  const [events, uses, tickets] = await db.batch([
+    db.prepare(`SELECT * FROM events ORDER BY day DESC, time DESC, created_at DESC LIMIT 200`),
     db.prepare(`SELECT event_id, item, COUNT(*) AS n FROM uses GROUP BY event_id, item`),
+    db.prepare(`SELECT event_id, COUNT(*) AS n FROM tickets GROUP BY event_id`),
   ]);
   return events.results.map(readEvent).map(e => ({
     id: e.id, title: e.title, day: e.day, place: e.place, entry: e.entry, items: e.items, open: isOpen(e),
+    time: e.time, price: e.price, shown: !!e.shown, test: !!e.test, tickets: tickets.results.find(t => t.event_id === e.id)?.n || 0,
     totals: Object.fromEntries(uses.results.filter(u => u.event_id === e.id).map(u => [u.item, u.n])),
   }));
 }
@@ -102,12 +111,15 @@ export async function saveEvent(c) {
     const k = /^[0-9a-f]{8}$/.test(i.k) && free(i.k) ? i.k : free(own) && !kept.includes(own) ? own : crypto.randomUUID().slice(0, 8);
     items.push({ k, label, metal });
   }
-  const values = [title, day, line(b.place, 120), entry, JSON.stringify(items)];
+  const time = String(b.time || ''), price = entry === 'paid' && b.price != null && b.price !== '' ? Number(b.price) : null;
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return fail('invalid_date');
+  if (price !== null && !(Number.isInteger(price) && price >= 100 && price <= 50000)) return fail('invalid_ticket_price');
+  const values = [title, day, line(b.place, 120), entry, JSON.stringify(items), time, price, b.shown ? 1 : 0, b.test ? 1 : 0];
   if (b.id) {
-    const row = await db.prepare(`UPDATE events SET title = ?, day = ?, place = ?, entry = ?, items = ? WHERE id = ? RETURNING id`).bind(...values, String(b.id)).first();
+    const row = await db.prepare(`UPDATE events SET title = ?, day = ?, place = ?, entry = ?, items = ?, time = ?, price = ?, shown = ?, test = ? WHERE id = ? RETURNING id`).bind(...values, String(b.id)).first();
     return row ? json({ ok: true }) : fail('no_event', 404);
   }
-  await db.prepare(`INSERT INTO events (title, day, place, entry, items, id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(...values, crypto.randomUUID(), Date.now()).run();
+  await db.prepare(`INSERT INTO events (title, day, place, entry, items, time, price, shown, test, id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...values, crypto.randomUUID(), Date.now()).run();
   return json({ ok: true });
 }
 
@@ -123,7 +135,7 @@ export async function switchEvent(c) {
 
 export async function deleteEvent(c) {
   const db = c.env.DB, id = String(c.body.id || '');
-  await db.batch([db.prepare(`DELETE FROM uses WHERE event_id = ?`).bind(id), db.prepare(`DELETE FROM events WHERE id = ?`).bind(id)]);
+  await db.batch([db.prepare(`DELETE FROM uses WHERE event_id = ?`).bind(id), db.prepare(`DELETE FROM tickets WHERE event_id = ?`).bind(id), db.prepare(`DELETE FROM events WHERE id = ?`).bind(id)]);
   return json({ ok: true });
 }
 
@@ -131,6 +143,7 @@ export async function deleteEvent(c) {
 export const forgetUses = (db, userId) => [
   db.prepare(`DELETE FROM uses WHERE user_id = ? AND event_id NOT IN (SELECT id FROM events WHERE opened_at > ?)`).bind(userId, since()),
   db.prepare(`UPDATE uses SET user_id = '' WHERE user_id = ?`).bind(userId),
+  db.prepare(`DELETE FROM tickets WHERE user_id = ?`).bind(userId),
 ];
 
 /* ── one person at the open event ── */
@@ -138,26 +151,75 @@ export const forgetUses = (db, userId) => [
 const person = (c, user) => sign(c.key, `who|${user.email.replace(/\+[^@]*@/, '@')}`);      // name+anything@ is the same inbox
 const limitOf = (item, paid) => paid ? item.metal : 0;
 
+// A ticket that cost nothing is good only while the reason holds: the event is still free, or the person still subscribes
+const counts = (event, ticket, user) => !!ticket && (ticket.kind === 'test' ? !!event.test : ticket.kind !== 'free' || event.entry === 'all' || covers(user, event));
 async function standing(c, event, user) {
-  const used = (await c.env.DB.prepare(`SELECT item, COUNT(*) AS n, MAX(at) AS at FROM uses WHERE event_id = ? AND who = ? GROUP BY item`)
-    .bind(event.id, await person(c, user)).all()).results;
-  const of = k => used.find(u => u.item === k) || { n: 0, at: null }, paid = isPaid(user, event);
+  const db = c.env.DB, who = await person(c, user);
+  const [uses, tickets] = await db.batch([
+    db.prepare(`SELECT item, COUNT(*) AS n, MAX(at) AS at FROM uses WHERE event_id = ? AND who = ? GROUP BY item`).bind(event.id, who),
+    db.prepare(`SELECT kind FROM tickets WHERE event_id = ? AND who = ?`).bind(event.id, who),
+  ]);
+  const used = uses.results, bought = counts(event, tickets.results[0], user);
+  const of = k => used.find(u => u.item === k) || { n: 0, at: null }, paid = covers(user, event);
   return {
-    free: event.entry === 'all' || paid, entered: of('in').at,
+    free: event.entry === 'all' || paid || bought, bought, entered: of('in').at,
     items: event.items.map(i => ({ k: i.k, label: i.label, total: limitOf(i, paid), used: of(i.k).n, at: of(i.k).at })).filter(i => i.total || i.used),
   };
 }
-const face = e => ({ id: e.id, title: e.title, day: e.day, place: e.place, entry: e.entry });
+const face = e => ({ id: e.id, title: e.title, day: e.day, time: e.time, place: e.place, entry: e.entry, price: e.entry === 'paid' ? e.price : null, test: !!e.test });
+
+/* ── tickets before the day ── */
+
+const PUBLIC = `SELECT * FROM events WHERE shown = 1 AND (day >= ? OR opened_at > ?) ORDER BY day, time, created_at LIMIT 100`;
+const mine = async (c, user) => user ? (await c.env.DB.prepare(`SELECT event_id, kind FROM tickets WHERE who = ?`).bind(await person(c, user)).all()).results : [];
+
+// Public: what the Eventos page and the ticket page show
+export async function agenda(c) {
+  const events = (await c.env.DB.prepare(PUBLIC).bind(today(), since()).all()).results.map(readEvent), have = await mine(c, c.user);
+  return json({ user: !!c.user, events: events.map(e => ({
+    ...face(e), sale: e.entry === 'all' || (!!e.test && !!e.price),
+    ...(c.user ? { included: e.entry === 'paid' && covers(c.user, e), mine: counts(e, have.find(t => t.event_id === e.id), c.user) } : {}),
+  })) });
+}
+
+// { event, price }: the price the page was showing, so nobody pays another one
+export async function getTicket(c) {
+  const db = c.env.DB, e = readEvent(await db.prepare(`SELECT * FROM events WHERE id = ? AND shown = 1 AND (day >= ? OR opened_at > ?)`).bind(String(c.body.event || ''), today(), since()).first());
+  if (!e) return fail('no_event', 404);
+  const free = e.entry === 'all' || covers(c.user, e);
+  if (!free && !(e.test && e.price)) return fail('not_on_sale', 409);
+  if (!free && c.body.price !== e.price) return fail('price_changed', 409);
+  // one that may have stopped being good gives way to this one
+  await db.prepare(`INSERT INTO tickets (event_id, who, user_id, kind, price, at) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT (event_id, who) DO UPDATE SET kind = excluded.kind, price = excluded.price WHERE tickets.kind IN ('free', 'test')`)
+    .bind(e.id, await person(c, c.user), c.user.id, free ? 'free' : 'test', free ? 0 : e.price, Date.now()).run();
+  return json({ ok: true });
+}
+
+// Only what cost nothing can be given back here
+export async function dropTicket(c) {
+  await c.env.DB.prepare(`DELETE FROM tickets WHERE event_id = ? AND who = ? AND kind IN ('free', 'test')`).bind(String(c.body.event || ''), await person(c, c.user)).run();
+  return json({ ok: true });
+}
+
+async function coming(c, user, open) {
+  const have = await mine(c, user);
+  if (!have.length) return [];
+  const events = (await c.env.DB.prepare(`SELECT * FROM events WHERE day >= ? AND id NOT IN (SELECT event_id FROM uses WHERE who = ? AND item = 'in')
+    ORDER BY day, time LIMIT 100`).bind(today(), await person(c, user)).all()).results.map(readEvent);
+  return events.filter(e => e.id !== open?.id && counts(e, have.find(t => t.event_id === e.id), user)).map(face);
+}
 
 const mark = async (c, user, slot) => (await sign(c.key, `pass|${user.id}|${user.number}|${slot}`)).slice(0, 20);
 
 export async function myPass(c) {
   const u = c.user, number = u.number ?? await giveNumber(c.env.DB, u.id), event = await openNow(c.env.DB);
   const user = { name: u.name, role: u.role, number, paid: isPaid(u, event), since: new Date(u.created_at).getUTCFullYear() };
-  if (!event) return json({ user, event: null });
+  const next = await coming(c, u, event);
+  if (!event) return json({ user, event: null, coming: next });
   const slot = Math.floor(Date.now() / SLOT), now = await standing(c, event, u), ticket = now.free || !!now.entered;
   const code = ticket && number && `${number}-${slot.toString(36)}-${await mark(c, { id: u.id, number }, slot)}`;
-  return json({ user, event: face(event), ticket, code, ...now });
+  return json({ user, event: face(event), ticket, code, ...now, sale: !!event.shown && !!event.test && !!event.price, coming: next });
 }
 
 /* ── the door ── */
@@ -196,7 +258,7 @@ async function atDoor(c) {
   const user = await byNumber(c.env.DB, Number(b.number)), item = b.item === 'in' ? { k: 'in' } : event.items.find(i => i.k === b.item);
   if (!user) return { stop: fail('no_number', 404) };
   if (!item || !Number.isInteger(b.had) || b.had < 0) return { stop: fail('invalid_request') };
-  return { event, user, item: item.k, max: item.k === 'in' ? 1 : limitOf(item, isPaid(user, event)), who: await person(c, user) };
+  return { event, user, item: item.k, max: item.k === 'in' ? 1 : limitOf(item, covers(user, event)), who: await person(c, user) };
 }
 
 export async function giveItem(c) {
@@ -215,3 +277,11 @@ export async function takeBack(c) {
     AND (SELECT COUNT(*) FROM uses WHERE event_id = ?1 AND who = ?2 AND item = ?3) = ?4 RETURNING id`).bind(d.event.id, d.who, d.item, c.body.had).first();
   return row ? show(c, d.event, d.user, { ok: true }) : show(c, d.event, d.user, { error: 'already_used' }, 409);
 }
+
+// Two events to try the tickets with, asked for on 26 Dec 2026. Made once: deleting them in the admin page is for good
+export const FEB31 = [
+  ...[['18:00', 'all', null, '0f31fb31-1800-4a00-8000-000000000001'], ['21:00', 'paid', 500, '0f31fb31-2100-4a00-8000-000000000002']].map(([time, entry, price, id]) =>
+    [`INSERT INTO events (id, title, day, time, entry, price, items, shown, test, created_at) SELECT ?, 'Feb 31', '2027-03-01', ?, ?, ?, '[{"k":"feb31d01","label":"Bebida grátis","metal":1}]', 1, 1, ?
+      WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key = 'feb31')`, [id, time, entry, price, 1798300800000]]),
+  [`INSERT OR IGNORE INTO settings (key, value) VALUES ('feb31', 'made')`, []],
+];

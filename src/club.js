@@ -33,7 +33,7 @@
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
-import { PASS_TABLES, USER_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
+import { FEB31, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
 import { hashPassword, rightPassword, weakPassword, MAX_PASSWORD } from './password.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
@@ -95,7 +95,7 @@ function prepare(env) {
   if (!setup) {
     setup = (async () => {
       await env.DB.batch([...TABLES, ...PASS_TABLES].map(sql => env.DB.prepare(sql)));
-      for (const [table, columns] of [['films', FILM_COLUMNS], ['users', { ...USER_COLUMNS, pass: 'TEXT' }], ['sessions', { proved_at: 'INTEGER NOT NULL DEFAULT 0' }]]) {
+      for (const [table, columns] of [['films', FILM_COLUMNS], ['users', { ...USER_COLUMNS, pass: 'TEXT' }], ['events', EVENT_COLUMNS], ['sessions', { proved_at: 'INTEGER NOT NULL DEFAULT 0' }]]) {
         const have = (await env.DB.prepare(`PRAGMA table_info(${table})`).all()).results.map(r => r.name);
         for (const [name, type] of Object.entries(columns)) {
           if (have.includes(name)) continue;
@@ -104,6 +104,7 @@ function prepare(env) {
         }
       }
       await env.DB.prepare(NUMBER_INDEX).run();
+      if (env.NO_SAMPLES !== 'yes') await env.DB.batch(FEB31.map(([sql, values]) => env.DB.prepare(sql).bind(...values)));
       await env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('signing', ?)`).bind(random(32)).run();
       const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'signing'`).first();
       return crypto.subtle.importKey('raw', new TextEncoder().encode(row.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -730,7 +731,7 @@ function interest(films, seen) {
 
 const POST = {
   'code': [askCode, 'all'], 'login': [logIn, 'all'], 'how': [howToEnter, 'all'], 'password-login': [passwordLogin, 'all'], 'cart': [countCart, 'all'], 'seen': [countSeen, 'all'], 'logout': [logOut, 'all'],
-  'name': [setName, 'user'], 'password': [setPassword, 'user'], 'delete-account': [deleteAccount, 'user'],
+  'name': [setName, 'user'], 'password': [setPassword, 'user'], 'ticket/get': [getTicket, 'user'], 'ticket/drop': [dropTicket, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
   'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/list': [listFilm, 'admin'],
   'admin/card': [setCard, 'admin'], 'admin/event': [saveEvent, 'admin'], 'admin/event-open': [switchEvent, 'admin'], 'admin/event-delete': [deleteEvent, 'admin'],
@@ -763,6 +764,7 @@ export async function handleClub(request, env, url) {
       if (poster) return await posterImage(c, poster[1]);
       if (path === 'pass') return c.user ? await myPass(c) : fail('log_in', 401);
       if (path === 'door') return !c.user ? fail('log_in', 401) : MAY.door(c.user.role, c.user) ? await doorNow(c) : fail('no_access', 403);
+      if (path === 'agenda') return await agenda(c);
       if (path === 'cinemateca') return await cinemateca(c);
       if (path === 'director') return c.user ? await ownFilms(c) : fail('log_in', 401);
       if (path === 'admin') return c.user?.role === 'admin' ? await adminList(c) : fail('no_access', c.user ? 403 : 401);

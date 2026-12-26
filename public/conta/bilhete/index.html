@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilhete | Club Benares</title>
+  <meta name="description" content="Bilhete para um evento do Club Benares." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/conta/conta.css" />
+  <link rel="stylesheet" href="/conta/pass.css" />
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+  <div id="header-container"></div>
+  <main>
+    <noscript><div class="cl"><p>Esta página precisa de JavaScript.</p></div></noscript>
+    <div class="cl ps">
+      <p class="ps-note" id="bt-wait">A carregar…</p>
+      <button type="button" class="cl-btn ghost" id="bt-again" hidden>Tentar outra vez</button>
+      <div id="bt" hidden>
+        <h1>Bilhete</h1>
+        <div class="tk-slot" id="bt-paper"></div>
+        <p class="bt-note" id="bt-note"></p>
+        <p class="cl-err" id="bt-err" role="alert"></p>
+        <button class="cl-btn" id="bt-go"></button>
+        <a class="cl-btn" id="bt-see" href="/conta/cartao/" hidden>Ver o meu bilhete</a>
+      </div>
+      <a class="cl-link" href="/eventos/">Todos os eventos</a>
+    </div>
+  </main>
+  <script src="/shared.js"></script>
+  <script src="/conta/api.js"></script>
+  <script src="/conta/ticket.js"></script>
+  <script src="/conta/bilhete/bilhete.js"></script>
+</body>
+</html>

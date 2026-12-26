@@ -385,6 +385,7 @@
       font-size: 0.82rem;
       color: var(--text-secondary);
     }
+    .event-modal-meta-item[hidden] { display: none; }
     .event-modal-meta-item a {
       color: inherit;
       text-decoration: none;
@@ -553,7 +554,7 @@
       </div>
 
       <div class="event-list-wrap" id="event-list-wrap">
-        <div class="event-list" id="event-list"></div>
+        <div class="event-list" id="event-list"><p class="section-intro">A carregar…</p></div>
         <div class="event-list-cover">
           <div class="event-list-cover-inner">
             <span class="event-list-cover-icon">📅</span>
@@ -651,6 +652,8 @@
      *  }
      *
      *  Plataformas suportadas: Eventbrite, Meetup, qualquer URL externo.
+     *
+     *  Os eventos com "Mostrar na página Eventos" em /conta/admin/ juntam-se sozinhos a esta lista (e saem no dia seguinte).
      */
     const events = [];
 
@@ -666,9 +669,28 @@
       return ev.ticketUrl ? [{ short: 'Reservar', label: ev.ticketLabel || 'Reservar bilhetes', url: ev.ticketUrl }] : [];
     }
 
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+
+    /* Eventos criados em /conta/admin/, no formato da lista acima */
+    const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    function fromClub(e) {
+      const [y, m, d] = e.day.split('-').map(Number), month = `${MONTHS[m - 1]} ${y}`, url = `/conta/bilhete/#${e.id}`;
+      const euros = e.price ? (e.price / 100).toFixed(e.price % 100 ? 2 : 0).replace('.', ',') + ' €' : '';
+      const free = e.entry === 'all', open = free || e.sale || e.included;
+      return {
+        sort: e.day + e.time, day: String(d), month, date: `${d} ${month}`, time: e.time, name: e.title, tag: e.test ? 'Evento de teste' : '', location: e.place,
+        description: e.test ? 'Este evento não existe: serve para experimentar os bilhetes do site. Nada é cobrado.' : '', price: free ? 'Entrada livre' : euros, free,
+        actions: [e.mine ? { short: 'Ver o meu bilhete', label: 'Ver o meu bilhete', url: '/conta/cartao/' }
+          : { short: free || e.included ? 'Obter bilhete' : 'Comprar bilhete', label: free || e.included ? 'Obter bilhete' : 'Comprar bilhete', url: open ? url : null }],
+      };
+    }
+    const away = url => url.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"';
+
     /* ── Render list ── */
     const list = document.getElementById('event-list');
 
+    function render(events) {
+    list.replaceChildren();
     if (events.length === 0) {
       document.getElementById('event-list-wrap').classList.remove('preview');
       list.innerHTML = `
@@ -689,23 +711,23 @@
         row.setAttribute('tabindex', '0');
         row.setAttribute('aria-label', `Ver detalhes: ${ev.name}`);
 
-        const locationEl = ev.locationUrl
-          ? `<a class="event-location" href="${ev.locationUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+        const locationEl = !ev.location ? '' : ev.locationUrl
+          ? `<a class="event-location" href="${esc(ev.locationUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-               ${ev.location}
+               ${esc(ev.location)}
              </a>`
           : `<span class="event-time">
                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-               ${ev.location}
+               ${esc(ev.location)}
              </span>`;
 
         const actions = getActions(ev);
         const actionsEl = actions.length
           ? `<div class="event-actions">${actions.map(a => a.url
-              ? `<a class="btn-ticket" href="${a.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${a.short || a.label}</a>`
+              ? `<a class="btn-ticket" href="${esc(a.url)}"${away(a.url)} onclick="event.stopPropagation()">${a.short || a.label}</a>`
               : `<span class="btn-ticket is-soon" aria-disabled="true"><span>${a.short || a.label}</span><small>brevemente</small></span>`).join('')}</div>`
           : '';
-        const priceEl = ev.price ? `<span class="event-price${ev.free ? ' free' : ''}">${ev.price}</span>` : '';
+        const priceEl = ev.price ? `<span class="event-price${ev.free ? ' free' : ''}">${esc(ev.price)}</span>` : '';
 
         row.innerHTML = `
           <div class="event-date">
@@ -713,13 +735,13 @@
             <span class="event-date-month">${ev.month}</span>
           </div>
           <div class="event-info">
-            ${ev.tag ? `<span class="event-tag">${ev.tag}</span>` : ''}
-            <h3 class="event-name">${ev.name}</h3>
+            ${ev.tag ? `<span class="event-tag">${esc(ev.tag)}</span>` : ''}
+            <h3 class="event-name" translate="no">${esc(ev.name)}</h3>
             <div class="event-details">
-              <span class="event-time">
+              ${ev.time ? `<span class="event-time">
                 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                ${ev.time}
-              </span>
+                ${esc(ev.time)}
+              </span>` : ''}
               ${locationEl}
               ${priceEl}
             </div>
@@ -732,6 +754,16 @@
         list.appendChild(row);
       });
     }
+    }
+
+    if (events.length) render(events);
+    // Sem resposta do servidor, a página mostra só a lista acima
+    const wait = new AbortController();
+    setTimeout(() => wait.abort(), 6000);
+    const loadClub = signal => fetch('/api/club/agenda', { cache: 'no-store', signal }).then(r => r.ok ? r.json() : { events: [] })
+      .then(d => render([...events, ...d.events.map(fromClub).sort((a, b) => a.sort < b.sort ? -1 : 1)]));
+    loadClub(wait.signal).catch(() => render(events));
+    addEventListener('pageshow', e => { if (e.persisted) loadClub().catch(() => {}); });
 
     /* ── Modal ── */
     function openEventModal(ev) {
@@ -758,19 +790,20 @@
       tag.textContent   = ev.tag || '';
       title.textContent = ev.name;
       date.textContent  = ev.date || `${ev.day} ${ev.month}`;
-      time.textContent  = ev.time;
+      time.textContent  = ev.time || '';
+      time.closest('.event-modal-meta-item').hidden = !ev.time; location.closest('.event-modal-meta-item').hidden = !ev.location;
 
-      const address = ev.address ? `<span class="event-modal-address">${ev.address}</span>` : '';
+      const address = ev.address ? `<span class="event-modal-address">${esc(ev.address)}</span>` : '';
       if (ev.locationUrl) {
-        location.innerHTML = `<a href="${ev.locationUrl}" target="_blank" rel="noopener noreferrer">${ev.location}</a>${address}`;
+        location.innerHTML = `<a href="${esc(ev.locationUrl)}" target="_blank" rel="noopener noreferrer">${esc(ev.location)}</a>${address}`;
       } else {
-        location.innerHTML = `${ev.location}${address}`;
+        location.innerHTML = `${esc(ev.location)}${address}`;
       }
 
       desc.textContent = ev.description || '';
 
       if (ev.price) {
-        price.innerHTML = `${ev.free ? '' : 'Entrada: '}<strong>${ev.price}</strong>`;
+        price.innerHTML = `${ev.free ? '' : 'Entrada: '}<strong>${esc(ev.price)}</strong>`;
         price.style.display = '';
       } else {
         price.style.display = 'none';
@@ -778,7 +811,7 @@
 
       const actions = getActions(ev);
       actionsBox.innerHTML = actions.map(a => a.url
-        ? `<a class="event-modal-cta" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.label}</a>`
+        ? `<a class="event-modal-cta" href="${esc(a.url)}"${away(a.url)}>${a.label}</a>`
         : `<span class="event-modal-cta is-soon" aria-disabled="true"><span>${a.label}</span><small>brevemente</small></span>`).join('');
       actionsBox.hidden = actions.length === 0;
 

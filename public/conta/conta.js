@@ -49,7 +49,8 @@
   }
 
   // /conta/?ir=cartao: whoever came here to log in goes back to where they were going
-  var go = { cartao: '/conta/cartao/', porta: '/conta/porta/' }[new URLSearchParams(location.search).get('ir')], isNew = false;
+  var asked = new URLSearchParams(location.search), isNew = false;
+  var go = { cartao: '/conta/cartao/', porta: '/conta/porta/', bilhete: '/conta/bilhete/#' + (/^[0-9a-f-]{36}$/.exec(asked.get('e')) || '') }[asked.get('ir')];
   function home() { if (go) location.replace(go); else show('cl-home'); }
 
   function load() {

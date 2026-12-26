@@ -43,17 +43,36 @@
       el('small', {}, left ? [el('span', { textContent: left === 1 ? 'Resta' : 'Restam' }), ' ' + left + '/' + i.total] : [el('span', { textContent: 'Já usado' })])]);
   }
 
+  // Tickets for other days: on paper already, with the code to come
+  function coming(list) {
+    var box = $('tk-coming'), key = JSON.stringify(list);
+    if (box.dataset.t === key) return;
+    box.dataset.t = key;
+    box.replaceChildren.apply(box, list.map(function (e) {
+      var out = el('button', { type: 'button', className: 'cl-link', textContent: 'Já não vou' }), wrong = el('p', { className: 'cl-err' }); wrong.setAttribute('role', 'alert');
+      out.addEventListener('click', function () {
+        if (out.busy || !confirm(club.t('Largar este bilhete?'))) return;
+        out.busy = true;
+        call('ticket/drop', { event: e.id }, 10000).then(function (d) { out.busy = false; wrong.textContent = d.error ? club.text(d.error) : ''; if (!d.error) load(); });
+      });
+      return el('div', {}, [club.ticket(e, [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })]), out, wrong]);
+    }));
+  }
+
   function draw(d) {
     event = d.event;
     if (club.card) club.card(d.user);
-    var ticket = !!event && d.ticket;
+    var ticket = !!event && d.ticket, next = d.coming || [];
+    coming(next);
+    $('tk-none').hidden = !event && next.length > 0;
+    $('tk-buy').hidden = !event || ticket || !d.sale; if (event) $('tk-buy').href = '/conta/bilhete/#' + event.id;
     $('tk').hidden = !ticket;
-    put($('tk-none'), ticket ? '' : event ? 'Este evento é pago. Aqui, o bilhete é só para subscritores.' : 'O teu bilhete aparece aqui nos dias de evento.');
+    put($('tk-none'), ticket ? '' : event ? d.sale ? 'Este evento é pago.' : 'Este evento é pago. Aqui, o bilhete é só para subscritores.' : 'O teu bilhete aparece aqui nos dias de evento.');
     if (!ticket) { code(''); $('ps-code').replaceChildren(); $('ps-code').dataset.t = ''; put($('ps-hint'), ''); return; }
     put($('tk-no'), 'Nº ' + d.user.number);
-    put($('ps-event').querySelector('strong'), event.title); put($('ps-event').querySelector('span'), club.day(event.day) + (event.place ? ' · ' + event.place : ''));
+    put($('ps-event').querySelector('strong'), event.title); put($('ps-event').querySelector('span'), club.when(event));
     if (d.code) { if (window.qrcode) $('ps-code').dataset.t = ''; code(d.code); } else noCode('Ainda não tens número. Fala connosco.');
-    put($('ps-state'), event.entry === 'all' ? 'Entrada livre' : 'Subscritor');
+    put($('ps-state'), event.entry === 'all' ? 'Entrada livre' : d.user.paid ? 'Subscritor' : d.bought ? 'Bilhete comprado' : 'Bilhete');
     var stamp = $('tk-stamp'), key = String(d.entered || '');
     if (stamp.dataset.t !== key) { stamp.dataset.t = key; stamp.replaceChildren(); if (d.entered) stamp.append(el('span', { textContent: 'Já entraste' }), el('b', { translate: false, textContent: time(d.entered) })); }
     key = JSON.stringify(d.items);
