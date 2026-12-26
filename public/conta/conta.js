@@ -83,6 +83,7 @@
     box.append(img);
     var kids = [box, el('strong', { textContent: f.title, translate: false })];
     if (f.year) kids.push(el('small', { textContent: f.year }));
+    if (f.hidden) kids.push(el('small', { textContent: 'Escondido: só os admins veem' }));
     if (f.until) kids.push(el('small', {}, [el('span', { textContent: 'Disponível até' }), ' ' + new Date(f.until).toLocaleDateString('pt-PT')]));
     var b = el('button', { type: 'button', className: 'cl-film' }, kids);
     b.addEventListener('click', function () { play(f); });

@@ -93,6 +93,7 @@
 
 /* admin */
 .cl-item { padding: 1.1rem; margin-bottom: .9rem; border: 1px solid rgba(240,232,216,.16); border-radius: 10px; }
+.cl-item .cl-seen { margin-bottom: .8rem; color: var(--text-primary); }
 .cl-item form { margin-top: 1rem; }
 .cl-item summary { min-height: 32px; cursor: pointer; }
 .cl-two { display: grid; grid-template-columns: 1fr 110px; gap: .85rem; }

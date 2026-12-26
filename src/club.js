@@ -229,7 +229,10 @@ const CAN_WATCH = `f.published = 1 AND f.file IS NOT NULL AND (f.access = 'membe
 
 async function me(c) {
   if (!c.user) return json({ open: true, user: null });
-  const films = await c.env.DB.prepare(
+  // admins see every film that has a file, also the hidden ones
+  const films = c.user.role === 'admin' ? await c.env.DB.prepare(
+    `SELECT id, title, year, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL ORDER BY created_at DESC`
+  ).all() : await c.env.DB.prepare(
     `SELECT f.id, f.title, f.year, (SELECT CASE WHEN SUM(g.until IS NULL) > 0 THEN NULL ELSE MAX(g.until) END FROM grants g
        WHERE g.film_id = f.id AND g.user_id = ?1 AND f.access = 'private') AS until
      FROM films f WHERE ${CAN_WATCH} ORDER BY f.created_at DESC`

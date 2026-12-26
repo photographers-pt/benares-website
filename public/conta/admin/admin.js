@@ -87,6 +87,9 @@
   function film(f) {
     var half = data.uploads.some(function (u) { return u.film_id === f.id; });
     var state = f.ready ? size(f.size) : half ? 'Envio por acabar: escolhe o mesmo ficheiro' : 'Sem ficheiro';
+    var chosen = data.grants.filter(function (g) { return g.film_id === f.id && (!g.until || g.until > Date.now()); }).length;
+    var seen = !f.ready ? 'Ninguém pode ver: falta o ficheiro' : !f.published ? 'Escondido: abre Editar e marca Visível'
+      : f.access === 'members' ? 'Todos os membros podem ver' : chosen ? 'Só as pessoas escolhidas podem ver' : 'Ninguém pode ver: falta escolher pessoas';
     var file = el('input', { type: 'file', accept: 'video/mp4,.mp4' });
     var note = el('small', { role: 'status', textContent: '' }), bar = el('div', { className: 'cl-bar', hidden: true }, [el('i')]);
     var cancel = button('Parar', 'cl-link', function () { if (sending) sending.stop(); }); cancel.hidden = true;
@@ -117,7 +120,7 @@
       });
     });
 
-    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), field('Ficheiro do filme (MP4)', file), bar, note, cancel,
+    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), el('small', { className: 'cl-seen', textContent: seen }), field('Ficheiro do filme (MP4)', file), bar, note, cancel,
       el('details', { 'data-k': f.id + '/e' }, [el('summary', { textContent: 'Editar' }), form])];
     if (f.access === 'private') kids.push(people(f));
     return el('div', { className: 'cl-item' }, kids);
