@@ -29,7 +29,7 @@
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
-const FROM = { email: 'conta@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
+const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
 const SITE = 'https://thebenaresclub.com';
 const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
