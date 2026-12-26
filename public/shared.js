@@ -5,6 +5,10 @@ console.log("Complete shared.js loaded");
 // =================================
 
 function createHeader() {
+  // set by /conta/: only changes the button's word, the server decides who is logged in
+  let logged = false;
+  try { logged = localStorage.getItem('club-in') === '1'; } catch (e) { /* private mode */ }
+  const account = logged ? 'Conta' : 'Entrar';
   return `
     <style>
       nav a.active {
@@ -22,11 +26,24 @@ function createHeader() {
       /* "THE BAND" stands out in the menu (the text itself stays "The Band") */
       nav a[href="/team/"] { text-transform: uppercase; }
       @media (min-width: 769px) { nav a[href="/team/"] { letter-spacing: 0.06em; } }
+
+      /* log in: icon and word on the left; on phones only the icon, beside the menu button */
+      header a.account-btn { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: .5rem; box-sizing: border-box; height: 36px; padding: 0 .85rem 0 .65rem; font: 500 .8rem var(--font-family); color: var(--text-primary); text-decoration: none; border: 1px solid var(--border-strong); border-radius: 6px; }
+      header a.account-btn:hover { background: var(--bg-hover); }
+      header a.account-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+      @media (max-width: 560px) {
+        header a.account-btn { left: auto; right: calc(1rem + 36px + .5rem); width: 36px; padding: 0; justify-content: center; }
+        header a.account-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      }
     </style>
 
    <header>
       <a href="/">
         <img src="/media/logo-title-light.png" alt="Club Benares" style="height: 30px;">
+      </a>
+      <a class="account-btn" href="/conta/">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg>
+        <span>${account}</span>
       </a>
       <div id="lang-switch" class="lang-switch lang-switch--header" role="group" aria-label="Idioma" translate="no">
         <button type="button" class="lang-opt" data-set-lang="pt" lang="pt" aria-pressed="false">PT</button>

@@ -54,6 +54,8 @@
         return say(club.text(d.error));
       }
       shown = d.user ? d.user.email : null;
+      try { if (shown) localStorage.setItem('club-in', '1'); else localStorage.removeItem('club-in'); } catch (e) { /* private mode */ }
+      var word = document.querySelector('.account-btn span'); if (word) word.textContent = shown ? 'Conta' : 'Entrar';
       if (!d.open) return show('cl-closed');
       if (!d.user) {
         var p = pending();
