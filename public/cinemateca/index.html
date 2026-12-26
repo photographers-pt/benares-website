@@ -1367,9 +1367,12 @@
        FILM ROW (carousel)
     ════════════════════════════════ */
     const filmRow = document.getElementById('film-row');
-    document.getElementById('row-count').textContent = `${films.length} filmes`;
+    const rowCount = document.getElementById('row-count');
+    rowCount.textContent = `${films.length} filmes`;
+    // Directors write their own titles and names: never put them in the page as code
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 
-    films.forEach(film => {
+    function addCard(film) {
       const card = document.createElement('div');
       card.className = 'film-card' + (film.comingSoon ? ' coming-soon' : '');
       card.setAttribute('role', 'button');
@@ -1377,7 +1380,7 @@
       card.setAttribute('aria-label', `Ver detalhes de ${film.title}`);
 
       const posterHTML = film.poster
-        ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${film.title}" loading="lazy">`
+        ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${esc(film.title)}" loading="lazy">`
         : `<div class="film-poster-placeholder">${film.icon}</div>`;
 
       const badgeHTML = film.free
@@ -1401,8 +1404,8 @@
             </div>
           </div>
           <div class="film-card-info">
-            <h3 class="film-card-title">${film.title}</h3>
-            <p class="film-card-meta">${film.year} · ${film.director}</p>
+            <h3 class="film-card-title"${film.guest ? ' translate="no"' : ''}>${esc(film.title)}</h3>
+            <p class="film-card-meta">${esc([film.year, film.director].filter(Boolean).join(' · '))}</p>
             ${badgeHTML}
           </div>
         </div>
@@ -1415,7 +1418,27 @@
         openModal(film);
       });
       filmRow.appendChild(card);
-    });
+    }
+    films.forEach(addCard);
+
+    // Films by directors come after the house's own. They come from their accounts (src/club.js); if that fails, the page stays as it is
+    const guests = [], asked = location.hash.toLowerCase();      // modal.js tidies the address of a reloaded page before they arrive
+    const euro = cents => cents ? (cents / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }) : null;
+    fetch('/api/club/cinemateca').then(r => r.ok ? r.json() : { films: [] }).then(data => {
+      data.films.forEach(f => {
+        const film = {
+          guest: true, slug: f.id, title: f.title, year: f.year, director: f.director, duration: f.minutes ? `${f.minutes} min` : '', genre: '',
+          description: f.synopsis, poster: f.poster, posterSmall: f.poster, comingSoon: true, rentPrice: euro(f.rent), buyPrice: euro(f.buy),
+          tecnica: { 'Realização': f.director, ...(f.year ? { 'Ano': f.year } : {}) }
+        };
+        guests.push(film);
+        addCard(film);
+      });
+      if (!guests.length) return;
+      rowCount.textContent = `${films.length + guests.length} filmes`;
+      updateScrollBtns();
+      if (!location.hash || location.hash.toLowerCase() === asked) openFromAddress(asked);
+    }).catch(() => {});
 
     // Scroll buttons
     const scrollLeft = document.getElementById('scroll-left');
@@ -1495,7 +1518,7 @@
         fichaBtn.classList.remove('active');
       } else {
         const rows = Object.entries(film.tecnica || {}).map(([k, v]) =>
-          `<div class="ficha-row"><span class="ficha-key">${k}</span><span class="ficha-val">${v}</span></div>`
+          `<div class="ficha-row"><span class="ficha-key">${esc(k)}</span><span class="ficha-val">${esc(v)}</span></div>`
         ).join('');
         fichaPanel.innerHTML = rows;
         fichaPanel.classList.add('visible');
@@ -1504,7 +1527,7 @@
     }
 
     // Each film has its own address: "El Profesor" -> #el-profesor
-    const slug = film => film.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const slug = film => film.slug || film.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     function openModal(film) {
@@ -1513,15 +1536,16 @@
       fichaPanel.classList.remove('visible');
       fichaBtn.classList.remove('active');
 
+      ['modal-title', 'modal-desc'].forEach(id => document.getElementById(id).toggleAttribute('data-i18n-skip', !!film.guest));
       document.getElementById('modal-title').textContent = film.title;
       document.getElementById('modal-meta').textContent =
-        `${film.year} · ${film.director} · ${film.duration} · ${film.genre}`;
+        [film.year, film.director, film.duration, film.genre].filter(Boolean).join(' · ');
       document.getElementById('modal-desc').textContent = film.description;
 
       if (film.heroImage) {
-        posterWrap.innerHTML = `<img class="modal-poster" src="${film.heroImage}" alt="${film.title}">`;
+        posterWrap.innerHTML = `<img class="modal-poster" src="${film.heroImage}" alt="${esc(film.title)}">`;
       } else if (film.poster) {
-        posterWrap.innerHTML = `<img class="modal-poster" src="${film.poster}" alt="${film.title}">`;
+        posterWrap.innerHTML = `<img class="modal-poster" src="${film.poster}" alt="${esc(film.title)}">`;
       } else {
         posterWrap.innerHTML = `<div class="modal-poster-placeholder">${film.icon}</div>`;
       }
@@ -1630,8 +1654,9 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && clubModal.isTop(backdrop)) closeModal(); });
 
     // Someone arrives with the address of a film (or goes Forward to it): open it over the plain page
-    function openFromAddress() {
-      const film = films.find(f => '#' + slug(f) === location.hash.toLowerCase());
+    function openFromAddress(asked) {
+      const wanted = typeof asked === 'string' ? asked : location.hash.toLowerCase();
+      const film = [...films, ...guests].find(f => '#' + slug(f) === wanted);
       if (!film || clubModal.isTop(backdrop)) return;
       // after a reload or Forward we are already on the window's own history step
       if (!(history.state && history.state.clubModal)) history.replaceState(null, '', location.pathname + location.search);

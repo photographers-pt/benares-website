@@ -60,7 +60,7 @@
       if (!d.user) {
         var p = pending();
         if (p) { email = p.email; return check(p.at); }
-        if (at === 'cl-home') $('cl-email').value = email = '';     // just logged out: maybe a shared computer
+        if (at === 'cl-home') { $('cl-email').value = email = ''; club.player.forget(); }     // just logged out: maybe a shared computer
         show('cl-ask');
         if (mouse) $('cl-email').focus({ preventScroll: true });
         return;
@@ -68,6 +68,8 @@
       $('cl-who').textContent = d.user.email;
       hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
+      $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
+      $('cl-offer').hidden = d.user.role !== 'member';
       $('cl-name').value = d.user.name;
       $('cl-none').hidden = d.films.length > 0;
       $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
@@ -90,31 +92,15 @@
     return el('li', {}, [b]);
   }
 
-  /* player */
-  var box = $('cl-player'), video = $('cl-video');
   function play(f) {
-    $('cl-video-msg').textContent = '';
-    video.src = '/api/club/film/' + f.id;
-    box.hidden = false;
-    clubModal.opened(box, stop, { focus: $('cl-close') });
-    var p = video.play(); if (p) p.catch(function () { /* the visitor presses play */ });
-  }
-  function stop() {
-    if (box.hidden) return;
-    box.hidden = true; video.pause(); video.removeAttribute('src'); video.load();
-    clubModal.closed(box);
-  }
-  video.addEventListener('error', function () {
-    var src = video.getAttribute('src'); if (!src) return;
-    $('cl-video-msg').textContent = 'Não foi possível abrir o filme.';
-    call('me').then(function (d) {                     // is it the session, the access, or the film?
-      if (d.error || video.getAttribute('src') !== src) return;
-      var why = !d.user ? 'log_in' : d.films.some(function (f) { return src === '/api/club/film/' + f.id; }) ? '' : 'no_access';
-      if (why) { stop(); load().then(function () { say(club.text(why)); }); }
+    club.player.open(f, function (f) {                  // is it the session, the access, or the film?
+      call('me').then(function (d) {
+        if (d.error) return;
+        var why = !d.user ? 'log_in' : d.films.some(function (x) { return x.id === f.id; }) ? '' : 'no_access';
+        if (why) { club.player.close(); load().then(function () { say(club.text(why)); }); }
+      });
     });
-  });
-  $('cl-close').addEventListener('click', stop);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden && !document.fullscreenElement) stop(); });
+  }
 
   /* log in: email, code, and the name the first time */
   var code = $('cl-code'), timer = 0;
@@ -206,7 +192,7 @@
   // back from another tab: is it still the same person?
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || !shown) return;
-    call('me').then(function (d) { if (!d.error && (d.user ? d.user.email : null) !== shown) { stop(); load(); } });
+    call('me').then(function (d) { if (!d.error && (d.user ? d.user.email : null) !== shown) { club.player.close(); load(); } });
   });
   load();
 })();

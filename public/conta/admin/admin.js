@@ -5,7 +5,7 @@
   var data = null, sending = null;                     // sending: { film, stop }. One upload at a time
   var rows = {};                                       // film id → { key, node }: only films that changed are drawn again
   function say(t) { $('cl-msg').textContent = t || ''; }
-  var size = function (n) { return n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB'; };
+  var size = club.size;
 
   function load() {
     return call('me').then(function (d) {
@@ -28,7 +28,7 @@
     });
   }
   function field(label, input) { return el('label', {}, [el('span', { textContent: label }), input]); }
-  function button(text, cls, fn) { var b = el('button', { type: 'button', className: cls, textContent: text }); b.addEventListener('click', fn); return b; }
+  function button(text, cls, fn) { var b = el('button', { type: 'button', className: cls, textContent: text }); b.addEventListener('click', function () { if (!b.busy) { b.busy = true; Promise.resolve(fn()).then(function () { b.busy = false; }); } }); return b; }
 
   // One request at a time per form
   function submit(form, work) {
@@ -62,24 +62,31 @@
     var old = rows[f.id], mine = function (x) { return x.film_id === f.id; };
     var key = JSON.stringify([f, data.grants.filter(mine), data.uploads.filter(mine)]);
     if (old && (old.key === key || (sending && sending.film === f.id))) return old.node;
-    var node = film(f);
+    var node = f.review ? guest(f) : film(f);
     if (old) after.push(carry(old.node, node));
     rows[f.id] = { key: key, node: node };
     return node;
   }
   var after = [];
 
-  function draw() {
-    var box = $('ad-films'), list = data.films.length ? data.films.map(row) : [el('p', { textContent: 'Ainda não há filmes.' })];
+  function fill(box, list) {
     [].slice.call(box.children).forEach(function (n) { if (list.indexOf(n) < 0) n.remove(); });
     list.forEach(function (n, i) { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
+  }
+
+  function draw() {
+    var house = data.films.filter(function (f) { return !f.review; }), guests = data.films.filter(function (f) { return f.review; });
+    guests.sort(function (a, b) { return (b.review === 'sent') - (a.review === 'sent'); });      // waiting ones first
+    fill($('ad-films'), house.length ? house.map(row) : [el('p', { textContent: 'Ainda não há filmes.' })]);
+    fill($('ad-guests'), guests.length ? guests.map(row) : [el('p', { textContent: 'Nenhum realizador enviou filmes.' })]);
+    if (document.activeElement !== $('ad-cut')) $('ad-cut').value = data.cut === null ? '' : data.cut;
     after.splice(0).forEach(function (fn) { fn(); });
     $('ad-users').replaceChildren.apply($('ad-users'), data.users.map(function (u) {
       var who = el('span', { translate: false, textContent: u.name ? u.name + ' (' + u.email + ')' : u.email });
       if (u.role === 'admin') return el('li', {}, [who, el('span', { textContent: 'Admin' })]);
       var s = el('select', { 'aria-label': 'Papel' }, [new Option('Membro', 'member'), new Option('Realizador', 'director')]);
       s.value = u.role;
-      s.addEventListener('change', function () { act('admin/role', { id: u.id, role: s.value }); });
+      s.addEventListener('change', function () { act('admin/role', { id: u.id, role: s.value }).then(function (d) { if (d.error) s.value = u.role; }); });
       return el('li', {}, [who, s]);
     }));
   }
@@ -90,16 +97,11 @@
     var chosen = data.grants.filter(function (g) { return g.film_id === f.id && (!g.until || g.until > Date.now()); }).length;
     var seen = !f.ready ? 'Ninguém pode ver: falta o ficheiro' : !f.published ? 'Escondido: abre Editar e marca Visível'
       : f.access === 'members' ? 'Todos os membros podem ver' : chosen ? 'Só as pessoas escolhidas podem ver' : 'Ninguém pode ver: falta escolher pessoas';
-    var file = el('input', { type: 'file', accept: 'video/mp4,.mp4' });
-    var note = el('small', { role: 'status', textContent: '' }), bar = el('div', { className: 'cl-bar', hidden: true }, [el('i')]);
-    var cancel = button('Parar', 'cl-link', function () { if (sending) sending.stop(); }); cancel.hidden = true;
-    file.addEventListener('change', function () {
-      var chosen = file.files[0]; if (!chosen) return;
-      if (sending) { say('Já há um envio a decorrer.'); file.value = ''; return; }
-      if (f.ready && !confirm(club.t('Trocar o ficheiro deste filme?'))) { file.value = ''; return; }
-      send(f, chosen, { note: note, bar: bar, cancel: cancel, file: file });
+    var upload = club.uploader('Ficheiro do filme (MP4)', function (chosen, ui) {
+      if (sending) { say('Já há um envio a decorrer.'); ui.file.value = ''; return; }
+      if (f.ready && !confirm(club.t('Trocar o ficheiro deste filme?'))) { ui.file.value = ''; return; }
+      send(f, chosen, ui);
     });
-
     var title = keep('title', el('input', { type: 'text', value: f.title, maxLength: 120, required: true }));
     var year = keep('year', el('input', { type: 'text', value: f.year, maxLength: 4, inputMode: 'numeric' }));
     var access = el('select', {}, [new Option('Só pessoas escolhidas', 'private'), new Option('Todos os membros', 'members')]); access.value = f.access; keep('access', access);
@@ -120,9 +122,34 @@
       });
     });
 
-    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), el('small', { className: 'cl-seen', textContent: seen }), field('Ficheiro do filme (MP4)', file), bar, note, cancel,
-      el('details', { 'data-k': f.id + '/e' }, [el('summary', { textContent: 'Editar' }), form])];
+    var kids = [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: state }), el('small', { className: 'cl-seen', textContent: seen })].concat(upload,
+      f.ready ? [button('Ver filme', 'cl-link', function () { club.player.open(f); })] : [], [el('details', { 'data-k': f.id + '/e' }, [el('summary', { textContent: 'Editar' }), form])]);
     if (f.access === 'private') kids.push(people(f));
+    return el('div', { className: 'cl-item' }, kids);
+  }
+
+  /* a director's film: read it, watch it, then decide */
+  var STATE = { sent: 'À espera de aprovação', live: 'Na Cinemateca', back: 'Devolvido ao realizador' };
+  function euro(c) { return (c / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }); }
+  function guest(f) {
+    var note = keep('note', el('textarea', { rows: 3, maxLength: 1000 }));
+    function decide(ok) {
+      if (!ok && !note.value.trim()) { say('Escreve o que é preciso mudar.'); note.focus(); return; }
+      return act('admin/review', { id: f.id, sent_at: f.sent_at, ok: ok, note: note.value }, ok ? 'Aprovado. Já está na Cinemateca.' : 'Devolvido ao realizador.');
+    }
+    var facts = [f.year, f.director, f.minutes && f.minutes + ' min'].filter(Boolean).join(' · ');
+    var price = el('small', {}, [f.rent && el('span', { textContent: 'Alugar' }), f.rent && ' ' + euro(f.rent) + '  ', f.buy && el('span', { textContent: 'Comprar' }), f.buy && ' ' + euro(f.buy)].filter(Boolean));
+    var kids = [el('div', { className: 'cl-guest' }, [
+      f.poster ? el('img', { alt: '', src: '/api/club/poster/' + f.id + '?v=' + f.sent_at }) : '',
+      el('div', {}, [el('strong', { textContent: f.title, translate: false }), el('small', { textContent: facts, translate: false }), el('small', { textContent: f.owner || '', translate: false }), price,
+        el('small', {}, [el('span', { textContent: 'Parte do club' }), ' ' + f.cut + '%']), el('small', { className: 'cl-seen', textContent: STATE[f.review] })])]),
+      el('p', { textContent: f.synopsis, translate: false })];
+    if (f.ready) kids.push(button('Ver filme', 'cl-btn ghost', function () { club.player.open(f); }));
+    if (f.review === 'back') kids.push(el('p', { textContent: f.note, translate: false }), button('Apagar', 'cl-link', function () {
+      if (confirm(club.t('Apagar este filme e o seu ficheiro? Não dá para voltar atrás.'))) return act('admin/delete-film', { id: f.id }, 'Apagado.');
+    }));
+    if (f.review === 'sent') kids.push(field('O que é preciso mudar (só se devolveres)', note), el('div', { className: 'cl-row' }, [button('Aprovar', 'cl-btn', function () { return decide(true); }), button('Devolver', 'cl-btn ghost', function () { return decide(false); })]));
+    if (f.review === 'live') kids.push(el('details', { 'data-k': f.id + '/r' }, [el('summary', { textContent: 'Tirar da Cinemateca' }), field('Motivo, para o realizador', note), button('Tirar', 'cl-btn ghost', function () { return decide(false); })]));
     return el('div', { className: 'cl-item' }, kids);
   }
 
@@ -143,68 +170,20 @@
     return el('details', { 'data-k': f.id + '/p' }, [el('summary', { textContent: 'Pessoas com acesso' }), list, form]);
   }
 
-  /* Sends the file in pieces, three at a time. A piece that fails is tried again, waiting longer each time.
-     Choosing the same file after a stop goes on from the pieces that already arrived. */
-  function send(f, file, ui) {
-    var stopped = false, running = [], sent = {}, total = file.size, halt;
-    var stopping = new Promise(function (ok, no) { halt = function () { stopped = true; running.slice().forEach(function (x) { x.abort(); }); no('stop'); }; });
-    sending = { film: f.id, stop: halt };
-    ui.file.disabled = true; ui.bar.hidden = false; ui.cancel.hidden = false; ui.note.textContent = 'A começar…'; say('');
-
-    function progress() {
-      var n = Object.keys(sent).reduce(function (a, k) { return a + sent[k]; }, 0);
-      ui.bar.firstChild.style.width = (n / total * 100).toFixed(1) + '%';
-      ui.note.textContent = Math.floor(n / total * 100) + '% · ' + size(n) + ' / ' + size(total);
-    }
-    function put(up, n) {
-      var blob = file.slice((n - 1) * up.part, n * up.part);
-      return new Promise(function (ok, no) {
-        var x = new XMLHttpRequest(); running.push(x);
-        x.open('PUT', '/api/club/admin/upload/part?upload=' + encodeURIComponent(up.upload) + '&n=' + n);
-        x.setRequestHeader('Content-Type', 'application/octet-stream');
-        x.upload.onprogress = function (e) { sent[n] = Math.min(e.loaded, blob.size); progress(); };
-        x.onloadend = function () {
-          running.splice(running.indexOf(x), 1);
-          if (x.status === 200) { sent[n] = blob.size; progress(); return ok(); }
-          sent[n] = 0; no(x.status);
-        };
-        x.send(blob);
-      });
-    }
-    function piece(up, n, tries) {
-      if (stopped) return Promise.reject('stop');
-      return put(up, n).catch(function (status) {
-        if (stopped) throw 'stop';
-        if ((status >= 400 && status < 500 && status !== 429) || tries >= 6) throw status === 401 ? 'log_in' : 'network';
-        return new Promise(function (r) { setTimeout(r, 1000 * Math.pow(2, tries)); }).then(function () { return piece(up, n, tries + 1); });
-      });
-    }
-    var work = call('admin/upload/start', { film: f.id, size: total, mark: file.name + '|' + file.lastModified }).then(function (up) {
-      if (up.error) throw up.error;
-      if (stopped) throw 'stop';
-      var todo = [], last = Math.ceil(total / up.part);
-      for (var n = 1; n <= last; n++) { if (up.have.indexOf(n) < 0) todo.push(n); else sent[n] = Math.min(up.part, total - (n - 1) * up.part); }
-      progress();
-      function next() { return todo.length ? piece(up, todo.shift(), 0).then(next) : null; }
-      return Promise.all([next(), next(), next()]).then(function () {
-        ui.note.textContent = 'A terminar…'; ui.cancel.hidden = true;
-        return call('admin/upload/finish', { upload: up.upload });
-      }).then(function (d) {
-        if (d.error !== 'network') return d;
-        return call('admin/upload/finish', { upload: up.upload }).then(function (d) { return d.error === 'no_upload' ? { ok: true } : d; });   // the first one had worked
-      });
-    });
-    Promise.race([work, stopping]).then(function (d) { if (d.error) throw d.error; return 'Filme enviado.'; }).catch(function (e) {
-      stopped = true; running.slice().forEach(function (x) { x.abort(); });
-      return e === 'stop' ? 'Envio parado. Escolhe o mesmo ficheiro para continuar.' : club.text(typeof e === 'string' ? e : 'other');
-    }).then(function (result) {
+  function send(f, chosen, ui) {
+    var job = club.send(f.id, chosen, ui);
+    sending = { film: f.id, stop: job.stop }; ui.cancel.onclick = job.stop; say('');
+    job.done.then(function (result) {
       sending = null; if (rows[f.id]) rows[f.id].key = '';
-      ui.file.disabled = false; ui.file.value = ''; ui.cancel.hidden = true; ui.bar.hidden = true; ui.note.textContent = '';
       return load().then(function () { say(result); });
     });
   }
   window.addEventListener('beforeunload', function (e) { if (sending) { e.preventDefault(); e.returnValue = ''; } });
 
+  submit($('ad-cut-form'), function () {
+    var v = $('ad-cut').value.trim();
+    return act('admin/cut', { cut: /^\d+$/.test(v) ? Number(v) : -1 });
+  });
   submit($('ad-new'), function () {
     var f = $('ad-new');
     return act('admin/film', { title: f.title.value, year: f.year.value }, 'Criado.').then(function (d) { if (d.ok) f.reset(); });

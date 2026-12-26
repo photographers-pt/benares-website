@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Os meus filmes | Club Benares</title>
+  <meta name="description" content="Envia o teu filme para a Cinemateca." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/conta/conta.css" />
+  <script src="/i18n-dict.js"></script>
+  <script src="/i18n.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+  <div id="header-container"></div>
+  <main>
+    <div class="cl">
+      <div class="cl-top">
+        <h1>Enviar filmes</h1>
+        <a class="cl-btn ghost" href="/conta/">A minha conta</a>
+      </div>
+      <p class="cl-msg" id="cl-msg" role="status"></p>
+      <p id="cl-again" hidden><a class="cl-link" href="/conta/" target="_blank">Entrar noutro separador</a> <span>O que escreveste fica aqui.</span></p>
+      <p id="cl-closed" hidden>Brevemente.</p>
+      <p id="cl-enter" hidden>Entra na tua conta para continuar.</p>
+      <p id="cl-not" hidden><span>Esta página é para realizadores.</span> <a class="cl-link" href="/contactos/">Fala connosco</a></p>
+      <div id="cl-panel" hidden>
+        <ol class="cl-how">
+          <li>Preenche os dados e envia o filme.</li>
+          <li>Escolhe o preço. Vês logo quanto recebes.</li>
+          <li>Nós vemos o filme e ele entra na Cinemateca.</li>
+        </ol>
+        <div id="di-films"></div>
+        <div id="di-new-box">
+        <h2>Novo filme</h2>
+        <form class="cl-item cl-inline" id="di-new">
+          <label><span>Título</span><input type="text" name="title" maxlength="120" required></label>
+          <button class="cl-btn">Criar</button>
+        </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+  <script src="/shared.js"></script>
+  <script src="/conta/api.js"></script>
+  <script src="/modal.js"></script>
+  <script src="/conta/player.js"></script>
+  <script src="/conta/upload.js"></script>
+  <script src="/conta/realizador/realizador.js"></script>
+</body>
+</html>

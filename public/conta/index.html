@@ -77,6 +77,7 @@
         <h1><span>Olá</span><span id="cl-hi" translate="no"></span></h1>
         <div class="cl-row">
           <a class="cl-btn ghost" id="cl-admin" href="/conta/admin/" hidden>Administração</a>
+          <a class="cl-btn ghost" id="cl-director" href="/conta/realizador/" hidden>Enviar filmes</a>
           <button type="button" class="cl-btn ghost" id="cl-out">Sair</button>
         </div>
       </div>
@@ -88,6 +89,8 @@
         <a class="cl-btn ghost" href="/cinemateca/">Ver a Cinemateca</a>
       </div>
       <ul class="cl-films" id="cl-films"></ul>
+
+      <p class="cl-offer" id="cl-offer" hidden><span>Queres mostrar e vender o teu filme na Cinemateca?</span> <a class="cl-link" href="/contactos/">Fala connosco</a></p>
 
       <h2>Os meus dados</h2>
       <div class="cl-card">
@@ -105,15 +108,11 @@
     </div>
   </main>
 
-  <div class="cl-player" id="cl-player" role="dialog" aria-modal="true" aria-label="Filme" tabindex="-1" hidden>
-    <button type="button" id="cl-close" aria-label="Fechar">✕</button>
-    <video id="cl-video" controls playsinline controlslist="nodownload"></video>
-    <p id="cl-video-msg" role="status"></p>
-  </div>
   <div id="footer-container"></div>
   <script src="/shared.js"></script>
   <script src="/modal.js"></script>
   <script src="/conta/api.js"></script>
+  <script src="/conta/player.js"></script>
   <script src="/conta/conta.js"></script>
 </body>
 </html>

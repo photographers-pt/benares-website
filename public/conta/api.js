@@ -8,6 +8,10 @@ window.club = (function () {
     invalid_email: 'Email inválido', too_many: 'Demasiadas tentativas. Espera um pouco.', wrong_code: 'Código errado. Verifica e tenta de novo.', code_over: 'Este código já não serve. Pede outro.',
     not_sent: 'Não conseguimos enviar o email. Tenta de novo.', log_in: 'A sessão terminou. Entra outra vez.', no_access: 'Não tens acesso.',
     closed: 'Brevemente.', network: 'Erro de ligação. Tenta de novo.', invalid_film: 'Verifica o título e o ano.', film_exists: 'Já existe um filme com esse título.',
+    has_films: 'Ainda tens filmes. Apaga-os primeiro em Enviar filmes.', too_many_films: 'Tens demasiados filmes por enviar.', invalid_minutes: 'Verifica a duração.',
+    invalid_price: 'Verifica o preço: entre 0,50 € e 500 €.', not_editable: 'Este filme já foi enviado. Cancela o envio para o alterar.', invalid_poster: 'Não conseguimos ler essa imagem. Usa um JPG.',
+    no_cut: 'O club ainda não definiu a sua parte. Já guardámos tudo; envia mais tarde.', cut_changed: 'A parte do club mudou. Vê os novos valores e confirma.', incomplete: 'Ainda falta alguma coisa.',
+    invalid_cut: 'Escreve um número de 0 a 100.', no_note: 'Escreve o que é preciso mudar.', no_film: 'Este filme já não existe.',
     no_user: 'Essa pessoa ainda não tem conta.', invalid_days: 'Número de dias inválido.', not_mp4: 'O ficheiro não é um MP4.', invalid_size: 'O ficheiro não serve.'
   };
   function call(path, body) {

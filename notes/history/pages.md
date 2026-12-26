@@ -86,6 +86,13 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - 25 Dec 2026, login redesign: photo beside one step at a time (email, code, name the first time). `public/media/conta/sala.jpg` is Fototeca's `nl1-05` in black and white. The code is one real field with six drawn boxes under it, so paste and the phone's code suggestion work; it sends itself at six digits. The step is kept in `sessionStorage` because phones reload the page when coming back from the mail app.
 - 25 Dec 2026: login codes go through Cloudflare Email Sending instead of Resend (the paid Workers plan covers it). Nothing of Resend was ever set up.
 
+## Directors' films and the player (26 Dec 2026)
+- Films by directors live in the same `films` table (`owner`, `review`). Columns were added with ALTER TABLE because the live table already existed (`FILM_COLUMNS` in `src/club.js`).
+- Path: draft → sent → live, or back with a note. The director can always change prices; anything else means taking the film out and sending it again.
+- The percentage is saved on the film when it is sent, so changing the setting never changes an agreement already accepted.
+- `/cinemateca/` asks `/api/club/cinemateca` after drawing the house's films. If that fails, nobody notices.
+- The player replaced the browser's own controls. The place where each person stopped stays in their browser and is cleared on log out.
+
 ## Team portraits (26 Dec 2026)
 - Valdir, Sara, Leonor and João: colour film portraits turned black and white to match Charlie's file, which is black and white itself (so none of the five turns to colour on hover).
 - Recipe: mix the channels in linear light (red .46, green .44, blue .10); half of the film grain smoothed with an edge-keeping filter (more looks airbrushed); a tone curve through the person's own hair and skin, set to Charlie's values (hair 11%, shadow side 31%, lit cheek 69%, highlight 87%); light local contrast. Nothing in the face is changed.

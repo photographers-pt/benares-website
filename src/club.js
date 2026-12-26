@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────
-   /api/club/* — accounts, private films and the admin's uploads
+   /api/club/* — accounts, private films, uploads, and directors' films for the Cinemateca
 
-   Pages: public/conta/ (log in, my films) and public/conta/admin/ (films, uploads, people).
+   Pages in public/conta/: the account, admin/ (films, uploads, people) and realizador/ (a director's own films).
    Nothing is sold here: there is no price, basket or payment in this file.
 
    CLOSED until all of this exists; until then every page says "Brevemente":
@@ -19,9 +19,15 @@
    Films: the file is sent in pieces (R2 multipart) and only served by filmVideo(), which checks the
    visitor on every request. Who may watch: admins; everyone logged in when access is 'members';
    people with a row in `grants` when it is 'private'. Renting and buying will add rows to `grants`.
+
+   Directors (role given by an admin): they make a film, upload it and set its prices. `review` says where it is:
+     ''  the house's own    draft  being prepared    sent  waiting for an admin    back  returned with a note    live  in the Cinemateca
+   They can change a film only in draft or back; prices always. The club's percentage is the `cut` setting (admin page).
+   Each film keeps the percentage its director accepted when sending it (`films.cut`).
    ────────────────────────────────────────────────────────────── */
 
 const FROM = { email: 'conta@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
+const SITE = 'https://thebenaresclub.com';
 const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
 const CODE_TRIES = 5;
@@ -29,6 +35,7 @@ const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare 
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
+const MAX_DIRECTOR_FILM = 15 * 1024 * 1024 * 1024, MAX_DIRECTOR_FILMS = 10, MAX_POSTER = 3 * 1024 * 1024;
 const MINUTE = 60e3, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 
 const TABLES = [
@@ -43,6 +50,11 @@ const TABLES = [
   `CREATE TABLE IF NOT EXISTS parts (upload_id TEXT NOT NULL, n INTEGER NOT NULL, etag TEXT NOT NULL, PRIMARY KEY (upload_id, n))`,
   `CREATE TABLE IF NOT EXISTS grants (user_id TEXT NOT NULL, film_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'gift', until INTEGER, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, film_id, kind))`,
 ];
+// Added after the first version: the live table already existed
+const FILM_COLUMNS = {
+  owner: 'TEXT', review: `TEXT NOT NULL DEFAULT ''`, note: `TEXT NOT NULL DEFAULT ''`, director: `TEXT NOT NULL DEFAULT ''`, synopsis: `TEXT NOT NULL DEFAULT ''`,
+  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER',   // rent and buy in cents, cut in %
+};
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
@@ -70,6 +82,12 @@ function prepare(env) {
   if (!setup) {
     setup = (async () => {
       await env.DB.batch(TABLES.map(sql => env.DB.prepare(sql)));
+      const have = (await env.DB.prepare(`PRAGMA table_info(films)`).all()).results.map(r => r.name);
+      for (const [name, type] of Object.entries(FILM_COLUMNS)) {
+        if (have.includes(name)) continue;
+        try { await env.DB.prepare(`ALTER TABLE films ADD COLUMN ${name} ${type}`).run(); }
+        catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }   // another instance was faster
+      }
       await env.DB.prepare(`INSERT OR IGNORE INTO settings (key, value) VALUES ('signing', ?)`).bind(random(32)).run();
       const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'signing'`).first();
       return crypto.subtle.importKey('raw', new TextEncoder().encode(row.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -215,6 +233,7 @@ async function setName(c) {
 async function deleteAccount(c) {
   if (c.body.as !== c.user.email) return fail('other_account', 409);
   const db = c.env.DB, id = c.user.id;
+  if (await db.prepare(`SELECT id FROM films WHERE owner = ?`).bind(id).first()) return fail('has_films', 409);
   await db.batch([
     db.prepare(`DELETE FROM grants WHERE user_id = ?`).bind(id), db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(id),
     db.prepare(`DELETE FROM codes WHERE email = ?`).bind(c.user.email), db.prepare(`DELETE FROM users WHERE id = ?`).bind(id),
@@ -231,14 +250,15 @@ async function me(c) {
   if (!c.user) return json({ open: true, user: null });
   // admins see every film that has a file, also the hidden ones
   const films = c.user.role === 'admin' ? await c.env.DB.prepare(
-    `SELECT id, title, year, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL ORDER BY created_at DESC`
+    `SELECT id, title, year, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL AND review NOT IN ('draft', 'back') ORDER BY created_at DESC`
   ).all() : await c.env.DB.prepare(
     `SELECT f.id, f.title, f.year, (SELECT CASE WHEN SUM(g.until IS NULL) > 0 THEN NULL ELSE MAX(g.until) END FROM grants g
        WHERE g.film_id = f.id AND g.user_id = ?1 AND f.access = 'private') AS until
      FROM films f WHERE ${CAN_WATCH} ORDER BY f.created_at DESC`
   ).bind(c.user.id, Date.now()).all();
   const { email, name, role } = c.user;
-  return json({ open: true, user: { email, name, role }, films: films.results });
+  const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
+  return json({ open: true, user: { email, name, role, owns }, films: films.results });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks
@@ -256,7 +276,7 @@ async function filmVideo(c, id) {
   const db = c.env.DB;
   const film = c.user.role === 'admin'
     ? await db.prepare(`SELECT file, size FROM films WHERE id = ? AND file IS NOT NULL`).bind(id).first()
-    : await db.prepare(`SELECT f.file, f.size FROM films f WHERE f.id = ?3 AND ${CAN_WATCH}`).bind(c.user.id, Date.now(), id).first();
+    : await db.prepare(`SELECT f.file, f.size FROM films f WHERE f.id = ?3 AND f.file IS NOT NULL AND (f.owner = ?1 OR (${CAN_WATCH}))`).bind(c.user.id, Date.now(), id).first();
   if (!film) return fail('no_access', 403);
 
   const headers = {
@@ -279,17 +299,20 @@ async function filmVideo(c, id) {
 async function adminList(c) {
   const db = c.env.DB;
   const [films, users, grants, uploads] = await db.batch([
-    db.prepare(`SELECT id, title, year, access, published, size, file IS NOT NULL AS ready FROM films ORDER BY created_at DESC`),
+    db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
+      f.rent, f.buy, f.cut, f.poster, f.sent_at, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
     db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 500`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
   ]);
   const boss = admins(c.env);
   return json({
-    films: films.results, grants: grants.results, uploads: uploads.results,
+    cut: await getCut(db), films: films.results, grants: grants.results, uploads: uploads.results,
     users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role })),
   });
 }
+
+const slug = title => title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100);
 
 async function saveFilm(c) {
   const b = c.body, db = c.env.DB, title = String(b.title || '').trim().slice(0, 120), year = String(b.year || '').trim().slice(0, 4);
@@ -298,11 +321,11 @@ async function saveFilm(c) {
   if (b.id) {
     // only over what the page was showing, so an old tab can't undo someone's change
     const was = b.was || {};
-    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ? WHERE id = ? AND title = ? AND year = ? AND access = ? AND published = ? RETURNING id`)
+    const row = await db.prepare(`UPDATE films SET title = ?, year = ?, access = ?, published = ? WHERE id = ? AND review = '' AND title = ? AND year = ? AND access = ? AND published = ? RETURNING id`)
       .bind(title, year, access, published, String(b.id), String(was.title), String(was.year), String(was.access), was.published ? 1 : 0).first();
     return row ? json({ ok: true, id: row.id }) : fail('changed', 409);
   }
-  const id = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const id = slug(title);
   if (!id) return fail('invalid_film');
   const row = await db.prepare(`INSERT OR IGNORE INTO films (id, title, year, access, published, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id`)
     .bind(id, title, year, access, published, Date.now()).first();
@@ -311,13 +334,18 @@ async function saveFilm(c) {
 
 async function deleteFilm(c) {
   const db = c.env.DB, id = String(c.body.id || '');
-  const film = await db.prepare(`SELECT file FROM films WHERE id = ?`).bind(id).first();
+  const film = await db.prepare(`SELECT file, poster FROM films WHERE id = ?`).bind(id).first();
   if (!film) return fail('no_film', 404);
   const open = await db.prepare(`SELECT id, file FROM uploads WHERE film_id = ?`).bind(id).all();
   for (const u of open.results) await dropUpload(c, u);
   await db.batch([db.prepare(`DELETE FROM grants WHERE film_id = ?`).bind(id), db.prepare(`DELETE FROM films WHERE id = ?`).bind(id)]);
-  if (film.file) await c.env.FILMS.delete(film.file);
+  for (const key of [film.file, film.poster]) if (key) await c.env.FILMS.delete(key);
   return json({ ok: true });
+}
+
+async function deleteOwn(c) {
+  const own = await c.env.DB.prepare(`SELECT id FROM films WHERE id = ? AND owner = ? AND review IN ('draft', 'back')`).bind(String(c.body.id || ''), c.user.id).first();
+  return own ? deleteFilm(c) : fail('no_film', 404);
 }
 
 async function setGrant(c) {
@@ -346,8 +374,16 @@ async function setRole(c) {
 /* Upload: start → one PUT per piece, in any order, again if it fails → finish.
    `parts` remembers what has arrived, so choosing the same file again goes on where it stopped. */
 
+// The film, if this person may change it: admins the house's films, directors their own while it isn't sent or live
+const canEdit = c => c.user.role === 'admin' ? `review = '' AND ? IS NOT NULL` : `owner = ? AND review IN ('draft', 'back')`;
+const editable = (c, id) => c.env.DB.prepare(`SELECT id, file, poster FROM films WHERE id = ? AND ${canEdit(c)}`).bind(id, c.user.id).first();
+// Asks again while writing: the film may have been sent or deleted during a long upload
+const setFile = (c, id, column, key, old, size) => c.env.DB.prepare(`UPDATE films SET ${column} = ?${size ? ', size = ' + Number(size) : ''} WHERE id = ? AND ${canEdit(c)} AND ${column} IS ? RETURNING id`)
+  .bind(key, id, c.user.id, old);
+
 async function dropUpload(c, upload) {
   try { await c.env.FILMS.resumeMultipartUpload(upload.file, upload.id).abort(); } catch (e) { /* already gone; R2 also clears them after 7 days */ }
+  await c.env.FILMS.delete(upload.file);                       // it may already be complete. A film never points to a file with an open upload
   await c.env.DB.batch([
     c.env.DB.prepare(`DELETE FROM parts WHERE upload_id = ?`).bind(upload.id), c.env.DB.prepare(`DELETE FROM uploads WHERE id = ?`).bind(upload.id),
   ]);
@@ -355,8 +391,8 @@ async function dropUpload(c, upload) {
 
 async function startUpload(c) {
   const db = c.env.DB, film = String(c.body.film || ''), size = Number(c.body.size), mark = String(c.body.mark || '').slice(0, 300);
-  if (!Number.isSafeInteger(size) || size < 12 || size > MAX_FILM) return fail('invalid_size');
-  if (!(await db.prepare(`SELECT id FROM films WHERE id = ?`).bind(film).first())) return fail('no_film', 404);
+  if (!Number.isSafeInteger(size) || size < 12 || size > (c.user.role === 'admin' ? MAX_FILM : MAX_DIRECTOR_FILM)) return fail('invalid_size');
+  if (!(await editable(c, film))) return fail('no_film', 404);
   const open = await db.prepare(`SELECT id, file, size, mark, created_at FROM uploads WHERE film_id = ?`).bind(film).all();
   for (const u of open.results) {
     if (u.size === size && u.mark === mark && u.created_at > Date.now() - 6 * DAY) {
@@ -376,7 +412,7 @@ const pieces = size => Math.ceil(size / PART);
 async function putPart(c) {
   const id = c.url.searchParams.get('upload') || '', n = Number(c.url.searchParams.get('n'));
   const upload = await c.env.DB.prepare(`SELECT * FROM uploads WHERE id = ?`).bind(id).first();
-  if (!upload) return fail('no_upload', 404);
+  if (!upload || !(await editable(c, upload.film_id))) return fail('no_upload', 404);
   if (!Number.isInteger(n) || n < 1 || n > pieces(upload.size)) return fail('invalid_part');
   const expected = n < pieces(upload.size) ? PART : upload.size - PART * (n - 1);
   if (Number(c.request.headers.get('Content-Length')) !== expected || !c.request.body) return fail('invalid_part');
@@ -390,7 +426,8 @@ async function putPart(c) {
 async function finishUpload(c) {
   const db = c.env.DB, id = String(c.body.upload || '');
   const upload = await db.prepare(`SELECT * FROM uploads WHERE id = ?`).bind(id).first();
-  if (!upload) return fail('no_upload', 404);
+  const film = upload && await editable(c, upload.film_id);
+  if (!film) return fail('no_upload', 404);
   const parts = (await db.prepare(`SELECT n, etag FROM parts WHERE upload_id = ? ORDER BY n`).bind(id).all()).results;
   if (parts.length !== pieces(upload.size)) return fail('parts_missing', 409);
   // a second "finish" after a lost answer finds the file already complete
@@ -408,14 +445,146 @@ async function finishUpload(c) {
   }
   const start = head && await c.env.FILMS.get(upload.file, { range: { offset: 0, length: 12 } });
   const isMp4 = start && new TextDecoder('latin1').decode(await start.arrayBuffer()).slice(4, 8) === 'ftyp';
-  const film = await db.prepare(`SELECT file FROM films WHERE id = ?`).bind(upload.film_id).first();
-  const good = isMp4 && head.size === upload.size && film;
+  const good = isMp4 && head.size === upload.size;
   const done = [db.prepare(`DELETE FROM parts WHERE upload_id = ?`).bind(id), db.prepare(`DELETE FROM uploads WHERE id = ?`).bind(id)];
-  if (good) done.unshift(db.prepare(`UPDATE films SET file = ?, size = ? WHERE id = ?`).bind(upload.file, upload.size, upload.film_id));
-  await db.batch(done);
+  if (good) done.unshift(setFile(c, upload.film_id, 'file', upload.file, film.file, upload.size));
+  const [saved] = await db.batch(done);
   if (!good) { await c.env.FILMS.delete(upload.file); return fail('not_mp4', 422); }
+  if (!saved.results.length) {
+    const now = await db.prepare(`SELECT file FROM films WHERE id = ?`).bind(upload.film_id).first();
+    if (now && now.file === upload.file) return json({ ok: true });      // two "finish" at once: the other one did it
+    await c.env.FILMS.delete(upload.file);
+    return fail(now ? 'not_editable' : 'no_film', 409);
+  }
   if (film.file && film.file !== upload.file) await c.env.FILMS.delete(film.file);
   return json({ ok: true });
+}
+
+/* ── directors ── */
+
+async function getCut(db) {
+  const row = await db.prepare(`SELECT value FROM settings WHERE key = 'cut'`).first();
+  return row ? Number(row.value) : null;
+}
+const line = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+
+async function ownFilms(c) {
+  const db = c.env.DB;
+  const [films, uploads] = await db.batch([
+    db.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, cut, review, note, poster, size, file IS NOT NULL AS ready FROM films WHERE owner = ? ORDER BY created_at DESC`).bind(c.user.id),
+    db.prepare(`SELECT p.film_id FROM uploads p JOIN films f ON f.id = p.film_id WHERE f.owner = ?`).bind(c.user.id),
+  ]);
+  return json({ cut: await getCut(db), films: films.results, uploads: uploads.results });
+}
+
+// Cents, or null for "not offered". 0,50 € is the least Stripe can charge
+function readPrices(b) {
+  const good = v => v === null || (Number.isSafeInteger(v) && v >= 50 && v <= 50000);
+  const rent = b.rent ?? null, buy = b.buy ?? null;
+  return good(rent) && good(buy) ? { rent, buy } : null;
+}
+
+async function saveOwn(c) {
+  const b = c.body, db = c.env.DB, title = line(b.title, 120), year = line(b.year, 4), prices = readPrices(b);
+  if (!title || (year && !/^\d{4}$/.test(year))) return fail('invalid_film');
+  if (!b.id) {
+    const n = await db.prepare(`SELECT COUNT(*) AS n FROM films WHERE owner = ? AND review != 'live'`).bind(c.user.id).first();
+    if (n.n >= MAX_DIRECTOR_FILMS) return fail('too_many_films', 409);
+    const id = `${slug(title) || 'filme'}-${random(3)}`;       // never the same as a house film
+    await db.prepare(`INSERT INTO films (id, title, director, owner, review, created_at) VALUES (?, ?, ?, ?, 'draft', ?)`).bind(id, title, c.user.name, c.user.id, Date.now()).run();
+    return json({ ok: true, id });
+  }
+  const minutes = b.minutes ?? null;
+  if (minutes !== null && !(Number.isInteger(minutes) && minutes > 0 && minutes < 1000)) return fail('invalid_minutes');
+  if (!prices) return fail('invalid_price');
+  const synopsis = String(b.synopsis || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+  const row = await db.prepare(`UPDATE films SET title = ?, year = ?, director = ?, synopsis = ?, minutes = ?, rent = ?, buy = ? WHERE id = ? AND owner = ? AND review IN ('draft', 'back') RETURNING id`)
+    .bind(title, year, line(b.director, 120), synopsis, minutes, prices.rent, prices.buy, String(b.id), c.user.id).first();
+  return row ? json({ ok: true, id: row.id }) : fail('not_editable', 409);
+}
+
+async function setPrices(c) {
+  const p = readPrices(c.body);
+  if (!p || (p.rent === null && p.buy === null)) return fail('invalid_price');
+  const row = await c.env.DB.prepare(`UPDATE films SET rent = ?, buy = ? WHERE id = ? AND owner = ? RETURNING id`).bind(p.rent, p.buy, String(c.body.id), c.user.id).first();
+  return row ? json({ ok: true }) : fail('no_film', 404);
+}
+
+async function putPoster(c) {
+  const id = c.url.searchParams.get('film') || '', size = Number(c.request.headers.get('Content-Length'));
+  const film = await editable(c, id);
+  if (!film) return fail('no_film', 404);
+  if (!(size > 100 && size <= MAX_POSTER)) return fail('invalid_poster');
+  const bytes = new Uint8Array(await c.request.arrayBuffer());
+  if (bytes.length > MAX_POSTER || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return fail('invalid_poster');
+  const key = `posters/${id}/${random(8)}.jpg`;
+  await c.env.FILMS.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+  if (!(await setFile(c, id, 'poster', key, film.poster).first())) { await c.env.FILMS.delete(key); return fail('not_editable', 409); }
+  if (film.poster) await c.env.FILMS.delete(film.poster);
+  return json({ ok: true });
+}
+
+async function posterImage(c, id) {
+  const film = await c.env.DB.prepare(`SELECT poster, owner, review FROM films WHERE id = ? AND poster IS NOT NULL`).bind(id).first();
+  const live = film && film.review === 'live';
+  if (!film || !(live || (c.user && (c.user.role === 'admin' || c.user.id === film.owner)))) return fail('no_file', 404);
+  const object = await c.env.FILMS.get(film.poster);
+  if (!object) return fail('no_file', 404);
+  return new Response(object.body, { headers: {
+    'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': live ? 'public, max-age=3600' : 'private, no-store',
+  } });
+}
+
+// A short note to the people concerned. If it fails, the page still shows everything
+async function tell(c, to, subject, text) {
+  for (const email of to) {
+    if (!(await allowed(c, 'mail', 'all', MAILS_A_DAY, DAY))) return;
+    try { await c.env.EMAIL.send({ from: FROM, to: email, subject, text }); } catch (e) { console.error('club: email not sent', e && e.code); }
+  }
+}
+
+async function submitFilm(c) {
+  const db = c.env.DB, id = String(c.body.id || ''), cut = await getCut(db);
+  if (cut === null) return fail('no_cut', 409);
+  if (c.body.agree !== true || c.body.cut !== cut) return fail('cut_changed', 409);
+  const film = await db.prepare(`UPDATE films SET review = 'sent', note = '', cut = ?, sent_at = ? WHERE id = ? AND owner = ? AND review IN ('draft', 'back')
+    AND file IS NOT NULL AND poster IS NOT NULL AND synopsis != '' AND director != '' AND (rent IS NOT NULL OR buy IS NOT NULL) RETURNING title`).bind(cut, Date.now(), id, c.user.id).first();
+  if (!film) return fail('incomplete', 409);
+  const open = await db.prepare(`SELECT id, file FROM uploads WHERE film_id = ?`).bind(id).all();
+  for (const u of open.results) await dropUpload(c, u);
+  if (await allowed(c, 'submit', c.user.id, 5, DAY)) await tell(c, admins(c.env).slice(0, 5), `Filme para aprovar: ${film.title}`, `${c.user.email} enviou "${film.title}" para a Cinemateca.\n\nVê e decide em ${SITE}/conta/admin/`);
+  return json({ ok: true });
+}
+
+async function withdrawFilm(c) {
+  const row = await c.env.DB.prepare(`UPDATE films SET review = 'draft', published = 0 WHERE id = ? AND owner = ? AND review IN ('sent', 'live') RETURNING id`).bind(String(c.body.id || ''), c.user.id).first();
+  return row ? json({ ok: true }) : fail('no_film', 404);
+}
+
+// Admin: into the Cinemateca, or back to the director with a note. `sent_at`: only the version that was on the page
+async function reviewFilm(c) {
+  const b = c.body, db = c.env.DB, note = String(b.note || '').trim().slice(0, 1000), yes = b.ok === true;
+  if (!yes && !note) return fail('no_note');
+  const film = await db.prepare(`UPDATE films SET review = ?, note = ?, published = ? WHERE id = ? AND sent_at = ? AND review IN ('sent', ?) RETURNING title, owner`)
+    .bind(yes ? 'live' : 'back', yes ? '' : note, yes ? 1 : 0, String(b.id || ''), Number(b.sent_at) || 0, yes ? 'sent' : 'live').first();
+  if (!film) return fail('changed', 409);
+  const owner = await db.prepare(`SELECT email FROM users WHERE id = ?`).bind(film.owner).first();
+  if (owner) await tell(c, [owner.email], yes ? `${film.title} está na Cinemateca` : `${film.title}: precisa de alterações`,
+    yes ? `O teu filme "${film.title}" foi aprovado e já aparece em ${SITE}/cinemateca/` : `Sobre o teu filme "${film.title}":\n\n${note}\n\nAltera e envia de novo em ${SITE}/conta/realizador/`);
+  return json({ ok: true });
+}
+
+async function setCut(c) {
+  const cut = c.body.cut;
+  if (!Number.isInteger(cut) || cut < 0 || cut > 100) return fail('invalid_cut');
+  await c.env.DB.prepare(`INSERT OR REPLACE INTO settings (key, value) VALUES ('cut', ?)`).bind(String(cut)).run();
+  return json({ ok: true });
+}
+
+// What everyone sees in the Cinemateca, after the house's films
+async function cinemateca(c) {
+  const films = await c.env.DB.prepare(`SELECT id, title, year, director, synopsis, minutes, rent, buy, poster FROM films WHERE review = 'live' AND published = 1 ORDER BY sent_at`).all();
+  return json({ films: films.results.map(f => ({ ...f, poster: `/api/club/poster/${f.id}?v=${f.poster.slice(-20, -4)}` })) }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
 /* ── addresses ── */
@@ -424,8 +593,14 @@ const POST = {
   'code': [askCode, 'all'], 'login': [logIn, 'all'], 'logout': [logOut, 'all'],
   'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
-  'admin/role': [setRole, 'admin'], 'admin/upload/start': [startUpload, 'admin'], 'admin/upload/finish': [finishUpload, 'admin'],
+  'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/cut': [setCut, 'admin'],
+  'upload/start': [startUpload, 'maker'], 'upload/finish': [finishUpload, 'maker'],
+  'director/film': [saveOwn, 'director'], 'director/prices': [setPrices, 'director'], 'director/submit': [submitFilm, 'director'],
+  // whoever stops being a director can still take their films out
+  'director/withdraw': [withdrawFilm, 'user'], 'director/delete': [deleteOwn, 'user'],
 };
+const PUT = { 'upload/part': [putPart, 'maker'], 'director/poster': [putPoster, 'director'] };
+const MAY = { all: () => true, user: r => !!r, maker: r => r === 'admin' || r === 'director', director: r => r === 'director', admin: r => r === 'admin' };
 
 export async function handleClub(request, env, url) {
   const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
@@ -443,13 +618,17 @@ export async function handleClub(request, env, url) {
       if (path === 'me') return await me(c);
       const film = /^film\/([a-z0-9-]{1,120})$/.exec(path);
       if (film) return await filmVideo(c, film[1]);
+      const poster = /^poster\/([a-z0-9-]{1,120})$/.exec(path);
+      if (poster) return await posterImage(c, poster[1]);
+      if (path === 'cinemateca') return await cinemateca(c);
+      if (path === 'director') return c.user ? await ownFilms(c) : fail('log_in', 401);
       if (path === 'admin') return c.user?.role === 'admin' ? await adminList(c) : fail('no_access', c.user ? 403 : 401);
       return fail('not_found', 404);
     }
-    const route = method === 'PUT' && path === 'admin/upload/part' ? [putPart, 'admin'] : method === 'POST' && Object.hasOwn(POST, path) ? POST[path] : null;
+    const table = { POST, PUT }[method], route = table && Object.hasOwn(table, path) ? table[path] : null;
     if (!route) return fail('not_found', 404);
     if (route[1] !== 'all' && !c.user) return fail('log_in', 401);
-    if (route[1] === 'admin' && c.user.role !== 'admin') return fail('no_access', 403);
+    if (!MAY[route[1]](c.user?.role)) return fail('no_access', 403);
     if (method === 'POST') {
       if (Number(request.headers.get('Content-Length')) > 10000) return fail('invalid_request');
       try { c.body = await request.json(); } catch (e) { return fail('invalid_request'); }
