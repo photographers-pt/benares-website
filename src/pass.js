@@ -23,6 +23,7 @@ import { json, fail, sign, same } from './club.js';
 
 const FIRST = 1001, LAST = 9998;
 const OPEN_HOURS = 18;
+const MONTH = 450;                       // the subscription, in cents a month. Only shown: nobody can pay it yet
 const SLOT = 60e3, SLOTS_BACK = 2;
 
 export const PASS_TABLES = [
@@ -176,8 +177,8 @@ const mine = async (c, user) => user ? (await c.env.DB.prepare(`SELECT event_id,
 // Public: what the Eventos page and the ticket page show
 export async function agenda(c) {
   const events = (await c.env.DB.prepare(PUBLIC).bind(today(), since()).all()).results.map(readEvent), have = await mine(c, c.user);
-  return json({ user: !!c.user, events: events.map(e => ({
-    ...face(e), sale: e.entry === 'all' || (!!e.test && !!e.price),
+  return json({ user: !!c.user, month: MONTH, events: events.map(e => ({
+    ...face(e), drink: e.items.some(i => i.label === 'Bebida grátis' && i.metal > 0), sale: e.entry === 'all' || (!!e.test && !!e.price),
     ...(c.user ? { included: e.entry === 'paid' && covers(c.user, e), mine: counts(e, have.find(t => t.event_id === e.id), c.user) } : {}),
   })) });
 }
@@ -280,8 +281,11 @@ export async function takeBack(c) {
 
 // Two events to try the tickets with, asked for on 26 Dec 2026. Made once: deleting them in the admin page is for good
 export const FEB31 = [
-  ...[['18:00', 'all', null, '0f31fb31-1800-4a00-8000-000000000001'], ['21:00', 'paid', 500, '0f31fb31-2100-4a00-8000-000000000002']].map(([time, entry, price, id]) =>
+  ...[['18:00', 'all', null, '0f31fb31-1800-4a00-8000-000000000001'], ['21:00', 'paid', 750, '0f31fb31-2100-4a00-8000-000000000002']].map(([time, entry, price, id]) =>
     [`INSERT INTO events (id, title, day, time, entry, price, items, shown, test, created_at) SELECT ?, 'Feb 31', '2027-03-01', ?, ?, ?, '[{"k":"feb31d01","label":"Bebida grátis","metal":1}]', 1, 1, ?
       WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key = 'feb31')`, [id, time, entry, price, 1798300800000]]),
   [`INSERT OR IGNORE INTO settings (key, value) VALUES ('feb31', 'made')`, []],
+  // the first price was 5 €
+  [`UPDATE events SET price = 750 WHERE id = ? AND price = 500 AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'feb31-750')`, ['0f31fb31-2100-4a00-8000-000000000002']],
+  [`INSERT OR IGNORE INTO settings (key, value) VALUES ('feb31-750', 'made')`, []],
 ];

@@ -2,7 +2,7 @@
    charged; when there is a real payment it goes where 'ticket/get' is called with a price. Server: src/pass.js */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, call = club.call, el = club.el, event = null, user = false, busy = false;
+  var $ = function (id) { return document.getElementById(id); }, call = club.call, el = club.el, event = null, month = 0, user = false, busy = false;
 
   function draw() {
     var free = event.entry === 'all' || event.included, can = free || event.sale;
@@ -15,6 +15,10 @@
     go.hidden = !!event.mine || !can; $('bt-see').hidden = !event.mine;
     if (!user) go.textContent = 'Continuar'; else if (free) go.textContent = 'Obter bilhete';
     else go.replaceChildren(el('span', { textContent: 'Pagar' }), el('span', { translate: false, textContent: club.euros(event.price) }));
+    // the other way in: subscribers don't pay for tickets. Switched off until there are payments
+    $('bt-sub').hidden = free || !!event.mine || !month;
+    $('bt-month').textContent = month ? club.euros(month) : '';
+    $('bt-perks').textContent = event.drink ? 'Entras grátis neste evento e tens uma bebida grátis.' : 'Entras grátis neste evento.';
     $('bt-wait').hidden = true; $('bt').hidden = false;
   }
   function load() {
@@ -27,7 +31,7 @@
         $('bt-wait').textContent = d.error ? club.text(d.error) : 'Este evento já não existe ou já passou.';
         return;
       }
-      event = found; user = d.user; draw();
+      event = found; user = d.user; month = d.month; draw();
     });
   }
   $('bt-go').addEventListener('click', function () {

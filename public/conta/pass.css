@@ -53,6 +53,11 @@
 .ps .bt-price.small { font-size: 1.05rem; }
 .ps .bt-note { margin: 1.2rem 0 0; font-size: .9rem; }
 .ps .cl-err { margin: .6rem 0 0; }
+.bt-sub { box-sizing: border-box; max-width: 330px; margin: 1.8rem auto 0; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid rgba(240,232,216,.25); border-top: 4px solid; border-image: linear-gradient(100deg, #8d8a84, #f3f1ec 35%, #a5a29b 60%, #e4e1da) 1; }
+.bt-sub h2 { margin: 0 0 .4rem; font-size: 1rem; }
+.ps .bt-sub p { margin: 0 0 .9rem; font-size: .9rem; }
+.bt-sub .bt-soon { width: 100%; color: var(--text-secondary); background: none; border-style: dashed; cursor: default; }
+.bt-soon small { font-size: .72rem; }
 .ps > .cl-link { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
 @media (prefers-reduced-motion: reduce) { .tk, .tk-stamp:not(:empty) { animation: none; } }
 .dr-items { margin-top: 1rem; }
