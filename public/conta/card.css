@@ -35,6 +35,6 @@
 .mc.black .mc-symbol { opacity: .06; }
 .mc.black .mc-text { text-shadow: none; }
 
-/* on a wide screen the card sits beside what this person can manage; alone, in the middle */
-.cl-hero { display: grid; gap: .6rem; }
-@media (min-width: 820px) { .cl-hero:has(.cl-area:not([hidden])) { grid-template-columns: 400px 1fr; align-items: center; gap: 2.4rem; } }
+/* on a wide screen the card sits beside the subscription */
+.cl-hero { display: grid; gap: 1.6rem; }
+@media (min-width: 820px) { .cl-hero { grid-template-columns: 400px 1fr; align-items: center; gap: 2.8rem; } }

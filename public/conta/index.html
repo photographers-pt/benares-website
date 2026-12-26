@@ -83,25 +83,28 @@
     </section>
 
     <div class="cl" id="cl-home" hidden>
+      <section class="pr-adm" id="pr-adm" aria-label="Só admins" hidden>
+        <p><span class="cl-tag">Só admins</span> <span id="pr-why">Mais ninguém vê esta caixa. O que é só para admins está sempre a amarelo.</span></p>
+        <div class="pr-tools">
+          <a class="cl-btn adm" id="cl-admin" href="/conta/admin/"><span>Administração</span></a>
+          <a class="cl-btn ghost" id="pr-door" href="/conta/porta/">Ler bilhetes</a>
+          <span class="cl-due" id="cl-due" hidden></span>
+        </div>
+        <div class="pr-as" role="group" aria-labelledby="pr-as-t">
+          <span id="pr-as-t">Ver a página como</span>
+          <div><button type="button" data-as="" aria-pressed="true">Eu</button><button type="button" data-as="membro" aria-pressed="false">Membro</button><button type="button" data-as="subscritor" aria-pressed="false">Subscritor</button></div>
+        </div>
+      </section>
+
+      <div id="pr-page">
       <div class="cl-top">
         <h1><span>Olá</span><span id="cl-hi" translate="no"></span></h1>
         <button type="button" class="cl-btn ghost" id="cl-out">Sair</button>
       </div>
+      <div class="ad-jump pr-jump" role="navigation" aria-label="Nesta página"><a href="#bilhetes">Bilhetes</a> <a href="#proximos">Eventos</a> <a href="#filmes">Filmes</a> <a href="#dados">Os meus dados</a></div>
       <p class="cl-msg" id="cl-msg" role="status"></p>
 
-      <div class="cl-hero">
-        <div class="cl-mine">
-          <section class="mc-stage" id="mc" aria-label="Cartão de membro"></section>
-          <a class="cl-btn" id="cl-pass" href="/conta/cartao/">Ver cartão e bilhete</a>
-          <p class="cl-tonight" id="cl-tonight" hidden><span>Aberto agora:</span> <strong translate="no"></strong></p>
-        </div>
-        <div class="cl-areas">
-          <a class="cl-area adm" id="cl-admin" href="/conta/admin/" hidden>
-            <span class="cl-tag">Só admins</span>
-            <strong>Administração</strong>
-            <small>Filmes, eventos e pessoas</small>
-            <span class="cl-due" id="cl-due" hidden></span>
-          </a>
+      <div class="cl-areas">
           <a class="cl-area" id="cl-door" href="/conta/porta/" hidden>
             <strong>Ler bilhetes</strong>
             <small>Entrada e ofertas nos dias de evento</small>
@@ -110,11 +113,40 @@
             <strong>Enviar filmes</strong>
             <small>Mostra e vende os teus filmes na Cinemateca</small>
           </a>
-        </div>
       </div>
 
+      <div class="cl-hero">
+        <div class="cl-mine">
+          <section class="mc-stage" id="mc" aria-label="Cartão de membro"></section>
+          <a class="cl-btn" id="cl-pass" href="/conta/cartao/">Ver cartão e bilhete</a>
+          <p class="cl-tonight" id="cl-tonight" hidden><span>Aberto agora:</span> <strong translate="no"></strong></p>
+        </div>
+        <section class="pr-plan" id="pr-plan" aria-labelledby="pr-plan-t">
+          <h2 id="pr-plan-t"></h2>
+          <p id="pr-until" hidden><span>Válido até</span> <span id="pr-day" translate="no"></span></p>
+          <p class="pr-cost" id="pr-cost"><b id="pr-month" translate="no"></b> <span>por mês</span></p>
+          <ul class="pr-perks">
+            <li>Entrada grátis nos eventos pagos</li>
+            <li>Uma bebida grátis nos eventos</li>
+            <li>Cartão metálico</li>
+          </ul>
+          <span class="cl-btn ghost bt-soon" id="pr-soon" aria-disabled="true"><span>Subscrever</span> <small>brevemente</small></span>
+        </section>
+      </div>
+
+      <h2 id="bilhetes">Os meus bilhetes</h2>
+      <p id="pr-no-tk" hidden>Ainda não tens bilhetes.</p>
+      <div class="pr-tks" id="pr-tks"></div>
+
       <div class="cl-head2">
-        <h2>Filmes para ver</h2>
+        <h2 id="proximos">Próximos eventos</h2>
+        <a class="cl-link" href="/eventos/">Ver eventos</a>
+      </div>
+      <p id="pr-no-ev" hidden>Ainda não há eventos marcados.</p>
+      <ul class="pr-evs" id="pr-evs"></ul>
+
+      <div class="cl-head2">
+        <h2 id="filmes">Filmes para ver</h2>
         <a class="cl-link" id="cl-more" href="/cinemateca/" hidden>Ver a Cinemateca</a>
       </div>
       <div class="cl-empty" id="cl-none" hidden>
@@ -125,11 +157,11 @@
 
       <p class="cl-offer" id="cl-offer" hidden><span>Queres mostrar e vender o teu filme na Cinemateca?</span> <a class="cl-link" href="/contactos/">Fala connosco</a></p>
 
-      <h2><span>Os meus eventos</span> <b class="cl-n" id="cl-went-n"></b></h2>
+      <h2><span>Eventos a que fui</span> <b class="cl-n" id="cl-went-n"></b></h2>
       <p id="cl-went-none" hidden>Quando entrares num evento com o teu bilhete, fica aqui guardado.</p>
       <ul class="cl-list" id="cl-went"></ul>
 
-      <h2>Os meus dados</h2>
+      <h2 id="dados">Os meus dados</h2>
       <div class="cl-card">
         <form id="cl-data">
           <label><span>O teu nome</span><input type="text" id="cl-name" autocomplete="name" maxlength="80"></label>
@@ -155,6 +187,7 @@
           <button type="button" class="cl-link" id="cl-delete">Apagar conta</button>
         </details>
       </div>
+      </div>
     </div>
   </main>
 
@@ -164,6 +197,7 @@
   <script src="/conta/api.js"></script>
   <script src="/conta/player.js"></script>
   <script src="/conta/card.js"></script>
+  <script src="/conta/ticket.js"></script>
   <script src="/conta/conta.js"></script>
 </body>
 </html>

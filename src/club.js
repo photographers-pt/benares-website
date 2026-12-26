@@ -33,7 +33,7 @@
    House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
-import { FEB31, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
+import { FEB31, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, events, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
 import { hashPassword, rightPassword, weakPassword, MAX_PASSWORD } from './password.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
@@ -330,6 +330,9 @@ const CAN_WATCH = `f.published = 1 AND f.file IS NOT NULL AND (f.access = 'membe
 
 async function me(c) {
   if (!c.user) return json({ open: true, user: null });
+  // ?como=membro or subscritor: an admin sees their page as that person would have it. Only this answer changes
+  const as = c.user.role === 'admin' && ['membro', 'subscritor'].indexOf(c.url.searchParams.get('como')) + 1;
+  if (as) c.user = { ...c.user, role: 'member', door: 0, paid: as - 1, paid_until: null };
   // admins see every film that has a file, also the hidden ones
   const films = c.user.role === 'admin' ? await c.env.DB.prepare(
     `SELECT id, title, year, poster, NULL AS until, published = 0 AS hidden FROM films WHERE file IS NOT NULL AND review NOT IN ('draft', 'back') ORDER BY created_at DESC`
@@ -339,11 +342,12 @@ async function me(c) {
      FROM films f WHERE ${CAN_WATCH} ORDER BY f.created_at DESC`
   ).bind(c.user.id, Date.now()).all();
   const { email, name, role } = c.user;
-  const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
+  const owns = !as && !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
   const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
   const number = c.user.number ?? await giveNumber(c.env.DB, c.user.id), event = await openNow(c.env.DB), tonight = event?.title ?? null;
-  return json({ open: true, user: { email, name, role, owns, number, paid: isPaid(c.user, event), door: role === 'admin' || !!c.user.door, password: !!c.user.has_pass, proved: proved(c.user), since: new Date(c.user.created_at).getUTCFullYear() },
-    tonight, attended: await attended(c, c.user), films: films.results, waiting });
+  const paid = isPaid(c.user, event);
+  return json({ open: true, user: { email, name, role, owns, number, paid, until: paid ? c.user.paid_until : null, door: role === 'admin' || !!c.user.door, password: !!c.user.has_pass, proved: proved(c.user), since: new Date(c.user.created_at).getUTCFullYear() },
+    ...await events(c, event), tonight, attended: await attended(c, c.user), films: films.results, waiting });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks

@@ -76,21 +76,84 @@
       }
       $('cl-who').textContent = d.user.email; secret(d.user);
       [].forEach.call(document.querySelectorAll('.cl-user'), function (i) { i.value = d.user.email; });
-      club.card(d.user); hi(d.user.name);
-      $('cl-admin').hidden = d.user.role !== 'admin';
+      $('pr-adm').hidden = d.user.role !== 'admin'; as = painted = ''; turns++; marks();
+      $('cl-name').value = d.user.name;
       $('cl-due').hidden = !d.waiting;
       if (d.waiting) $('cl-due').replaceChildren(d.waiting === 1 ? '1 ' : d.waiting + ' ', el('span', { textContent: d.waiting === 1 ? 'filme à espera de aprovação' : 'filmes à espera de aprovação' }));
-      $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
-      $('cl-offer').hidden = d.user.role !== 'member';
-      $('cl-door').hidden = !d.user.door;
-      $('cl-tonight').hidden = !d.tonight; $('cl-tonight').querySelector('strong').textContent = d.tonight || '';
-      $('cl-name').value = d.user.name;
-      went(d);
-      $('cl-none').hidden = d.films.length > 0; $('cl-more').hidden = !d.films.length;
-      $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
+      paint(d);
       if (isNew) show('cl-home'); else home();
     });
   }
+  // Everything that depends on who is looking. An admin can also paint it as a member or a subscriber has it
+  function paint(d) {
+    club.card(d.user); hi(d.user.name);
+    $('cl-director').hidden = d.user.role !== 'director' && !d.user.owns;
+    $('cl-offer').hidden = d.user.role !== 'member';
+    $('cl-door').hidden = !d.user.door || d.user.role === 'admin';         // admins have it in their box
+    $('cl-none').hidden = d.films.length > 0; $('cl-more').hidden = !d.films.length;
+    $('cl-films').replaceChildren.apply($('cl-films'), d.films.map(film));
+    news(d);
+  }
+  // What can change while the page is open
+  function news(d) {
+    var paid = d.user.paid;
+    $('cl-tonight').hidden = !d.tonight; $('cl-tonight').querySelector('strong').textContent = d.tonight || '';
+    $('pr-plan').classList.toggle('on', paid);
+    $('pr-plan-t').textContent = paid ? 'És subscritor' : 'Passa a subscritor';
+    $('pr-until').hidden = !d.user.until; $('pr-day').textContent = d.user.until ? club.day(d.user.until) : '';
+    $('pr-cost').hidden = $('pr-soon').hidden = paid || !d.month; $('pr-month').textContent = club.euros(d.month || 0);
+    var have = (d.coming || []).slice(), all = d.events || [];        // || []: this page a moment before its server
+    if (d.now && d.now.ticket) have.unshift(d.now);
+    $('pr-no-tk').hidden = have.length > 0;
+    $('pr-tks').replaceChildren.apply($('pr-tks'), have.map(function (e) {
+      return el('a', { className: 'pr-tk', href: '/conta/cartao/' }, [club.ticket(e, e === d.now
+        ? [el('p', { className: 'bt-price small', textContent: 'Abrir código QR' })] : [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })])]);
+    }));
+    var next = all.filter(function (e) { return !e.mine && !have.some(function (x) { return x.id === e.id; }); });
+    $('pr-no-ev').hidden = next.length > 0; $('pr-evs').hidden = !next.length;
+    $('pr-no-ev').textContent = all.length && have.length ? 'Já tens bilhete para todos.' : 'Ainda não há eventos marcados.';
+    $('pr-evs').replaceChildren.apply($('pr-evs'), next.map(row));
+    went(d);
+  }
+  function row(e) {
+    var free = e.entry === 'all' || e.included, word = free ? 'Obter bilhete' : 'Comprar bilhete';
+    var cost = e.entry === 'all' ? el('span', { textContent: 'Entrada livre' }) : e.included ? el('span', { textContent: 'Incluído no teu cartão' }) : el('span', { translate: false, textContent: e.price ? club.euros(e.price) : '' });
+    cost.className = 'pr-price';
+    return el('li', {}, [
+      el('div', {}, [el('strong', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.when(e) })].concat(e.test ? [el('small', { textContent: 'Evento de teste' })] : [])),
+      cost,
+      free || e.sale ? el('a', { className: 'cl-btn', href: '/conta/bilhete/#' + e.id, textContent: word })
+        : el('span', { className: 'cl-btn ghost bt-soon', 'aria-disabled': 'true' }, [el('span', { textContent: word }), el('small', { textContent: 'brevemente' })])]);
+  }
+
+  /* Admins: "Ver a página como". The server answers what that person would get; nothing can be done from there */
+  var as = '', painted = '', turns = 0;
+  function marks() {
+    $('pr-page').classList.toggle('as', !!as);
+    $('pr-why').textContent = as === 'membro' ? 'É isto que um membro vê. Aqui os botões não funcionam.' : as ? 'É isto que um subscritor vê. Aqui os botões não funcionam.'
+      : 'Mais ninguém vê esta caixa. O que é só para admins está sempre a amarelo.';
+    [].forEach.call(document.querySelectorAll('.pr-as button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.as === as)); });
+  }
+  var mePath = function () { return as ? 'me?como=' + as : 'me'; };
+  [].forEach.call(document.querySelectorAll('.pr-as button'), function (b) {
+    b.addEventListener('click', function () {
+      var turn = ++turns;
+      as = b.dataset.as; marks(); say('');
+      call(mePath()).then(function (d) {
+        if (turn !== turns) return;
+        if (d.error) { as = painted; marks(); return say(club.text(d.error)); }
+        if (!d.user || d.user.email !== shown) return load();
+        painted = as; paint(d);
+      });
+    });
+  });
+  ['click', 'submit'].forEach(function (n) {
+    $('pr-page').addEventListener(n, function (e) {
+      if (!as || (n === 'click' && (!e.target.closest('a, button') || e.target.closest('.pr-jump')))) return;
+      e.preventDefault(); e.stopPropagation(); say('Estás só a ver. Escolhe “Eu” para usares a página.');
+    }, true);
+  });
+
   function went(d) {
     var list = d.attended || [];
     $('cl-went-n').textContent = list.length || ''; $('cl-went-none').hidden = list.length > 0;
@@ -294,12 +357,15 @@
     if (confirm(club.t('Apagar a tua conta e o acesso aos teus filmes? Não dá para voltar atrás.'))) leave('delete-account', {});
   });
   // back from another tab: is it still the same person?
-  document.addEventListener('visibilitychange', function () {
+  function fresh() {
     if (document.hidden || !shown) return;
-    call('me').then(function (d) {
-      if (d.error) return;
-      if ((d.user ? d.user.email : null) !== shown) { club.player.close(); load(); } else if (d.user) went(d);
+    var turn = turns;
+    call(mePath()).then(function (d) {
+      if (d.error || turn !== turns) return;
+      if ((d.user ? d.user.email : null) !== shown) { club.player.close(); load(); } else if (d.user) { club.card(d.user); news(d); }
     });
-  });
+  }
+  document.addEventListener('visibilitychange', fresh);
+  addEventListener('pageshow', function (e) { if (e.persisted) fresh(); });      // back from getting a ticket
   load();
 })();

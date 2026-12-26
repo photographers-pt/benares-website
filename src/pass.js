@@ -174,13 +174,23 @@ const face = e => ({ id: e.id, title: e.title, day: e.day, time: e.time, place: 
 const PUBLIC = `SELECT * FROM events WHERE shown = 1 AND (day >= ? OR opened_at > ?) ORDER BY day, time, created_at LIMIT 100`;
 const mine = async (c, user) => user ? (await c.env.DB.prepare(`SELECT event_id, kind FROM tickets WHERE who = ?`).bind(await person(c, user)).all()).results : [];
 
-// Public: what the Eventos page and the ticket page show
-export async function agenda(c) {
+export async function upcoming(c) {
   const events = (await c.env.DB.prepare(PUBLIC).bind(today(), since()).all()).results.map(readEvent), have = await mine(c, c.user);
-  return json({ user: !!c.user, month: MONTH, events: events.map(e => ({
+  return events.map(e => ({
     ...face(e), drink: e.items.some(i => i.label === 'Bebida grátis' && i.metal > 0), sale: e.entry === 'all' || (!!e.test && !!e.price),
     ...(c.user ? { included: e.entry === 'paid' && covers(c.user, e), mine: counts(e, have.find(t => t.event_id === e.id), c.user) } : {}),
-  })) });
+  }));
+}
+// Public: what the Eventos page and the ticket page show
+export const agenda = async c => json({ user: !!c.user, month: MONTH, events: await upcoming(c) });
+
+// The account page: the subscription, the tickets this person has and what they can still get
+export async function events(c, open) {
+  const now = open && await standing(c, open, c.user);
+  // where they already were tonight is not something to come, even if they were let in without a ticket
+  const been = (await c.env.DB.prepare(`SELECT event_id FROM uses WHERE who = ? AND item = 'in'`).bind(await person(c, c.user)).all()).results.map(u => u.event_id);
+  return { month: MONTH, events: (await upcoming(c)).filter(e => e.id === open?.id || !been.includes(e.id)), coming: await coming(c, c.user, open),
+    now: open && { ...face(open), ticket: now.free || !!now.entered, sale: onSale(open) } };
 }
 
 // { event, price }: the price the page was showing, so nobody pays another one
@@ -203,6 +213,7 @@ export async function dropTicket(c) {
   return json({ ok: true });
 }
 
+const onSale = e => !!e.shown && !!e.test && !!e.price;
 async function coming(c, user, open) {
   const have = await mine(c, user);
   if (!have.length) return [];
@@ -220,7 +231,7 @@ export async function myPass(c) {
   if (!event) return json({ user, event: null, coming: next });
   const slot = Math.floor(Date.now() / SLOT), now = await standing(c, event, u), ticket = now.free || !!now.entered;
   const code = ticket && number && `${number}-${slot.toString(36)}-${await mark(c, { id: u.id, number }, slot)}`;
-  return json({ user, event: face(event), ticket, code, ...now, sale: !!event.shown && !!event.test && !!event.price, coming: next });
+  return json({ user, event: face(event), ticket, code, ...now, sale: onSale(event), coming: next });
 }
 
 /* ── the door ── */

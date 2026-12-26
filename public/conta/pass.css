@@ -46,11 +46,11 @@
 .tk-holes i.out { background: #000; border-color: #000; box-shadow: 0 1px 0 rgba(255,255,255,.8), inset 0 2px 2px rgba(120,95,50,.6); }
 #ps-pass > .cl-link { margin-left: .7rem; margin-right: .7rem; }
 .tk-coming:not(:empty) { display: grid; gap: 1.4rem; margin-top: 1.4rem; }
-.ps .tk-later { margin: .3rem 0; font-size: .85rem; font-weight: 600; color: #1c1813; }
+.tk .tk-later { margin: .3rem 0; font-size: .85rem; font-weight: 600; color: #1c1813; }
 .ps #tk-buy, .ps #bt-go, .ps #bt-see { width: 100%; max-width: 330px; margin-top: 1rem; }
 #bt h1 { margin-bottom: 1.4rem; }
-.ps .bt-price { margin: .2rem 0; font-size: 1.9rem; font-weight: 700; color: #1c1813; }
-.ps .bt-price.small { font-size: 1.05rem; }
+.tk .bt-price { margin: .2rem 0; font-size: 1.9rem; font-weight: 700; color: #1c1813; }
+.tk .bt-price.small { font-size: 1.05rem; }
 .ps .bt-note { margin: 1.2rem 0 0; font-size: .9rem; }
 .ps .cl-err { margin: .6rem 0 0; }
 .bt-sub { box-sizing: border-box; max-width: 330px; margin: 1.8rem auto 0; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid rgba(240,232,216,.25); border-top: 4px solid; border-image: linear-gradient(100deg, #8d8a84, #f3f1ec 35%, #a5a29b 60%, #e4e1da) 1; }

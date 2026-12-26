@@ -13,6 +13,7 @@
   <meta property="og:image" content="https://thebenaresclub.com/media/fototeca/full/mu5-02.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/conta/pass.css" />
   <style>
     main { padding: 0 0 8rem; }
     main > #footer-container { padding-top: 2rem; }   /* only on low screens, see shared.js */
@@ -228,6 +229,11 @@
 
     /* Action buttons under the event (Meetup / Eventbrite / submit a short) */
     .event-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.95rem; }
+    /* o bilhete em papel, com o botão por baixo */
+    .event-row.has-paper { grid-template-columns: 80px 1fr 270px; }
+    .event-paper { text-align: center; }
+    .event-paper .tk { animation: none; filter: none; }
+    .event-paper .event-actions .btn-ticket { flex: 1; justify-content: center; text-align: center; min-height: 44px; }
     .event-actions .btn-ticket { padding: 0.5rem 0.95rem; font-size: 0.68rem; }
     /* no link yet: shown, but switched off */
     .btn-ticket.is-soon, .event-modal-cta.is-soon {
@@ -515,6 +521,8 @@
         padding: 1.5rem 0;
       }
       .event-date-day { font-size: 1.75rem; }
+      .event-row.has-paper { grid-template-columns: 60px 1fr; }
+      .event-paper { grid-column: 1 / -1; width: 100%; max-width: 330px; margin: 0.4rem auto 0; }
       .event-modal-body { padding: 1.5rem 1.25rem 2rem; }
     }
 
@@ -622,6 +630,8 @@
   <div id="footer-container"></div>
 
   <script src="/modal.js"></script>
+  <script src="/conta/api.js"></script>
+  <script src="/conta/ticket.js"></script>
   <script>
     /*
      * ═══════════════════════════════════════════
@@ -678,8 +688,8 @@
       const euros = e.price ? (e.price / 100).toFixed(e.price % 100 ? 2 : 0).replace('.', ',') + ' €' : '';
       const free = e.entry === 'all', open = free || e.sale || e.included;
       return {
-        sort: e.day + e.time, day: String(d), month, date: `${d} ${month}`, time: e.time, name: e.title, tag: e.test ? 'Evento de teste' : '', location: e.place,
-        description: e.test ? 'Este evento não existe: serve para experimentar os bilhetes do site. Nada é cobrado.' : '', price: free ? 'Entrada livre' : euros, free,
+        paper: e, sort: e.day + e.time, day: String(d), month, date: `${d} ${month}`, time: e.time, name: e.title, tag: e.test ? 'Evento de teste' : '', location: e.place,
+        description: e.test ? 'Este evento não existe: serve para experimentar os bilhetes do site. Nada é cobrado.' : '', price: free ? 'Entrada livre' : e.included ? 'Incluído no teu cartão' : euros, free,
         actions: [e.mine ? { short: 'Ver o meu bilhete', label: 'Ver o meu bilhete', url: '/conta/cartao/' }
           : { short: free || e.included ? 'Obter bilhete' : 'Comprar bilhete', label: free || e.included ? 'Obter bilhete' : 'Comprar bilhete', url: open ? url : null }],
       };
@@ -707,6 +717,7 @@
       events.forEach(ev => {
         const row = document.createElement('div');
         row.className = 'event-row';
+        const paperOn = ev.paper && window.club?.ticket;      // sem o bilhete em papel, o botão fica no sítio normal
         row.setAttribute('role', 'button');
         row.setAttribute('tabindex', '0');
         row.setAttribute('aria-label', `Ver detalhes: ${ev.name}`);
@@ -745,9 +756,17 @@
               ${locationEl}
               ${priceEl}
             </div>
-            ${actionsEl}
+            ${paperOn ? '' : actionsEl}
           </div>
+          ${paperOn ? `<div class="event-paper">${actionsEl}</div>` : ''}
         `;
+        if (paperOn) {
+          row.classList.add('has-paper');
+          const e = ev.paper;
+          const paper = club.ticket(e, [club.el('p', { className: 'bt-price' + (!ev.free && (e.included || !e.price) ? ' small' : ''), textContent: ev.free ? 'Entrada livre' : ev.price || 'Brevemente' })]);
+          paper.setAttribute('aria-hidden', 'true');      // o mesmo que já está escrito ao lado
+          row.querySelector('.event-paper').prepend(paper);
+        }
 
         row.addEventListener('click', () => openEventModal(ev));
         row.addEventListener('keydown', e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEventModal(ev); } });
