@@ -5,7 +5,7 @@
    in the grid, empty until there is a photo. A person grows in steps:
      · name only        { name: "Ana Silva" }                     → name + empty frame
      · + photo          add  photo: "/path.jpg"                   → the frame shows a black-and-white portrait
-     · + profile page   add  id, bio (+ the optional fields)      → the portrait and the name link to /team/<id>/
+     · + profile page   add  id (+ the optional fields)           → the portrait and the name link to /team/<id>/
    TO GIVE SOMEONE A PROFILE PAGE
      1. Fill in their block as the one for Charlie below. The order here is the order on the page.
      2. Copy the folder  public/team/charlie/  to  public/team/<id>/  and change three things in its
@@ -17,19 +17,31 @@
    name       full name
    tag        optional short line under the name in the grid (e.g. a role). Leave out to show only the name
    role       optional line above the name on the profile page
-   photo      portrait photo. Square crops in the grid, 4:5 on the profile; any size ≥ 900px works
+   photo      portrait photo. Square crops in the grid, 4:5 on the profile; any size ≥ 900px works.
+              Same look as Charlie's: a square black-and-white file (/media/team/<id>.jpg) with the head, hair to chin,
+              about 54% of the height and centred, dark hair, light skin. Then both crops show the head at the same size.
    photoPos   optional crop focus when the photo is wide, e.g. "20% center"
-   bio        2–4 sentences
+   bio        2–4 sentences. Without it the page says "Biografia em breve."
    stats      up to 3 pairs: [["5", "Filmes"], …]                        (optional)
    credits    films with the club: [["Title", "2024", "Realização"], …]  (optional)
    portfolio  link to their portfolio / website                         (optional)
-   instagram  link to their Instagram                                   (optional)
+   instagram  link to their Instagram. Without it the button shows "brevemente"
    email      defaults to the club's address                            (optional)
    ═══════════════════════════════════════════════════════════════════════ */
 window.CLUB_EMAIL = "charlie@thebenaresclub.com";
 
 window.TEAM = [
-  { name: "Valdir Neves" },
+  {
+    id: "valdir",
+    name: "Valdir Neves",
+    photo: "/media/team/valdir.jpg",
+    credits: [
+      ["El Artista Comprendido", "2024", "Som"],
+      ["Jay Gupta", "2025", "Som · Fotografia de Cena"],
+      ["Firefly", "2026", "Realização · Operação de Câmara"]
+    ],
+    instagram: "https://www.instagram.com/val.nevs/"
+  },
   {
     id: "charlie",
     name: "Charlie Chaves",
@@ -55,12 +67,33 @@ window.TEAM = [
   { name: "Rafaela Sousa" },
   { name: "Inês Garcias Lopes" },
   { name: "Sofia Aragão" },
-  { name: "Sara Silva Veiga" },
+  {
+    id: "sara",
+    name: "Sara Silva Veiga",
+    photo: "/media/team/sara.jpg",
+    credits: [
+      ["Firefly", "2026", "Assistente de Realização"]
+    ]
+  },
   { name: "Jiani Shi" },
   { name: "Xihe Yu" },
   { name: "André de Brito" },
   { name: "Dylan Cabanis" },
   { name: "Marta Taborda" },
-  { name: "Leonor Canas" },
-  { name: "João Guilherme Gouveia" }
+  {
+    id: "leonor",
+    name: "Leonor Canas",
+    photo: "/media/team/leonor.jpg",
+    credits: [
+      ["Firefly", "2026", "Elenco"]
+    ]
+  },
+  {
+    id: "joao",
+    name: "João Guilherme Gouveia",
+    photo: "/media/team/joao.jpg",
+    credits: [
+      ["Firefly", "2026", "Elenco"]
+    ]
+  }
 ];

@@ -21,7 +21,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - **Home** (`public/index.html`): the first box has no buttons. Clicking it opens the history window, which holds them. The Join the Club links are in `JOIN_LINKS`.
 - **Eventos:** the `events` list in `public/eventos/index.html`. An action with `url: null` shows as "brevemente". Nothing expires by itself: remove past events by hand and add them to the "Eventos anteriores" strip, which holds the latest six.
 - **Fototeca:** keep the list in date order, newest at the end. The page shows newest first, and the number is the event's place in time. The grid lays itself out; the steps are in the comment above the list. Only Club Benares events: Cinecore (5 Mar 2026) was not ours.
-- **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame.
+- **Team** (`/team/`): people are in `public/team/team-data.js`, with instructions at the top. The grid shows names only, no roles. A person with no photo keeps an empty frame. New portraits must match Charlie's black and white and head size: see `photo` at the top of that file, and `pages.md` for the recipe.
 - **Cinemateca:** films and their technical sheets (`tecnica`) are in the `films` list in `public/cinemateca/index.html`.
 - **Contactos:** the newsletter box says only "Newsletter!". The form posts to `/api/subscribe` in the Worker. Keep `/api/*` in `run_worker_first`, or the 404 page answers instead and the sign-up stops.
 - **/posts/** (hidden team tool for Instagram posts): the Worker keeps all of `/posts/` behind the `/surprise` password, so test with `npx wrangler dev`. Keep it simple: few choices in view, the rest folded under "Mais opções". Photos stay in the browser; never add an upload or tracking. Three tabs:
@@ -52,7 +52,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
 - I will send the original logos: MashUp, Cossoul, Cine Latino, Night Lounge, Battle Royale. The last two presets still use cuts from images: replace them when the files arrive.
-- 16 of the 17 people in the team have no photo, bio or page.
+- Team: 12 of the 17 people have no photo or page. Valdir, Sara, Leonor and João have both, but no bio ("Biografia em breve."); Sara, Leonor and João have no Instagram link.
 - The menu and home box say "The Band"; the page itself says "The Team". Ask which one to keep.
 - Old test pages are still public (`OLD*.html`, `sample*.html`, `vista*.html`, `comunidad2.html` and others).
 - A second Worker, `thebenaresclub`, still builds on every push. The live one is `benares-worker`.

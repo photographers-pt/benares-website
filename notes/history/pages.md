@@ -85,3 +85,9 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - To test: `npx wrangler dev` and `--var CLUB_OPEN:yes ADMIN_EMAILS:boss@example.com`. Local emails are not sent: Wrangler only writes them down.
 - 25 Dec 2026, login redesign: photo beside one step at a time (email, code, name the first time). `public/media/conta/sala.jpg` is Fototeca's `nl1-05` in black and white. The code is one real field with six drawn boxes under it, so paste and the phone's code suggestion work; it sends itself at six digits. The step is kept in `sessionStorage` because phones reload the page when coming back from the mail app.
 - 25 Dec 2026: login codes go through Cloudflare Email Sending instead of Resend (the paid Workers plan covers it). Nothing of Resend was ever set up.
+
+## Team portraits (26 Dec 2026)
+- Valdir, Sara, Leonor and João: colour film portraits turned black and white to match Charlie's file, which is black and white itself (so none of the five turns to colour on hover).
+- Recipe: mix the channels in linear light (red .46, green .44, blue .10); half of the film grain smoothed with an edge-keeping filter (more looks airbrushed); a tone curve through the person's own hair and skin, set to Charlie's values (hair 11%, shadow side 31%, lit cheek 69%, highlight 87%); light local contrast. Nothing in the face is changed.
+- Crop: a square with the head (hair to chin) at 54% of the height, starting 25% from the top. Charlie's is 58%. The 4:5 page crop keeps the full height, as his does.
+- Their credits come from the technical sheets in Cinemateca.

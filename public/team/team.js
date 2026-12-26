@@ -10,7 +10,7 @@
 
   const TEAM = window.TEAM;
 
-  const hasPage = m => !!(m.id && m.bio);
+  const hasPage = m => !!m.id;
   const current = document.documentElement.dataset.member || "";
   const person = TEAM.find(m => hasPage(m) && m.id === current);
   if (current && !person) { location.replace("/team/"); return; }
@@ -73,12 +73,12 @@
         <div class="mp-info">
           ${m.role ? `<p class="mp-role">${esc(m.role)}</p>` : ""}
           <h1 class="mp-name">${esc(m.name)}</h1>
-          <p class="mp-bio">${esc(m.bio)}</p>
+          <p class="mp-bio">${esc(m.bio || "Biografia em breve.")}</p>
           ${stats}
           <div class="mp-actions">
             <a class="tm-btn" href="${mail}">Trabalhar com ${esc(first(m.name))} →</a>
             ${m.portfolio ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.portfolio)}">Portfolio →</a>` : ""}
-            ${m.instagram ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.instagram)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>` : ""}
+            ${m.instagram ? `<a class="tm-btn tm-btn--ghost" href="${esc(m.instagram)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>` : `<span class="tm-btn tm-btn--ghost is-off">Instagram · brevemente</span>`}
           </div>
         </div>
       </div>

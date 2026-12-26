@@ -60,6 +60,7 @@ a.tile:hover .tile-name { text-decoration: underline; text-underline-offset: 4px
 .tm-btn { background: var(--text-primary); color: #000; border: 1px solid var(--text-primary); }
 .tm-btn:hover { opacity: .85; }
 .tm-btn--ghost { background: transparent; color: var(--text-primary); border: 1px solid rgba(240, 232, 216, .35); }
+.tm-btn--ghost.is-off { opacity: .5; pointer-events: none; }
 .tm-btn--ghost:hover { border-color: rgba(240, 232, 216, .75); background: rgba(255, 248, 238, .06); }
 
 
