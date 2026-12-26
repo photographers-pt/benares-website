@@ -66,7 +66,7 @@
         return;
       }
       $('cl-who').textContent = d.user.email;
-      hi(d.user.name);
+      club.card(d.user); hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
       $('cl-due').hidden = !d.waiting;
       if (d.waiting) $('cl-due').replaceChildren(d.waiting === 1 ? '1 ' : d.waiting + ' ', el('span', { textContent: d.waiting === 1 ? 'filme à espera de aprovação' : 'filmes à espera de aprovação' }));
@@ -78,7 +78,7 @@
       show('cl-home');
     });
   }
-  function hi(name) { $('cl-hi').textContent = name ? ', ' + name.split(' ')[0] : ''; }
+  function hi(name) { $('cl-hi').textContent = name ? ', ' + name.split(' ')[0] : ''; club.card({ name: name }); }
 
   function film(f) {
     var box = el('span', { className: 'cl-poster' });

@@ -8,6 +8,7 @@
   <meta name="robots" content="noindex" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/conta/conta.css" />
+  <link rel="stylesheet" href="/conta/card.css" />
   <script src="/i18n-dict.js"></script>
   <script src="/i18n.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -79,17 +80,29 @@
       </div>
       <p class="cl-msg" id="cl-msg" role="status"></p>
 
-      <div class="cl-areas">
-        <a class="cl-area adm" id="cl-admin" href="/conta/admin/" hidden>
-          <span class="cl-tag">Só admins</span>
-          <strong>Administração</strong>
-          <small>Filmes, aprovações e pessoas</small>
-          <span class="cl-due" id="cl-due" hidden></span>
-        </a>
-        <a class="cl-area" id="cl-director" href="/conta/realizador/" hidden>
-          <strong>Enviar filmes</strong>
-          <small>Mostra e vende os teus filmes na Cinemateca</small>
-        </a>
+      <div class="cl-hero">
+        <section class="mc-stage" id="mc" aria-label="Cartão de membro">
+          <div class="mc"><div class="mc-face">
+            <div class="mc-cut"><div class="mc-symbol"></div></div>
+            <div class="mc-cut"><div class="mc-logo"></div></div>
+            <div class="mc-text">
+              <div class="mc-name" translate="no" hidden></div>
+              <div class="mc-line"><span class="mc-role">Membro</span><span><span>Desde</span> <span class="mc-year" translate="no"></span></span></div>
+            </div>
+          </div></div>
+        </section>
+        <div class="cl-areas">
+          <a class="cl-area adm" id="cl-admin" href="/conta/admin/" hidden>
+            <span class="cl-tag">Só admins</span>
+            <strong>Administração</strong>
+            <small>Filmes, aprovações e pessoas</small>
+            <span class="cl-due" id="cl-due" hidden></span>
+          </a>
+          <a class="cl-area" id="cl-director" href="/conta/realizador/" hidden>
+            <strong>Enviar filmes</strong>
+            <small>Mostra e vende os teus filmes na Cinemateca</small>
+          </a>
+        </div>
       </div>
 
       <div class="cl-head2">
@@ -125,6 +138,7 @@
   <script src="/modal.js"></script>
   <script src="/conta/api.js"></script>
   <script src="/conta/player.js"></script>
+  <script src="/conta/card.js"></script>
   <script src="/conta/conta.js"></script>
 </body>
 </html>

@@ -144,7 +144,7 @@ async function visitor(c) {
   const t = token(c.request, c.url);
   if (!t) return null;
   const user = await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
+    `SELECT u.id, u.email, u.name, u.role, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
   ).bind(await sha256(t), Date.now()).first();
   if (user && admins(c.env).includes(user.email)) user.role = 'admin';
   return user;
@@ -272,7 +272,7 @@ async function me(c) {
   const { email, name, role } = c.user;
   const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
   const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
-  return json({ open: true, user: { email, name, role, owns }, films: films.results, waiting });
+  return json({ open: true, user: { email, name, role, owns, since: new Date(c.user.created_at).getUTCFullYear() }, films: films.results, waiting });
 }
 
 // bytes=a-b. Anything else gets the whole film, as the standard asks

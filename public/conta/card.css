@@ -1,0 +1,29 @@
+/* The membership card on /conta/. card.js moves it: --rx --ry (tilt), --up (float), --lx --ly (where the light falls, in %).
+   The logos are the club's own files, used as a mask so that the metal shows through them. Sizes in cqw: the card scales as one piece (the px before them are for old iPhones, which don't know cqw) */
+.mc-stage { width: 100%; max-width: 400px; margin: 0 auto; padding: 1.2rem .4rem .4rem; perspective: 1100px; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.mc { --rx: 4deg; --ry: -8deg; --up: 0px; --lx: 35%; --ly: 20%; position: relative; container-type: inline-size; aspect-ratio: 1.586; border-radius: 16px; transform: translateY(var(--up)) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; will-change: transform; }
+.mc-stage::after { content: ''; display: block; height: 20px; margin: 1.5rem 9% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,232,216,.2), transparent); }
+.mc-face { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate; color: #0b0a09;
+  background:
+    linear-gradient(transparent 58%, rgba(248,245,238,.5) 84%),      /* keeps the small print readable when the dark metal passes */
+    repeating-linear-gradient(92deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.05) 1px 2px, transparent 2px 4px),
+    linear-gradient(112deg, #5f5d59 0%, #aeaba4 15%, #fbf9f4 29%, #a19e98 42%, #74716c 55%, #c9c6bf 70%, #fbf9f4 83%, #75726d 100%);
+  background-size: auto, auto, 220% 100%; background-position: 0 0, 0 0, var(--lx) 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 2px 3px rgba(255,255,255,.75), inset 0 -3px 5px rgba(0,0,0,.45), 0 18px 40px -12px rgba(0,0,0,.9); }
+/* light: a soft spot, and a narrow bright band with a breath of colour in it */
+.mc-face::before, .mc-face::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.mc-face::before { background: radial-gradient(60% 90% at var(--lx) var(--ly), rgba(255,255,255,.75), rgba(255,255,255,.12) 45%, rgba(0,0,0,.14) 100%); mix-blend-mode: soft-light; }
+.mc-face::after { background: linear-gradient(105deg, transparent 40%, rgba(170,205,255,.42) 45.5%, rgba(255,255,255,.95) 50%, rgba(255,205,175,.42) 54.5%, transparent 60%) no-repeat; background-size: 260% 100%; background-position: calc(100% - var(--lx)) 0; mix-blend-mode: screen; opacity: .85; }
+.mc-symbol, .mc-logo { position: absolute; background: linear-gradient(160deg, #0d0c0b, #3b3936); -webkit-mask: var(--file) center / contain no-repeat; mask: var(--file) center / contain no-repeat; }
+.mc-cut { filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)); }      /* the lower edge of an engraving catches the light */
+.mc-symbol { --file: url(/media/posts/logo.png); right: -34px; right: -9cqw; top: 23px; top: 6cqw; width: 224px; width: 58cqw; height: 224px; height: 58cqw; opacity: .27; }
+.mc-logo { --file: url(/media/posts/logo-title.png); left: 23px; left: 6cqw; top: 21px; top: 5.5cqw; width: 160px; width: 43cqw; height: 42px; height: 11.4cqw; }
+.mc-text { position: absolute; left: 24px; left: 6.4cqw; right: 24px; right: 6.4cqw; bottom: 19px; bottom: 5.2cqw; z-index: 2; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.mc-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 76%; padding-top: .1em; font-family: 'Extenda30Deca', sans-serif; font-size: 36px; font-size: 11cqw; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.mc-name.long { font-size: 28px; font-size: 8cqw; }
+.mc-name.longer { font-size: 21px; font-size: 6cqw; }
+.mc-line { display: flex; justify-content: space-between; gap: 1em; margin-top: 7px; margin-top: 2cqw; font-size: 12px; font-size: max(3.3cqw, 11px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+/* on a wide screen the card sits beside what this person can manage; alone, in the middle */
+.cl-hero { display: grid; gap: .6rem; }
+@media (min-width: 820px) { .cl-hero:has(.cl-area:not([hidden])) { grid-template-columns: 400px 1fr; align-items: center; gap: 2.4rem; } }

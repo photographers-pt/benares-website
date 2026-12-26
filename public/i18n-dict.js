@@ -55,6 +55,7 @@
       ['Só os admins o conseguem ver.', 'Only admins can watch it.', 'Solo los admins pueden verla.'],
       ['Escolhe-as em baixo. Usa esta para filmes à venda.', 'Pick them below. Use this for films on sale.', 'Elígelas abajo. Usa esta para películas en venta.'],
       ['Qualquer pessoa com conta, sem pagar.', 'Anyone with an account, without paying.', 'Cualquier persona con cuenta, sin pagar.'],
+      ['Cartão de membro', 'Membership card', 'Carné de miembro'],
       ['Filmes para ver', 'Films to watch', 'Películas para ver'],
       ['Só para admins. Entra com a tua conta.', 'Admins only. Log in with your account.', 'Solo para admins. Entra con tu cuenta.'],
       ['A tua conta não é de admin.', 'Your account isn’t an admin.', 'Tu cuenta no es de admin.'],
