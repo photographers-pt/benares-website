@@ -58,7 +58,7 @@
         return el('div', {}, [el('span', { textContent: l[0] }), el('span', {}, [el('small', { textContent: 'Preço' }), euro(l[1])]),
           el('span', {}, [el('small', {}, [el('span', { textContent: 'Club' }), ' ' + cut + '%']), euro(club_)]),
           el('span', { className: 'you' }, [el('small', {}, [el('span', { textContent: 'Recebes' }), ' ' + (100 - cut) + '%']), euro(l[1] - club_)])]);
-      }).concat(el('p', { textContent: 'Antes das taxas de pagamento e dos impostos. As vendas ainda não estão abertas.' })));
+      }).concat(el('p', { textContent: 'O club paga as taxas de pagamento e o IVA com a sua parte. As vendas ainda não estão abertas.' })));
     }
     rent.addEventListener('input', paint); buy.addEventListener('input', paint); paint();
     return {

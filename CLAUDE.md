@@ -48,7 +48,7 @@ Static site in `public/`, plus one Cloudflare Worker (`src/worker.js`, config in
 ## Unfinished
 - Eventos has no upcoming event: with an empty list it shows "Cooking in progress". Ask for the next date.
 - Questions I postponed on 22 Dec 2026, ask me again: "Antoine" (Inexistente poster) or "Antonie" (site); whether Carlos Calderon (El Artista, site) is Charlie, as the poster says; whether "11+ eventos" is right (the site shows 10); a privacy line by the newsletter field; whether the `/surprise` download link still works; a synopsis for Firefly; the year on the Firefly and Jay Gupta posters; El Profesor's year and genre.
-- Accounts (phase 1) are open. Directors can submit films (phase 3, no payment yet). Later: Stripe rent/buy, paying directors, submission fee, merch. Still needed: the club's percentage, who pays Stripe fees and VAT, rental length, submission fee, legal texts.
+- Accounts (phase 1) are open. Directors can submit films (phase 3, no payment yet). Decided: submitting is free; the club pays Stripe fees and VAT out of its percentage, so directors get their full share of the price. Later: Stripe rent/buy, paying directors, merch. Still needed: the club's percentage, rental length, legal texts.
 - Charlie's portfolio has no videos yet ("Em breve"), and three films have no role listed.
 - `JOIN_LINKS`: the WhatsApp link is missing. YouTube: the old site had `youtube.com/@TheBenaresClub`; ask whether it is still right before adding it.
 - I will send the original logos: MashUp, Cossoul, Cine Latino, Night Lounge, Battle Royale. The last two presets still use cuts from images: replace them when the files arrive.
