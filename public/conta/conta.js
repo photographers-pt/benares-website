@@ -107,9 +107,9 @@
     $('pr-no-tk').hidden = have.length > 0;
     $('pr-tks').replaceChildren.apply($('pr-tks'), have.map(function (e) {
       return el('a', { className: 'pr-tk', href: '/conta/cartao/' }, [club.ticket(e, e === d.now
-        ? [el('p', { className: 'bt-price small', textContent: 'Abrir código QR' })] : [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })])]);
+        ? [el('p', { className: 'bt-price small', textContent: 'Abrir código QR' })] : [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })])].concat(club.renew(e)));
     }));
-    var next = all.filter(function (e) { return !e.mine && !have.some(function (x) { return x.id === e.id; }); });
+    var next = all.filter(function (e) { return !e.mine && !have.some(function (x) { return x.id === e.id && !x.ended; }); });
     $('pr-no-ev').hidden = next.length > 0; $('pr-evs').hidden = !next.length;
     $('pr-no-ev').textContent = all.length && have.length ? 'Já tens bilhete para todos.' : 'Ainda não há eventos marcados.';
     $('pr-evs').replaceChildren.apply($('pr-evs'), next.map(row));

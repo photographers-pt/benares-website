@@ -30,7 +30,7 @@
 
    Card numbers, passes with a QR code, events and the door: pass.js.
 
-   House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. It says nothing about who may watch it: that is `access` and `published`.
+   House films: a new one is hidden until an admin approves it (`listed`); then it is in the public Cinemateca. `kept`: an admin decided it stays out, so it isn't waiting for anyone. It says nothing about who may watch it: that is `access` and `published`.
    ────────────────────────────────────────────────────────────── */
 
 import { endTests, PASS_TABLES, USER_COLUMNS, EVENT_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, agenda, events, getTicket, dropTicket, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
@@ -43,7 +43,7 @@ const CODE_MINUTES = 10;
 const CODE_TRIES = 5;
 const MAILS_A_DAY = 90;                      // about 2,700 a month: Cloudflare includes 3,000, then charges
 const MAILS_NEW = 60;                        // of those, for emails without an account, so strangers can't use them all up
-const MAILS_EVENT = 150;                     // both, on a day with an event open: people make their card at the door, on the same wifi
+const MAILS_EVENT = 150, MAILS_EVENT_NEW = 120, MAILS_EVENT_IP = 80;      // with an event open: people make their card at the door, on the same wifi. One connection can't use them all up
 const PART = 16 * 1024 * 1024;               // Cloudflare refuses requests over 100 MB; R2 wants equal pieces of 5 MB or more
 const MAX_FILM = 60 * 1024 * 1024 * 1024;
 const CUT = 50;                                           // % of the price that stays with the club
@@ -66,7 +66,7 @@ const TABLES = [
 // Added after the first version: the live table already existed
 const FILM_COLUMNS = {
   owner: 'TEXT', review: `TEXT NOT NULL DEFAULT ''`, note: `TEXT NOT NULL DEFAULT ''`, director: `TEXT NOT NULL DEFAULT ''`, synopsis: `TEXT NOT NULL DEFAULT ''`,
-  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0', carted: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
+  minutes: 'INTEGER', rent: 'INTEGER', buy: 'INTEGER', cut: 'INTEGER', poster: 'TEXT', sent_at: 'INTEGER', listed: 'INTEGER NOT NULL DEFAULT 0', kept: 'INTEGER NOT NULL DEFAULT 0', carted: 'INTEGER NOT NULL DEFAULT 0',   // rent and buy in cents, cut in %
 };
 
 export const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -212,9 +212,9 @@ async function askCode(c) {
   const ip = address(c.request), inbox = email.replace(/\+[^@]*@/, '@'), boss = admins(c.env).includes(email);
   const known = boss || await c.env.DB.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
   const night = !!(await openNow(c.env.DB));
-  const ok = await allowed(c, 'code-ip', ip, night ? 100 : 20, HOUR) && await allowed(c, 'code-ip-day', ip, night ? MAILS_EVENT : 40, DAY)
+  const ok = await allowed(c, 'code-ip', ip, night ? MAILS_EVENT_IP : 20, HOUR) && await allowed(c, 'code-ip-day', ip, night ? MAILS_EVENT_IP : 40, DAY)
     && await allowed(c, 'code-one', `${inbox}|${ip}`, 5, HOUR) && await allowed(c, 'code-inbox', inbox, boss ? 20 : 10, DAY)
-    && (known || await allowed(c, 'mail-new', 'all', night ? MAILS_EVENT : MAILS_NEW, DAY)) && await allowed(c, 'mail', 'all', night ? MAILS_EVENT : MAILS_A_DAY, DAY);
+    && (known || await allowed(c, 'mail-new', 'all', night ? MAILS_EVENT_NEW : MAILS_NEW, DAY)) && (await allowed(c, 'mail', 'all', night ? MAILS_EVENT : MAILS_A_DAY, DAY) || boss);
   if (!ok) return fail('too_many', 429);
 
   const n = crypto.getRandomValues(new Uint32Array(2));
@@ -351,7 +351,7 @@ async function me(c) {
   ).bind(c.user.id, Date.now()).all();
   const { email, name, role } = c.user;
   const owns = !as && !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
-  const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
+  const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0 AND kept = 0) OR review = 'sent'`).first()).n;
   const number = c.user.number ?? await giveNumber(c.env.DB, c.user.id), event = await openNow(c.env.DB), tonight = event?.title ?? null;
   const paid = isPaid(c.user, event);
   return json({ open: true, user: { email, name, role, owns, number, paid, until: paid ? c.user.paid_until : null, door: role === 'admin' || !!c.user.door, password: !!c.user.has_pass, proved: proved(c.user), since: new Date(c.user.created_at).getUTCFullYear() },
@@ -398,7 +398,7 @@ async function adminList(c) {
   await giveNumbers(db);
   const [films, users, grants, uploads, seen, total] = await db.batch([
     db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
-      f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, f.carted, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
+      f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, f.kept, f.carted, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
     db.prepare(`SELECT id, email, name, role, created_at, number, paid, paid_until, door FROM users ORDER BY created_at DESC LIMIT 5000`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
@@ -439,7 +439,7 @@ async function saveFilm(c) {
 
 // A house film waits for an admin's approval before everyone sees it in the Cinemateca
 async function listFilm(c) {
-  const row = await c.env.DB.prepare(`UPDATE films SET listed = ? WHERE id = ? AND review = '' RETURNING id`).bind(c.body.ok === true ? 1 : 0, String(c.body.id || '')).first();
+  const row = await c.env.DB.prepare(`UPDATE films SET listed = ?1, kept = 1 - ?1 WHERE id = ?2 AND review = '' RETURNING id`).bind(c.body.ok === true ? 1 : 0, String(c.body.id || '')).first();
   return row ? json({ ok: true }) : fail('no_film', 404);
 }
 

@@ -251,6 +251,8 @@
     .event-row {
       cursor: pointer;
     }
+    .event-open { display: inline; margin: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; line-height: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    .event-open:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; }
     .event-row:hover .event-name {
       color: var(--text-primary);
       text-decoration: underline;
@@ -718,9 +720,6 @@
         const row = document.createElement('div');
         row.className = 'event-row';
         const paperOn = ev.paper && window.club?.ticket;      // sem o bilhete em papel, o botão fica no sítio normal
-        row.setAttribute('role', 'button');
-        row.setAttribute('tabindex', '0');
-        row.setAttribute('aria-label', `Ver detalhes: ${ev.name}`);
 
         const locationEl = !ev.location ? '' : ev.locationUrl
           ? `<a class="event-location" href="${esc(ev.locationUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
@@ -747,7 +746,7 @@
           </div>
           <div class="event-info">
             ${ev.tag ? `<span class="event-tag">${esc(ev.tag)}</span>` : ''}
-            <h3 class="event-name" translate="no">${esc(ev.name)}</h3>
+            <h3 class="event-name"><button type="button" class="event-open" aria-haspopup="dialog" aria-label="Ver detalhes: ${esc(ev.name)}"><span translate="no">${esc(ev.name)}</span></button></h3>
             <div class="event-details">
               ${ev.time ? `<span class="event-time">
                 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -768,8 +767,7 @@
           row.querySelector('.event-paper').prepend(paper);
         }
 
-        row.addEventListener('click', () => openEventModal(ev));
-        row.addEventListener('keydown', e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEventModal(ev); } });
+        row.addEventListener('click', () => openEventModal(ev));      // o botão está no título: com rato, a linha toda serve
         list.appendChild(row);
       });
     }

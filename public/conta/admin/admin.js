@@ -81,8 +81,8 @@
   }
 
   function draw() {
-    var groups = { wait: [], live: [], back: [] };
-    data.films.forEach(function (f) { groups[f.review === 'back' ? 'back' : f.review === 'live' || (!f.review && f.listed) ? 'live' : 'wait'].push(row(f)); });
+    var groups = { wait: [], live: [], out: [], back: [] };
+    data.films.forEach(function (f) { groups[f.review === 'back' ? 'back' : f.review === 'live' || (!f.review && f.listed) ? 'live' : !f.review && f.kept ? 'out' : 'wait'].push(row(f)); });
     Object.keys(groups).forEach(function (k) {
       var box = $('ad-' + k), list = groups[k];
       box.hidden = !list.length; box.querySelector('h2 b').textContent = list.length;
@@ -237,15 +237,16 @@
     }
     submit(form, save);
 
-    var approve = f.listed ? '' : el('div', { className: 'ad-ok' }, [button('Aprovar', 'cl-btn adm', function () {
+    var approve = f.listed ? '' : el('div', { className: 'ad-ok' }, [button(f.kept ? 'Pôr na Cinemateca' : 'Aprovar', f.kept ? 'cl-btn ghost' : 'cl-btn adm', function () {
       // what goes public is what is written here
       return (typing() ? save() : Promise.resolve({ ok: true })).then(function (d) {
         if (d.ok) return act('admin/list', { id: f.id, ok: true }, 'Aprovado. Aparece na Cinemateca dentro de um minuto.');
       });
     }), el('small', { textContent: 'Mostra a página do filme a toda a gente: título, dados, poster e preço. O vídeo não.' })]);
     if (f.listed) more.prepend(button('Tirar da Cinemateca', 'cl-link', function () { return act('admin/list', { id: f.id, ok: false }, 'Já não está na Cinemateca.'); }));
+    else if (!f.kept) more.prepend(button('Deixar fora da Cinemateca', 'cl-link', function () { return act('admin/list', { id: f.id, ok: false }, 'Fica fora da Cinemateca. Não falta fazer mais nada.'); }));
 
-    var box = el('details', { 'data-k': f.id + '/e' }, [el('summary', {}, head(f, f.listed ? 'live' : 'sent', [el('small', { textContent: seen }), f.listed ? '' : missing(f)])), el('div', { className: 'ad-open' }, [form, guests, bar, more])]);
+    var box = el('details', { 'data-k': f.id + '/e' }, [el('summary', {}, head(f, f.listed ? 'live' : f.kept ? 'out' : 'sent', [el('small', { textContent: seen }), f.listed ? '' : missing(f)])), el('div', { className: 'ad-open' }, [form, guests, bar, more])]);
     var node = el('div', { className: 'cl-item', 'data-who': 'house', 'data-id': f.id, tabIndex: -1 }, [box, approve]);
     node.check = check; node.up = up; check();
     return node;

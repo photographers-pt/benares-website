@@ -91,8 +91,9 @@
     .bc-img {
       position: absolute;
       inset: 0;
-      background-size: cover;
-      background-position: center;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       transition: transform 0.7s ease;
     }
     .bc:hover .bc-img { transform: scale(1.06); }
@@ -112,7 +113,7 @@
     .bc-grad {
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg, transparent 30%, rgba(0,0,0,0.78) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 35%, rgba(0,0,0,0.85) 100%);      /* dark where the text is */
       transition: opacity 0.35s;
     }
     .bc:hover .bc-grad { opacity: 0.9; }
@@ -152,7 +153,7 @@
       font-size: 0.78rem;
       font-weight: 600;
       line-height: 1.55;
-      color: rgba(240,232,216,0.55);
+      color: rgba(240,232,216,0.9);
       max-width: 340px;
     }
 
@@ -164,7 +165,7 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(240,232,216,0.7);
+      color: rgba(240,232,216,0.85);
       transition: color 0.2s;
     }
     .bc:hover .bc-link { color: #fff; }
@@ -244,7 +245,7 @@
     .bc-crowd     { grid-column: 9 / 13; grid-row: 3; }
 
     .bc-feedback  { grid-column: 1 / 13; grid-row: 4; }
-    @media (min-width: 701px) { .bc-feedback .bc-img { background-position: center 20%; } }   /* wide, low box: keep the face in */
+    @media (min-width: 701px) { .bc-feedback .bc-img { object-position: center 20%; } }   /* wide, low box: keep the face in */
 
     /* Historia: bigger title */
     .bc-historia .bc-title {
@@ -408,7 +409,7 @@
     <!-- HISTÓRIA (hero) -->
     <div class="bc bc-historia" id="bc-historia-tile">
       <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-historia-title"></button>
-      <div class="bc-img" style="background-image:url('/media/fototeca/full/mu3-02.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/historia-1600.webp" srcset="/media/home/historia-700.webp 700w, /media/home/historia-1600.webp 1600w" sizes="(max-width: 420px) 125vw, (max-width: 700px) 100vw, 67vw" fetchpriority="high" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h1 class="bc-title" id="bc-historia-title">
@@ -446,7 +447,7 @@
 
     <!-- CINEMATECA -->
     <a href="/cinemateca/" class="bc bc-cinemateca">
-      <div class="bc-img" style="background-image:url('/media/home/cinemateca.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/cinemateca-1200.webp" srcset="/media/home/cinemateca-700.webp 700w, /media/home/cinemateca-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Cinemateca</h2>
@@ -465,7 +466,7 @@
 
     <!-- EVENTOS -->
     <a href="/eventos/" class="bc bc-eventos">
-      <div class="bc-img" style="background-image:url('/media/home/eventos.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/eventos-1200.webp" srcset="/media/home/eventos-700.webp 700w, /media/home/eventos-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Eventos</h2>
@@ -485,7 +486,7 @@
     <!-- JOIN THE CLUB (community) -->
     <div class="bc bc-join" id="bc-join-tile">
       <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-join-title"></button>
-      <div class="bc-img" style="background-image:url('/media/home/join.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/join-1200.webp" srcset="/media/home/join-700.webp 700w, /media/home/join-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title" id="bc-join-title">Join the Club</h2>
@@ -505,7 +506,7 @@
     <!-- VAMOS PRODUZIR JUNTOS (opens the co-production / open call proposal) -->
     <div class="bc bc-opencall" data-post="concurso">
       <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-opencall-title"></button>
-      <div class="bc-img" style="background-image:url('/media/home/produzir.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/produzir-1200.webp" srcset="/media/home/produzir-700.webp 700w, /media/home/produzir-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title" id="bc-opencall-title">
@@ -528,7 +529,7 @@
 
     <!-- THE BAND -->
     <a href="/team/" class="bc bc-team">
-      <div class="bc-img" style="background-image:url('/media/home/band.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/band-1200.webp" srcset="/media/home/band-700.webp 700w, /media/home/band-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">The Band</h2>
@@ -547,7 +548,7 @@
 
     <!-- FOTOTECA -->
     <a href="/fototeca/" class="bc bc-fototeca">
-      <div class="bc-img" style="background-image:url('/media/home/fototeca.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/fototeca-1200.webp" srcset="/media/home/fototeca-700.webp 700w, /media/home/fototeca-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title">Fototeca</h2>
@@ -567,7 +568,7 @@
     <!-- CROWDFUNDING -->
     <div class="bc bc-crowd" data-post="crowdfunding">
       <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-crowd-title"></button>
-      <div class="bc-img" style="background-image:url('/media/home/crowdfunding.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/crowdfunding-1200.webp" srcset="/media/home/crowdfunding-700.webp 700w, /media/home/crowdfunding-1200.webp 1200w" sizes="(max-width: 420px) 115vw, (max-width: 1024px) 75vw, 40vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title" id="bc-crowd-title">Crowdfunding</h2>
@@ -582,7 +583,7 @@
     <!-- FEEDBACK -->
     <div class="bc bc-feedback" data-post="feedback">
       <button type="button" class="bc-open" aria-haspopup="dialog" aria-labelledby="bc-feedback-title"></button>
-      <div class="bc-img" style="background-image:url('/media/home/feedback.jpg')"></div>
+      <img class="bc-img" alt="" src="/media/home/feedback-1600.webp" srcset="/media/home/feedback-700.webp 700w, /media/home/feedback-1600.webp 1600w" sizes="(max-width: 420px) 115vw, (max-width: 700px) 75vw, 100vw" loading="lazy" decoding="async">
       <div class="bc-grad"></div>
       <div class="bc-body">
         <h2 class="bc-title" id="bc-feedback-title">Feedback</h2>
@@ -976,6 +977,40 @@
 
       <!-- Links: edit JOIN_LINKS in the script below. A channel with no link shows switched off ("brevemente"). -->
       <div class="chan-list">
+        <a class="chan is-soon" data-chan="conta" aria-disabled="true">
+          <span class="chan-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></span>
+          <span class="chan-txt">
+            <span class="chan-name"><span data-lang="pt">Conta grátis</span><span data-lang="en">Free account</span><span data-lang="es">Cuenta gratis</span></span>
+            <span class="chan-sub">
+              <span data-lang="pt">O teu cartão de membro e os teus bilhetes.</span>
+              <span data-lang="en">Your member card and your tickets.</span>
+              <span data-lang="es">Tu tarjeta de miembro y tus tickets.</span>
+            </span>
+          </span>
+          <span class="chan-go">
+            <span data-lang="pt">Criar →</span>
+            <span data-lang="en">Create →</span>
+            <span data-lang="es">Crear →</span>
+          </span>
+        </a>
+
+        <a class="chan is-soon" data-chan="newsletter" aria-disabled="true">
+          <span class="chan-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+          <span class="chan-txt">
+            <span class="chan-name">Newsletter</span>
+            <span class="chan-sub">
+              <span data-lang="pt">Os próximos eventos no teu email.</span>
+              <span data-lang="en">Upcoming events in your inbox.</span>
+              <span data-lang="es">Los próximos eventos en tu email.</span>
+            </span>
+          </span>
+          <span class="chan-go">
+            <span data-lang="pt">Subscrever →</span>
+            <span data-lang="en">Subscribe →</span>
+            <span data-lang="es">Suscribirme →</span>
+          </span>
+        </a>
+
         <a class="chan is-soon" data-chan="whatsapp" aria-disabled="true">
           <span class="chan-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 8.6c.3 2.4 2.7 5 5.8 5.8l1.3-1.4-2-1-.9.7c-.8-.4-1.8-1.4-2.2-2.2l.7-.9-1-2z"/></svg></span>
           <span class="chan-txt">
@@ -1049,6 +1084,8 @@
 <script>
   /* Join the Club — the links. Put the real URL in each line; null = shown switched off ("brevemente"). */
   var JOIN_LINKS = {
+    conta:      '/conta/',
+    newsletter: '/contactos/#newsletter',
     whatsapp:  null,   // e.g. 'https://chat.whatsapp.com/XXXXXXXX'
     instagram: 'https://www.instagram.com/thebenaresclub',
     youtube:   null    // e.g. 'https://www.youtube.com/@thebenaresclub'
@@ -1056,7 +1093,8 @@
   document.querySelectorAll('#modal-join .chan').forEach(function (el) {
     var url = JOIN_LINKS[el.dataset.chan];
     if (url) {
-      el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer';
+      el.href = url;
+      if (url[0] !== '/') { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
       el.classList.remove('is-soon'); el.removeAttribute('aria-disabled');
     }
   });
@@ -1191,7 +1229,7 @@
   .chan-go, .chan-soon { flex:none; font-size:.64rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--text-secondary); transition:color .2s; }
   a.chan[href]:hover .chan-go { color:#fff; }
   .chan-soon { display:none; font-size:.58rem; color:var(--text-muted); }
-  .chan.is-soon { border-style:dashed; border-color:rgba(255,255,255,.2); cursor:default; }
+  .chan.is-soon { border-style:dashed; border-color:rgba(255,255,255,.2); cursor:default; order:1; }
   .chan.is-soon .chan-ico, .chan.is-soon .chan-txt { opacity:.5; }
   .chan.is-soon .chan-go { display:none; }
   .chan.is-soon .chan-soon { display:inline; }

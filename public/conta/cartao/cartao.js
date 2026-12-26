@@ -1,5 +1,5 @@
 /* The card, always there, and under it the ticket of the open event, with the code organisers read (src/pass.js).
-   Free event: a ticket for everyone. Paid event: only for subscribers. It keeps itself up to date:
+   A ticket shows as soon as someone takes it; the code comes when the event opens. Free event: a ticket for everyone. It keeps itself up to date:
    every 5 seconds with an event open, every minute without. */
 (function () {
   'use strict';
@@ -55,7 +55,7 @@
         out.busy = true;
         call('ticket/drop', { event: e.id }, 10000).then(function (d) { out.busy = false; wrong.textContent = d.error ? club.text(d.error) : ''; if (!d.error) load(); });
       });
-      return el('div', {}, [club.ticket(e, [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })]), out, wrong]);
+      return el('div', {}, [club.ticket(e, [el('p', { className: 'tk-later', textContent: 'O código QR aparece aqui quando o evento abrir.' })])].concat(club.renew(e), out, wrong));
     }));
   }
 
@@ -67,7 +67,7 @@
     $('tk-none').hidden = !event && next.length > 0;
     $('tk-buy').hidden = !event || ticket || !d.sale; if (event) $('tk-buy').href = '/conta/bilhete/#' + event.id;
     $('tk').hidden = !ticket;
-    put($('tk-none'), ticket ? '' : event ? d.sale ? 'Este evento é pago.' : 'Este evento é pago. Aqui, o bilhete é só para subscritores.' : 'O teu bilhete aparece aqui nos dias de evento.');
+    put($('tk-none'), ticket ? '' : event ? d.sale ? 'Este evento é pago.' : 'Este evento é pago. Aqui, o bilhete é só para subscritores.' : 'Ainda não tens bilhetes. Quando tiveres um, aparece aqui.');
     if (!ticket) { code(''); $('ps-code').replaceChildren(); $('ps-code').dataset.t = ''; put($('ps-hint'), ''); return; }
     put($('tk-no'), 'Nº ' + d.user.number);
     put($('ps-event').querySelector('strong'), event.title); put($('ps-event').querySelector('span'), club.when(event));

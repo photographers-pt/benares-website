@@ -468,6 +468,10 @@
       text-overflow: ellipsis;
     }
 
+    .film-open { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: -3px -5px; width: calc(100% + 10px); padding: 3px 5px; box-sizing: border-box; font: inherit; letter-spacing: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+    .film-open:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+    .film-card:has(:focus-visible) .film-hover-panel { opacity: 1; }
+
     .film-card-meta {
       font-family: var(--font-family);
       font-size: 0.68rem;
@@ -1447,9 +1451,6 @@
     function addCard(film) {
       const card = document.createElement('div');
       card.className = 'film-card' + (film.free || film.rent || film.buy ? '' : ' coming-soon');
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `Ver detalhes de ${film.title}`);
 
       const posterHTML = film.poster
         ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${esc(film.title)}" loading="lazy">`
@@ -1469,11 +1470,11 @@
           <div class="film-poster-wrap">
             ${posterHTML}
             <div class="film-hover-panel">
-              <button class="hover-rent-btn">${hoverLabel}</button>
+              <button type="button" class="hover-rent-btn"${film.free ? '' : ' tabindex="-1" aria-hidden="true"'}>${hoverLabel}</button>
             </div>
           </div>
           <div class="film-card-info">
-            <h3 class="film-card-title"${film.guest ? ' translate="no"' : ''}>${esc(film.title)}</h3>
+            <h3 class="film-card-title"><button type="button" class="film-open" aria-haspopup="dialog" aria-label="Ver detalhes de ${esc(film.title)}"><span${film.guest ? ' translate="no"' : ''}>${esc(film.title)}</span></button></h3>
             <p class="film-card-meta">${esc([film.year, film.director].filter(Boolean).join(' · '))}</p>
             ${badgeHTML}
           </div>
@@ -1483,11 +1484,6 @@
       // On a touch screen this button is invisible until the tap itself, so there it opens the window like the rest of the card
       const watches = e => film.free && e.target.closest('.hover-rent-btn') && (e.detail === 0 || matchMedia('(hover: hover)').matches);
       card.addEventListener('click', e => { openModal(film); if (watches(e)) play(film); });
-      card.addEventListener('keydown', e => {
-        if ((e.key !== 'Enter' && e.key !== ' ') || e.target !== card) return;      // the button inside answers by itself
-        e.preventDefault();   // or the same key press also clicks the X, which has the focus by then
-        openModal(film);
-      });
       if (film.card) film.card.replaceWith(card); else filmRow.appendChild(card);
       film.card = card;
     }

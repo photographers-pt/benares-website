@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var el = club.el;
-  var STATE = { draft: 'Rascunho', sent: 'À espera de aprovação', back: 'Precisa de alterações', live: 'Na Cinemateca' };
+  var STATE = { draft: 'Rascunho', sent: 'À espera de aprovação', back: 'Precisa de alterações', live: 'Na Cinemateca', out: 'Fora da Cinemateca' };
   club.chip = function (state) { return el('span', { className: 'cl-state ' + state, textContent: STATE[state] }); };
 
   club.PAGE = { 'inexistente': 'free', 'el-artista-comprendido': 'free', 'el-profesor': 'paid', 'jay-gupta': 'paid', 'firefly': 'free', 'surprise': 'paid' };

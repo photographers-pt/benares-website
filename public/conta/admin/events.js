@@ -47,14 +47,18 @@
     FIELDS.forEach(function (n) { first[n] = now(n); });
     form.typed = function () { var t = {}; if (form.dirty) FIELDS.forEach(function (n) { if (now(n) !== first[n]) t[n] = now(n); }); return t; };
     form.type = function (t) { Object.keys(t).forEach(function (n) { var i = get(n); if (i.type === 'checkbox') i.checked = t[n]; else i.value = t[n]; form.dirty = true; }); priced(); };
-    form.save = function () {
+    form.save = function (sure) {
       if (form.busy) return Promise.resolve({ error: 'busy' });
       form.busy = true;
-      return act('admin/event', { id: e.id, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value, time: get('time').value,
+      return act('admin/event', { id: e.id, sure: sure === true, title: get('title').value, day: get('day').value, place: get('place').value, entry: entry.value, time: get('time').value,
         price: entry.value === 'paid' && get('price').value ? Math.round(Number(get('price').value) * 100) : null, shown: get('shown').checked, test: get('test').checked,
         items: [].map.call(offers.children, function (r) { var v = function (n) { return r.querySelector('[name=' + n + ']').value; }; return { k: r.dataset.k, label: v('label'), metal: Number(v('metal')) }; }),
         was: e.id && { title: e.title, day: e.day, place: e.place, entry: e.entry, items: e.items, time: e.time, price: e.price, shown: e.shown, test: e.test }
-      }, e.id ? 'Guardado.' : 'Criado.', done).then(function (d) { form.busy = false; return d; });
+      }, e.id ? 'Guardado.' : 'Criado.', done).then(function (d) {
+        form.busy = false;
+        if (d.error === 'tickets_lost' && confirm(club.t('Pessoas que ficam sem bilhete') + ': ' + d.n + '. ' + club.t('Guardar na mesma?'))) return form.save(true);
+        return d;
+      });
     };
     form.addEventListener('submit', function (ev) { ev.preventDefault(); form.save(); });
     return form;
@@ -69,12 +73,12 @@
   function draw(e, act, another, people) {
     var totals = e.totals, id = e.id, sold = e.tickets || 0; e = Object.assign({}, e, { totals: undefined, tickets: undefined });
     // The row and its form are kept apart: opening or closing an event doesn't touch what is being typed
-    var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items, e.time, e.price, e.shown, e.test]), key = JSON.stringify([e, another]), old = rows[id], mine = old || (rows[id] = {});
-    mine.totals = totals;
+    var saved = JSON.stringify([e.title, e.day, e.place, e.entry, e.items, e.time, e.price, e.shown, e.test]), key = JSON.stringify([e, another, !!sold]), old = rows[id], mine = old || (rows[id] = {});
+    mine.totals = totals; mine.sold = e.open || e.day >= new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10) ? sold : 0;      // nobody loses anything from a past event
     if (mine.saved !== saved) {
       var typed = mine.form ? mine.form.typed() : {};
       var edit = el('details', { className: 'ad-card' }, [el('summary', { textContent: 'Editar evento' }), mine.form = editor(e, act, function () { mine.form.dirty = false; }, function () { return mine.totals; }),
-        button('Apagar evento', 'cl-link', function () { if (confirm(club.t('Apagar este evento? Deixa de contar no historial de quem foi. Não dá para voltar atrás.'))) return act('admin/event-delete', { id: id }, 'Apagado.'); })]);
+        button('Apagar evento', 'cl-link', function () { if (confirm((mine.sold ? club.t('Pessoas que ficam sem bilhete') + ': ' + mine.sold + '. ' : '') + club.t('Apagar este evento? Deixa de contar no historial de quem foi. Não dá para voltar atrás.'))) return act('admin/event-delete', { id: id }, 'Apagado.'); })]);
       mine.form.type(typed);
       if (mine.edit) edit.open = mine.edit.open;
       mine.edit = edit; mine.saved = saved; mine.key = '';
@@ -84,12 +88,13 @@
       mine.node = el('div', { className: 'cl-item ev' + (e.open ? ' open' : '') }, [
         el('div', { className: 'ev-head' }, [
           el('div', { className: 'ad-person' }, [el('strong', { translate: false, textContent: e.title }), el('small', { translate: false, textContent: club.day(e.day) + (e.time ? ' · ' + e.time : '') + (e.price ? ' · ' + club.euros(e.price) : '') + (e.place ? ' · ' + e.place : '') }),
-            el('small', {}, [el('span', { textContent: e.shown ? 'Na página Eventos' : 'Só os admins veem' })].concat(e.test ? [' · ', el('span', { textContent: 'Teste' })] : [])), el('small', { className: 'ev-totals' })]),
+            el('small', {}, [el('span', { textContent: e.shown ? 'Na página Eventos' : e.open ? 'Fora da página Eventos, mas todos os membros o veem na conta' : sold ? 'Fora da página Eventos. Quem já tem bilhete continua a vê-lo.' : 'Só os admins veem, até o abrires' })].concat(e.test ? [' · ', el('span', { textContent: 'Teste' })] : [])), el('small', { className: 'ev-totals' })]),
           e.open ? el('span', { className: 'ev-on', textContent: 'Aberto agora' }) : '',
           e.open ? button('Fechar evento', 'cl-btn ghost', function () { return act('admin/event-open', { id: id, open: false }, 'Evento fechado.'); })
             : button('Abrir evento', 'cl-btn', function () {
+              if (!e.shown && !confirm(club.t('Ao abrir, todos os membros veem este evento na conta. Abrir?'))) return;
               if (another && !confirm(club.t('Já há um evento aberto. Fechar esse e abrir este?'))) return;
-              var open = function () { return act('admin/event-open', { id: id, open: true }, 'Evento aberto. Os bilhetes já aparecem.'); };
+              var open = function () { return act('admin/event-open', { id: id, open: true }, 'Evento aberto. Os códigos QR já aparecem.'); };
               if (!mine.form.dirty) return open();
               mine.edit.open = true;                     // changes not saved yet: save them first
               return mine.form.reportValidity() ? mine.form.save().then(function (d) { if (!d.error) return open(); }) : null;

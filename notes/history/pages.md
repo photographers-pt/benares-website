@@ -126,3 +126,4 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - "Ver grátis" and the button on a film card start the film at once; the play button in the window moved above the synopsis, because it fell below the screen. On touch screens a tap on the card still opens the details.
 - New page `/privacidade/`.
 - The newsletter used to add any address straight away. Now Mailchimp sends a confirmation first.
+- Same day, second round: event rows and film cards have a real button in the title instead of being one big button (screen readers skipped the date, price and ticket link). Home photos went from about 1,030 KB of JPG to 370 KB of WebP. Join the Club got "Conta grátis" and "Newsletter". MashUp #2 photo 3 and MashUp #4 photo 5 are left out as near duplicates. Charlie's portfolio was left alone on purpose.

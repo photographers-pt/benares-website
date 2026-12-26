@@ -349,6 +349,7 @@
      * 2. Um bloco no FIM da lista (ordem cronológica; na página o mais recente aparece em cima):
      *      prefix   → o nome usado nos ficheiros (ex: "nl1"). É também o link: /fototeca/#nl1
      *      count    → número total de fotos
+     *      sem      → opcional: números que ficam de fora (ex: [3], quase igual à 2), sem mudar os outros
      *      title    → nome do evento
      *      date     → data do evento (texto livre)
      *      filme    → true se for registo de um filme (mostra link para a Cinemateca)
@@ -435,6 +436,7 @@
       {
         prefix: 'mu2',
         count: 22,
+        sem: [3],
         title: 'MashUp #2',
         date: '27 Nov 2025',
         filme: false,
@@ -452,6 +454,7 @@
       {
         prefix: 'mu4',
         count: 13,
+        sem: [5],
         title: 'MashUp #4',
         date: '16 Mar 2026',
         filme: false,
@@ -520,10 +523,17 @@
     var tablet = window.matchMedia('(max-width: 900px)');
     var grids = []; /* { ev, items } */
 
+    /* Os números das fotos que se mostram */
+    function shown(ev) {
+      var list = [];
+      for (var n = 1; n <= ev.count; n++) if ((ev.sem || []).indexOf(n) < 0) list.push(n);
+      return list;
+    }
+
     function applyLayout() {
       var cols = phone.matches ? 2 : tablet.matches ? 3 : 4; /* same as in the CSS */
       grids.forEach(function(g) {
-        var plan = layout(g.ev.count, cols, g.ev.tall || []);
+        var plan = layout(g.items.length, cols, (g.ev.tall || []).map(function(n) { return shown(g.ev).indexOf(n) + 1; }));
         g.items.forEach(function(item, i) { item.className = 'photo-item ' + (plan[i] || ''); });
       });
     }
@@ -575,14 +585,14 @@
       grid.className = 'photo-grid';
       var items = [];
 
-      for (var i = 1; i <= ev.count; i++) {
+      shown(ev).forEach(function(i, at, list) {
         var n = String(i).padStart(2, '0');
         var thumbSrc = '/media/fototeca/thumb/' + ev.prefix + '-' + n + '.jpg';
         var fullSrc  = '/media/fototeca/full/'  + ev.prefix + '-' + n + '.jpg';
         var caption = ev.title + ' · ' + ev.date;
         var photoIndex = allPhotos.length;
 
-        var alt = caption + ' · Foto ' + i + ' de ' + ev.count;
+        var alt = caption + ' · Foto ' + (at + 1) + ' de ' + list.length;
 
         var item = document.createElement('button');
         item.type = 'button';
@@ -602,7 +612,7 @@
 
         grid.appendChild(item);
         items.push(item);
-      }
+      });
 
       grids.push({ ev: ev, items: items });
       section.appendChild(grid);

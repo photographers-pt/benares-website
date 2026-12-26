@@ -56,6 +56,8 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/L
 export const isPaid = (u, event) => u.paid === 1 && (!u.paid_until || today() <= u.paid_until || (!!event && event.day <= u.paid_until));
 // To enter, only the event's date counts: a subscription that ends before it doesn't cover it
 const covers = (u, event) => u.paid === 1 && (!u.paid_until || event.day <= u.paid_until);
+// Subscribes today, but only until before the event: may take the ticket already, and it is good if the subscription is renewed in time
+const ahead = (u, event) => event.entry === 'paid' && !isOpen(event) && !covers(u, event) && isPaid(u);
 const goodDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 
 // Admins: which card, until when, and whether this person may read passes
@@ -83,11 +85,11 @@ export async function listEvents(db) {
   const [events, uses, tickets] = await db.batch([
     db.prepare(`SELECT * FROM events ORDER BY day DESC, time DESC, created_at DESC LIMIT 200`),
     db.prepare(`SELECT event_id, item, COUNT(*) AS n FROM uses GROUP BY event_id, item`),
-    db.prepare(`SELECT event_id, COUNT(*) AS n FROM tickets GROUP BY event_id`),
+    db.prepare(`SELECT t.event_id, t.kind, u.paid, u.paid_until FROM tickets t LEFT JOIN users u ON u.id = t.user_id`),
   ]);
   return events.results.map(readEvent).map(e => ({
     id: e.id, title: e.title, day: e.day, place: e.place, entry: e.entry, items: e.items, open: isOpen(e),
-    time: e.time, price: e.price, shown: !!e.shown, test: !!e.test, tickets: tickets.results.find(t => t.event_id === e.id)?.n || 0,
+    time: e.time, price: e.price, shown: !!e.shown, test: !!e.test, tickets: tickets.results.filter(t => t.event_id === e.id && ((e.day < today() && !isOpen(e)) || holds(e, t, t))).length,
     totals: Object.fromEntries(uses.results.filter(u => u.event_id === e.id).map(u => [u.item, u.n])),
   }));
 }
@@ -121,6 +123,13 @@ export async function saveEvent(c) {
   const values = [title, day, line(b.place, 120), entry, JSON.stringify(items), time, price, b.shown ? 1 : 0, b.test ? 1 : 0];
   if (b.id) {
     const id = String(b.id), was = b.was || {};
+    // people who have a ticket and would be left without it: the admin has to say yes to that
+    const old = readEvent(await db.prepare(`SELECT * FROM events WHERE id = ?`).bind(id).first());
+    if (old && b.sure !== true) {
+      const have = (await db.prepare(`SELECT t.kind, u.paid, u.paid_until FROM tickets t LEFT JOIN users u ON u.id = t.user_id WHERE t.event_id = ?`).bind(id).all()).results;
+      const n = have.filter(t => holds(old, t, t) && !holds({ ...old, entry, day, test: b.test ? 1 : 0 }, t, t)).length;
+      if (n) return json({ error: 'tickets_lost', n }, 409);
+    }
     const row = await db.prepare(`UPDATE events SET title = ?, day = ?, place = ?, entry = ?, items = ?, time = ?, price = ?, shown = ?, test = ?
       WHERE id = ? AND title = ? AND day = ? AND place = ? AND (entry = 'all') = ? AND items = ? AND time = ? AND price IS ? AND shown = ? AND test = ? RETURNING id`)
       .bind(...values, id, String(was.title), String(was.day), String(was.place ?? ''), was.entry === 'all' ? 1 : 0, JSON.stringify(was.items ?? []), String(was.time ?? ''), was.price ?? null, was.shown ? 1 : 0, was.test ? 1 : 0).first();
@@ -161,6 +170,9 @@ const limitOf = (item, paid) => paid ? item.metal : 0;
 
 // A ticket that cost nothing is good only while the reason holds: the event is still free, or the person still subscribes
 const counts = (event, ticket, user) => !!ticket && (ticket.kind === 'test' ? !!event.test : ticket.kind !== 'free' || event.entry === 'all' || covers(user, event));
+// Before the day it is still theirs while the subscription can be renewed, also when it has already ended. It opens no door: that is counts()
+const waits = (event, ticket, user) => ticket?.kind === 'free' && event.entry === 'paid' && !isOpen(event) && user.paid === 1 && !covers(user, event);
+const holds = (event, ticket, user) => counts(event, ticket, user) || waits(event, ticket, user);
 async function standing(c, event, user) {
   const db = c.env.DB, who = await person(c, user);
   const [uses, tickets] = await db.batch([
@@ -181,11 +193,15 @@ const face = e => ({ id: e.id, title: e.title, day: e.day, time: e.time, place: 
 const PUBLIC = `SELECT * FROM events WHERE shown = 1 AND (day >= ? OR opened_at > ?) ORDER BY day, time, created_at LIMIT 100`;
 const mine = async (c, user) => user ? (await c.env.DB.prepare(`SELECT event_id, kind FROM tickets WHERE who = ?`).bind(await person(c, user)).all()).results : [];
 
+// The day the subscription ends, if this ticket depends on renewing it
+const renew = (e, ticket, user) => !counts(e, ticket, user) ? user.paid_until : undefined;
+
 export async function upcoming(c) {
   const events = (await c.env.DB.prepare(PUBLIC).bind(today(), since()).all()).results.map(readEvent), have = await mine(c, c.user);
+  const ticket = e => have.find(t => t.event_id === e.id);
   return events.map(e => ({
     ...face(e), drink: e.items.some(i => i.label === 'Bebida grátis' && i.metal > 0), sale: e.entry === 'all' || (!!e.test && !!e.price),
-    ...(c.user ? { included: e.entry === 'paid' && covers(c.user, e), mine: counts(e, have.find(t => t.event_id === e.id), c.user) } : {}),
+    ...(c.user ? { included: e.entry === 'paid' && (covers(c.user, e) || ahead(c.user, e)), mine: counts(e, ticket(e), c.user) || (ahead(c.user, e) && waits(e, ticket(e), c.user)), renew: ahead(c.user, e) && renew(e, ticket(e), c.user) } : {}),
   }));
 }
 // Public: what the Eventos page and the ticket page show
@@ -204,7 +220,9 @@ export async function events(c, open) {
 export async function getTicket(c) {
   const db = c.env.DB, e = readEvent(await db.prepare(`SELECT * FROM events WHERE id = ? AND shown = 1 AND (day >= ? OR opened_at > ?)`).bind(String(c.body.event || ''), today(), since()).first());
   if (!e) return fail('no_event', 404);
-  const free = e.entry === 'all' || covers(c.user, e);
+  const have = (await mine(c, c.user)).find(t => t.event_id === e.id);
+  if (counts(e, have, c.user)) return json({ ok: true });              // never swap a good ticket for one that depends on renewing
+  const free = e.entry === 'all' || covers(c.user, e) || ahead(c.user, e);
   if (!free && !(e.test && e.price)) return fail('not_on_sale', 409);
   if (!free && c.body.price !== e.price) return fail('price_changed', 409);
   // one that may have stopped being good gives way to this one
@@ -226,7 +244,8 @@ async function coming(c, user, open) {
   if (!have.length) return [];
   const events = (await c.env.DB.prepare(`SELECT * FROM events WHERE day >= ? AND id NOT IN (SELECT event_id FROM uses WHERE who = ? AND item = 'in')
     ORDER BY day, time LIMIT 100`).bind(today(), await person(c, user)).all()).results.map(readEvent);
-  return events.filter(e => e.id !== open?.id && counts(e, have.find(t => t.event_id === e.id), user)).map(face);
+  const ticket = e => have.find(t => t.event_id === e.id);
+  return events.filter(e => e.id !== open?.id && holds(e, ticket(e), user)).map(e => ({ ...face(e), renew: renew(e, ticket(e), user), ended: !counts(e, ticket(e), user) && !isPaid(user) }));
 }
 
 const mark = async (c, user, slot) => (await sign(c.key, `pass|${user.id}|${user.number}|${slot}`)).slice(0, 20);

@@ -11,6 +11,7 @@
       : event.price ? el('p', { className: 'bt-price', translate: false, textContent: club.euros(event.price) }) : el('p', { className: 'bt-price small', textContent: 'Brevemente' })]));
     $('bt-note').textContent = event.mine ? 'Já tens bilhete.' : !can ? 'Os bilhetes ainda não estão à venda.'
       : !user ? 'Entra ou cria conta com o teu email. Depois voltas aqui.' : !free ? 'Pagamento de teste: não pedimos cartão e nada é cobrado.' : '';
+    $('bt-renew').replaceChildren.apply($('bt-renew'), club.renew(event));
     var go = $('bt-go');
     go.hidden = !!event.mine || !can; $('bt-see').hidden = !event.mine;
     if (!user) go.textContent = 'Continuar'; else if (free) go.textContent = 'Obter bilhete';

@@ -51,6 +51,7 @@
 #bt h1 { margin-bottom: 1.4rem; }
 .tk .bt-price { margin: .2rem 0; font-size: 1.9rem; font-weight: 700; color: #1c1813; }
 .tk .bt-price.small { font-size: 1.05rem; }
+.cl .tk-renew { box-sizing: border-box; max-width: 330px; margin: .9rem auto 0; padding: .8rem 1rem; font-size: .88rem; line-height: 1.55; text-align: left; color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: 8px; }
 .ps .bt-note { margin: 1.2rem 0 0; font-size: .9rem; }
 .ps .cl-err { margin: .6rem 0 0; }
 .bt-sub { box-sizing: border-box; max-width: 330px; margin: 1.8rem auto 0; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid rgba(240,232,216,.25); border-top: 4px solid; border-image: linear-gradient(100deg, #8d8a84, #f3f1ec 35%, #a5a29b 60%, #e4e1da) 1; }
