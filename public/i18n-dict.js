@@ -380,7 +380,7 @@
       ['Voltar ao poster', 'Back to poster', 'Volver al póster'],
       ['Ficha Técnica', 'Credits', 'Ficha técnica'],
       ['Alugar', 'Rent', 'Alquilar'],
-      ['Acesso 48 horas', '48-hour access', 'Acceso 48 horas'],
+      ['30 dias para começar, 48 horas para acabar', '30 days to start, 48 hours to finish', '30 días para empezar, 48 horas para terminar'],
       ['Alugar agora', 'Rent now', 'Alquilar ahora'],
       ['Comprar', 'Buy', 'Comprar'],
       ['Acesso permanente', 'Permanent access', 'Acceso permanente'],
