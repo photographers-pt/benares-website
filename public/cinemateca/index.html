@@ -1082,7 +1082,7 @@
      *
      * Preços: não ficam aqui. Escrevem-se em /conta/admin/ (Editar), no filme com o mesmo título. Depois de aprovado, chegam pela API.
      * Sem preço e sem `free`, o filme aparece como "Em breve".
-     * Um filme novo nesta lista entra também em PAGE, em /conta/sheet.js.
+     * Um filme novo nesta lista entra também em PAGE, em /conta/sheet.js, e em ON_PAGE, em src/club.js.
      */
     /*
      * free      → true = ver grátis (embed). Adiciona embedUrl quando tiveres o link.
@@ -1612,6 +1612,15 @@
     const slug = film => film.slug || film.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+    // For the club's totals only: which film, never who. Once per film and visit
+    const told = new Set();
+    function tell(film, what) {
+      const id = slug(film);
+      if (told.has(what + id)) return;
+      told.add(what + id);
+      fetch('/api/club/seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, what }), keepalive: true }).catch(() => {});
+    }
+
     let shown = null;
     // Rent and buy, each with its price and a cart button. No payment yet: nothing here may lead to one
     function drawOptions(film) {
@@ -1635,6 +1644,7 @@
 
     function openModal(film) {
       shown = film;
+      tell(film, 'open');
       document.getElementById('cart-said').textContent = '';
       // Reset state
       hideTrailer();
@@ -1686,6 +1696,7 @@
 
         if (hasEmbed) {
           document.getElementById('modal-watch-btn').addEventListener('click', () => {
+            tell(film, 'play');
             showTrailer({ trailerUrl: film.embedUrl, title: film.title });
           });
         }

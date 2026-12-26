@@ -216,6 +216,11 @@
 .cl-two { display: grid; align-items: end; grid-template-columns: 1fr 140px; gap: .85rem; }
 .cl-bar { height: 6px; margin: .8rem 0 .4rem; overflow: hidden; background: rgba(240,232,216,.14); border-radius: 3px; }
 .cl-bar i { display: block; width: 0; height: 100%; background: var(--text-primary); }
+.ad-seen { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ad-seen :is(th, td) { padding: .55rem 0 .55rem .8rem; text-align: right; font-weight: 400; border-top: 1px solid rgba(240,232,216,.1); font-variant-numeric: tabular-nums; }
+.ad-seen th:first-child { padding-left: 0; text-align: left; overflow-wrap: anywhere; }
+.ad-seen thead th { border: 0; white-space: nowrap; overflow-wrap: normal; font-size: .8rem; color: var(--text-muted); }
+.cl .ad-hint { margin: .7rem 0 0; font-size: .8rem; }
 .cl-list { list-style: none; padding: 0; margin: 0; }
 .cl-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; padding: .5rem 0; border-top: 1px solid rgba(240,232,216,.1); overflow-wrap: anywhere; font-size: .9rem; }
 .cl-list select { width: auto; }

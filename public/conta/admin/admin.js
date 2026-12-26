@@ -88,6 +88,9 @@
     });
     $('ad-none').hidden = data.films.length > 0;
     after.splice(0).forEach(function (fn) { fn(); });
+    $('ad-seen').replaceChildren.apply($('ad-seen'), data.interest.map(function (f) {
+      return el('tr', {}, [el('th', { scope: 'row', textContent: f.title, translate: false })].concat([f.open, f.play, f.cart].map(function (n) { return el('td', { textContent: n === null ? '–' : n }); })));
+    }));
     $('ad-users').replaceChildren.apply($('ad-users'), data.users.map(function (u) {
       var who = el('span', { translate: false, textContent: u.name ? u.name + ' (' + u.email + ')' : u.email });
       if (u.role === 'admin') return el('li', {}, [who, el('span', { textContent: 'Admin' })]);
@@ -101,8 +104,7 @@
   // A closed row: picture, title and where it stands
   function head(f, state, notes) {
     var facts = [f.year, f.director, f.minutes && f.minutes + ' min'].filter(Boolean).join(' · ');
-    return [club.cover(f, !f.review), el('span', { className: 'ad-name' }, [el('strong', { textContent: f.title, translate: false }), facts ? el('small', { textContent: facts, translate: false }) : ''].concat(notes,
-      f.carted ? [el('small', { className: 'cl-only' }, [f.carted + ' ', el('span', { textContent: f.carted === 1 ? 'vez no carrinho' : 'vezes no carrinho' })])] : [])), club.chip(state)];
+    return [club.cover(f, !f.review), el('span', { className: 'ad-name' }, [el('strong', { textContent: f.title, translate: false }), facts ? el('small', { textContent: facts, translate: false }) : ''].concat(notes)), club.chip(state)];
   }
   function missing(f) {
     var page = club.PAGE[f.id], list = [[!f.ready, 'filme'], [!f.poster && !page, 'poster'], [!f.director && !page, 'realização'], [!f.synopsis && !page, 'sinopse'], [f.rent === null && f.buy === null, 'preço']].filter(function (m) { return m[0]; });

@@ -105,3 +105,4 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - "Quem pode ver" became "Quem vê o filme grátis", because it was read as the price. It only decides who watches without paying. "Aprovar" only makes the film's page public.
 - Films written in the Cinemateca page itself are also listed in `PAGE` in `sheet.js`: only their price comes from the admin.
 - Cart count: `films.carted`, an anonymous total, at most one per visitor, film and day.
+- Same day, later: the cart count moved from each film's row to one table, "O que o público faz", with windows opened and "Ver Agora" presses. Table `seen` in the database; the cart stays in `films.carted`. It counts internet connections, not people: better would need a cookie. Trailers were asked for too, but no film has one.
