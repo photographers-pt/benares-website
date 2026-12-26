@@ -27,6 +27,10 @@
       <p id="cl-closed" hidden>Brevemente.</p>
       <p id="cl-enter" hidden>Entra na tua conta para continuar.</p>
       <div id="cl-panel" hidden>
+        <div class="ad-jump" role="navigation" aria-label="Nesta página">
+          <a href="#filmes">Filmes</a><a href="#pessoas"><span>Pessoas</span> <b id="ad-count"></b></a><a href="#ferramentas">Ferramentas</a><a href="#publico">Público</a>
+        </div>
+        <div id="filmes" tabindex="-1"></div>
         <form class="ad-new" id="ad-new">
           <label><span>Novo filme</span><input type="text" name="title" maxlength="120" required placeholder="Título"></label>
           <label class="ad-year"><span>Ano</span><input type="text" name="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></label>
@@ -38,21 +42,24 @@
           <section class="ad-group" id="ad-back"><h2><span>Devolvidos ao realizador</span> <b></b></h2><div></div></section>
           <p id="ad-none">Ainda não há filmes.</p>
         </div>
-        <h2>Ferramentas</h2>
+        <h2 id="pessoas" tabindex="-1">Pessoas</h2>
+        <p>Todas as contas do site, a mais recente primeiro. Quem marcares como Realizador pode enviar filmes.</p>
+        <input type="search" class="ad-find" id="ad-find" maxlength="120" autocomplete="off" placeholder="Procurar por nome ou email" aria-label="Procurar por nome ou email">
+        <ul class="cl-list" id="ad-users"></ul>
+        <p class="ad-hint" id="ad-nobody" role="status"></p>
+        <button type="button" class="cl-btn ghost" id="ad-more" hidden>Mostrar mais</button>
+        <h2 id="ferramentas" tabindex="-1">Ferramentas</h2>
         <div class="cl-areas">
           <a class="cl-area adm" href="/posts/"><strong>Posts para Instagram</strong><small>Anúncios e fotos da noite</small></a>
           <a class="cl-area adm" href="/surprise/"><strong translate="no">Surprise</strong><small>Montagem dos clips</small></a>
         </div>
-        <h2>O que o público faz</h2>
+        <h2 id="publico" tabindex="-1">O que o público faz</h2>
         <p>Totais aproximados, sem nomes. Cada ligação à internet conta uma vez por dia em cada filme: várias pessoas na mesma rede contam como uma. Os admins não contam.</p>
         <table class="ad-seen">
           <thead><tr><th scope="col">Filme</th><th scope="col">Abriram</th><th scope="col">Viram</th><th scope="col">Carrinho</th></tr></thead>
           <tbody id="ad-seen"></tbody>
         </table>
         <p class="ad-hint">«Viram»: carregaram em «Ver Agora», só nos filmes grátis.</p>
-        <h2>Pessoas</h2>
-        <p>Quem marcares como Realizador pode enviar filmes.</p>
-        <ul class="cl-list" id="ad-users"></ul>
       </div>
     </div>
   </main>

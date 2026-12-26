@@ -227,6 +227,16 @@
 .cl-list { list-style: none; padding: 0; margin: 0; }
 .cl-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; padding: .5rem 0; border-top: 1px solid rgba(240,232,216,.1); overflow-wrap: anywhere; font-size: .9rem; }
 .cl-list select { width: auto; }
+.ad-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+.ad-jump a { padding: .5rem .9rem; font-size: .88rem; color: var(--text-primary); text-decoration: none; border: 1px solid rgba(240,232,216,.25); border-radius: 99px; }
+.ad-jump a:hover { border-color: rgba(240,232,216,.7); }
+.ad-jump b { margin-left: .15rem; font-weight: 400; color: var(--text-secondary); }
+.cl-adm [tabindex="-1"] { scroll-margin-top: 9.5rem; outline: 0; }
+.cl .ad-find { width: 100%; margin-bottom: 1.1rem; }
+.ad-person { display: flex; flex: 1 1 200px; flex-direction: column; gap: .15rem; min-width: 0; }
+.ad-person strong { font-size: .95rem; font-weight: 600; }
+.ad-person > span, .ad-person small { color: var(--text-secondary); }
+#ad-more { margin-top: 1rem; }
 .cl form.ad-new { flex-direction: row; align-items: flex-end; margin-top: 1.4rem; }
 .ad-new label { flex: 1; min-width: 0; }
 .ad-new label.ad-year { flex: 0 0 90px; }

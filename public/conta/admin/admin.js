@@ -15,7 +15,9 @@
       if (!d.open || !d.user) { $('cl-panel').hidden = true; return; }
       return call('admin').then(function (a) {
         if (a.error) { $('cl-panel').hidden = true; return say(club.text(a.error)); }
-        data = a; draw(); $('cl-panel').hidden = false;
+        var first = !data; data = a; draw(); $('cl-panel').hidden = false;
+        var at = first && /^#[a-z]+$/.test(location.hash) && $(location.hash.slice(1));      // it was hidden until now
+        if (at) at.scrollIntoView();
       });
     });
   }
@@ -91,15 +93,43 @@
     $('ad-seen').replaceChildren.apply($('ad-seen'), data.interest.map(function (f) {
       return el('tr', {}, [el('th', { scope: 'row', textContent: f.title, translate: false })].concat([f.open, f.play, f.cart].map(function (n) { return el('td', { textContent: n === null ? '–' : n }); })));
     }));
-    $('ad-users').replaceChildren.apply($('ad-users'), data.users.map(function (u) {
-      var who = el('span', { translate: false, textContent: u.name ? u.name + ' (' + u.email + ')' : u.email });
-      if (u.role === 'admin') return el('li', {}, [who, el('span', { textContent: 'Admin' })]);
-      var s = el('select', { 'aria-label': 'Papel' }, [new Option('Membro', 'member'), new Option('Realizador', 'director')]);
-      s.value = u.role;
-      s.addEventListener('change', function () { act('admin/role', { id: u.id, role: s.value }).then(function (d) { if (d.error) s.value = u.role; }); });
-      return el('li', {}, [who, s]);
-    }));
+    drawPeople();
   }
+
+  // Everyone with an account: found by name or email, a page at a time
+  var PAGE = 50, shownPeople = PAGE;
+  var plain = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  function drawPeople() {
+    var words = plain($('ad-find').value).split(/\s+/).filter(Boolean), access = {};
+    data.grants.forEach(function (g) {
+      if (g.until && g.until <= Date.now()) return;
+      var f = data.films.find(function (f) { return f.id === g.film_id; }), list = access[g.email] = access[g.email] || [];
+      if (f && list.indexOf(f.title) < 0) list.push(f.title);
+    });
+    var found = data.users.filter(function (u) { var t = plain(u.name + ' ' + u.email); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
+    var focus = document.activeElement && document.activeElement.dataset.user;
+    $('ad-count').textContent = data.people;
+    $('ad-users').replaceChildren.apply($('ad-users'), found.slice(0, shownPeople).map(function (u) { return person(u, access[u.email] || []); }));
+    $('ad-nobody').textContent = found.length ? '' : 'Ninguém encontrado.';
+    $('ad-more').hidden = found.length <= shownPeople;
+    if (focus) { var s = document.querySelector('[data-user="' + focus + '"]'); if (s) s.focus({ preventScroll: true }); }
+  }
+  function person(u, films) {
+    var who = el('div', { className: 'ad-person' }, [el('strong', { translate: false, textContent: u.name || u.email })]);
+    if (u.name) who.append(el('span', { translate: false, textContent: u.email }));
+    who.append(el('small', {}, [el('span', { textContent: 'Desde' }), ' ', el('span', { translate: false, textContent: new Date(u.created_at).toLocaleDateString('pt-PT') })]));
+    if (films.length) who.append(el('small', {}, [el('span', { textContent: 'Acesso a:' }), ' ', el('span', { translate: false, textContent: films.join(', ') })]));
+    if (u.role === 'admin') return el('li', {}, [who, el('span', { className: 'cl-tag', translate: false, textContent: 'Admin' })]);
+    var s = el('select', { 'aria-label': 'Papel' }, [new Option('Membro', 'member'), new Option('Realizador', 'director')]);
+    s.value = u.role; s.dataset.user = u.id;
+    s.addEventListener('change', function () { act('admin/role', { id: u.id, role: s.value }).then(function (d) { if (d.error) s.value = u.role; }); });
+    return el('li', {}, [who, s]);
+  }
+  $('ad-find').addEventListener('input', function () { shownPeople = PAGE; if (data) drawPeople(); });
+  $('ad-more').addEventListener('click', function () {
+    var n = shownPeople; shownPeople += PAGE; drawPeople();
+    var next = $('ad-users').children[n]; if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); }
+  });
 
   // A closed row: picture, title and where it stands
   function head(f, state, notes) {

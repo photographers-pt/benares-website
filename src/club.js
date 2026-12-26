@@ -312,18 +312,19 @@ async function filmVideo(c, id) {
 
 async function adminList(c) {
   const db = c.env.DB;
-  const [films, users, grants, uploads, seen] = await db.batch([
+  const [films, users, grants, uploads, seen, total] = await db.batch([
     db.prepare(`SELECT f.id, f.title, f.year, f.access, f.published, f.size, f.file IS NOT NULL AS ready, f.review, f.note, f.director, f.synopsis, f.minutes,
       f.rent, f.buy, f.cut, f.poster, f.sent_at, f.listed, f.carted, u.email AS owner FROM films f LEFT JOIN users u ON u.id = f.owner WHERE f.review != 'draft' ORDER BY f.created_at DESC`),
-    db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 500`),
+    db.prepare(`SELECT id, email, name, role, created_at FROM users ORDER BY created_at DESC LIMIT 5000`),
     db.prepare(`SELECT g.film_id, g.until, g.kind, u.email FROM grants g JOIN users u ON u.id = g.user_id ORDER BY u.email`),
     db.prepare(`SELECT id, film_id, size FROM uploads`),
     db.prepare(`SELECT film_id, what, n FROM seen`),
+    db.prepare(`SELECT COUNT(*) AS n FROM users`),
   ]);
   const boss = admins(c.env);
   return json({
     films: films.results, interest: interest(films.results, seen.results), grants: grants.results, uploads: uploads.results,
-    users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role })),
+    people: total.results[0].n, users: users.results.map(u => ({ ...u, role: boss.includes(u.email) ? 'admin' : u.role })),
   });
 }
 

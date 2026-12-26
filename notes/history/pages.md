@@ -110,3 +110,4 @@ Written on 2026-12-22 from the git log and the chats where the work was done. Ne
 - Same day: `/surprise` became admins only too ("Admin only"), and its password was removed.
 - Same day: the account had two headings for films ("Os meus filmes", and "Filmes para ver" for admins). Now one, "Filmes para ver", for everyone; with no films it says so and leads to the Cinemateca.
 - 26 Dec 2026, "Add a membership card without number yet but make it fancy, with some metallic, floating, shiny, the logo, on every users profile": brushed steel, original logo files as a mask, light that follows the tilt. Silver, not gold: amber is for admins only. iPhones do not tilt it by moving, because Safari would ask for permission.
+- 26 Dec 2026, "admins need a way to view all users": the plain list at the bottom of the admin page became the section "Pessoas", with links at the top. Inside pages, do not use a `nav` element: `styles.css` styles every one as the site menu.
