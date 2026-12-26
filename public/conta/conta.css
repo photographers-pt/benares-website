@@ -66,6 +66,14 @@
 .cl-code input:focus + div i.on { border-color: var(--text-primary); box-shadow: 0 0 0 1px var(--text-primary); }
 .cl-code input[aria-invalid=true] + div i { border-color: #ffb4a2; }
 
+/* password: the field with its "show" button */
+.cl-field { display: flex; flex-direction: column; gap: .35rem; }
+.cl-field small { font-size: .8rem; line-height: 1.5; color: var(--text-secondary); }
+.cl-pw { position: relative; display: block; }
+.cl .cl-pw input { padding-right: 6rem; }
+.cl-eye { position: absolute; right: 1px; top: 1px; bottom: 1px; min-width: 44px; padding: 0 .9rem; font: inherit; font-size: .8rem; color: var(--text-secondary); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cl .cl-user { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; border: 0; pointer-events: none; }
+
 /* inside */
 .cl-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .cl-top h1 { margin: 0; min-width: 0; }
@@ -76,6 +84,9 @@
 .cl-card { max-width: 460px; }
 .cl-card form { flex-direction: row; align-items: flex-end; }
 .cl-card form label { flex: 1; min-width: 0; }
+.cl-card .cl-secret form { flex-direction: column; align-items: stretch; margin: .3rem 0 1.2rem; }
+.cl-secret form p { margin: 0; font-size: .86rem; }
+.cl-secret form label { flex: none; }
 .cl-mail { margin: 1.3rem 0 .6rem !important; color: var(--text-primary) !important; }
 .cl-mail small { display: block; margin-bottom: .2rem; font-size: .8rem; color: var(--text-secondary); }
 .cl-card summary { min-height: 40px; line-height: 40px; font-size: .85rem; color: var(--text-secondary); cursor: pointer; }

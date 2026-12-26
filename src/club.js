@@ -12,7 +12,9 @@
      ADMIN_EMAILS    secret: who is admin, separated by commas. A secret because this repository is public
      CLUB_OPEN       'yes' in wrangler.jsonc: the switch. Anything else keeps it closed
 
-   Log in: a 6-digit code by email, 10 minutes, 5 tries, one use. There are no passwords.
+   Log in: a 6-digit code by email, 10 minutes, 5 tries, one use; or a password, for whoever made one (password.js).
+   The first time is always by code, which proves the email is theirs. Changing or removing a password needs the current one, or a
+   code login in the last hour (`sessions.proved_at`): that is also the way out for whoever forgot it.
    A code only works in the browser that asked for it, so a stranger can't use up or cancel someone else's.
    The browser gets a random token in an HttpOnly cookie; the database keeps only its hash.
 
@@ -32,6 +34,7 @@
    ────────────────────────────────────────────────────────────── */
 
 import { PASS_TABLES, USER_COLUMNS, NUMBER_INDEX, giveNumber, giveNumbers, isPaid, setCard, listEvents, saveEvent, switchEvent, deleteEvent, forgetUses, openNow, attended, attendance, myPass, doorNow, readPass, giveItem, takeBack } from './pass.js';
+import { hashPassword, rightPassword, weakPassword, MAX_PASSWORD } from './password.js';
 
 const FROM = { email: 'noreply@thebenaresclub.com', name: 'Club Benares' };   // also in wrangler.jsonc
 const SITE = 'https://thebenaresclub.com';
@@ -92,7 +95,7 @@ function prepare(env) {
   if (!setup) {
     setup = (async () => {
       await env.DB.batch([...TABLES, ...PASS_TABLES].map(sql => env.DB.prepare(sql)));
-      for (const [table, columns] of [['films', FILM_COLUMNS], ['users', USER_COLUMNS]]) {
+      for (const [table, columns] of [['films', FILM_COLUMNS], ['users', { ...USER_COLUMNS, pass: 'TEXT' }], ['sessions', { proved_at: 'INTEGER NOT NULL DEFAULT 0' }]]) {
         const have = (await env.DB.prepare(`PRAGMA table_info(${table})`).all()).results.map(r => r.name);
         for (const [name, type] of Object.entries(columns)) {
           if (have.includes(name)) continue;
@@ -152,7 +155,7 @@ async function visitor(c) {
   const t = token(c.request, c.url);
   if (!t) return null;
   const user = await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.role, u.created_at, u.number, u.paid, u.paid_until, u.door FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
+    `SELECT u.id, u.email, u.name, u.role, u.created_at, u.number, u.paid, u.paid_until, u.door, u.pass IS NOT NULL AS has_pass, s.proved_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?`
   ).bind(await sha256(t), Date.now()).first();
   if (user && admins(c.env).includes(user.email)) user.role = 'admin';
   return user;
@@ -236,8 +239,62 @@ async function logIn(c) {
   const user = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
   if (first) await giveNumber(db, user.id);
   const t = random(32);
-  await db.prepare(`INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)`).bind(await sha256(t), user.id, now + SESSION_DAYS * DAY).run();
+  await db.prepare(`INSERT INTO sessions (hash, user_id, expires_at, proved_at) VALUES (?, ?, ?, ?)`).bind(await sha256(t), user.id, now + SESSION_DAYS * DAY, now).run();
   return json({ ok: true, first: !!first }, 200, { 'Set-Cookie': cookie(c.url, t, SESSION_DAYS * DAY / 1000) });
+}
+
+// Every try counts before it is checked, and the same way whether or not the account exists
+async function mayTry(c, email) {
+  const ip = address(c.request);
+  return await allowed(c, 'pass-ip', ip, (await openNow(c.env.DB)) ? 200 : 40, HOUR) && await allowed(c, 'pass-one', `${email}|${ip}`, 10, HOUR) && await allowed(c, 'pass-day', email, 50, DAY);
+}
+const readPassword = value => typeof value === 'string' && value.length <= MAX_PASSWORD ? value : '';
+
+// The first step of the login page: is there a password for this email? No account and no password are the same answer.
+// It does tell a stranger that an email has one; the club chose that, so people don't have to guess. Hence the limit
+async function howToEnter(c) {
+  const email = readEmail(c.body.email), night = !!(await openNow(c.env.DB)), ip = address(c.request);
+  if (!email) return fail('invalid_email');
+  if (!(await allowed(c, 'how-ip', ip, night ? 200 : 40, HOUR) && await allowed(c, 'how-day', ip, night ? 400 : 100, DAY))) return fail('too_many', 429);
+  return json({ password: !!(await c.env.DB.prepare(`SELECT 1 FROM users WHERE email = ? AND pass IS NOT NULL`).bind(email).first()) });
+}
+
+async function passwordLogin(c) {
+  const email = readEmail(c.body.email), password = readPassword(c.body.password), db = c.env.DB;
+  if (!email) return fail('invalid_email');
+  if (!password) return fail('wrong_password', 401);
+  if (!(await mayTry(c, email))) return fail('use_code', 429);
+  const user = await db.prepare(`SELECT id, pass FROM users WHERE email = ?`).bind(email).first();
+  if (!(await rightPassword(password, user?.pass))) return fail('wrong_password', 401);
+  const t = random(32);
+  // only if the password is still that one: it may have been changed while this was being checked
+  const row = await db.prepare(`INSERT INTO sessions (hash, user_id, expires_at) SELECT ?, id, ? FROM users WHERE id = ? AND pass = ? RETURNING user_id`)
+    .bind(await sha256(t), Date.now() + SESSION_DAYS * DAY, user.id, user.pass).first();
+  return row ? json({ ok: true }, 200, { 'Set-Cookie': cookie(c.url, t, SESSION_DAYS * DAY / 1000) }) : fail('wrong_password', 401);
+}
+
+const proved = user => user.proved_at > Date.now() - HOUR;
+
+// { password, current } makes or changes it; { remove: true, current } takes it away
+async function setPassword(c) {
+  const db = c.env.DB, { id, email } = c.user, remove = c.body.remove === true;
+  const next = typeof c.body.password === 'string' ? c.body.password : '', weak = !remove && weakPassword(next, email);
+  if (weak) return fail(weak);
+  const old = (await db.prepare(`SELECT pass FROM users WHERE id = ?`).bind(id).first())?.pass ?? null;
+  if (old && !proved(c.user)) {
+    const current = readPassword(c.body.current);
+    if (!current) return fail('need_current', 403);
+    if (!(await mayTry(c, email))) return fail('use_code', 429);
+    if (!(await rightPassword(current, old))) return fail('wrong_current', 403);
+  }
+  const fresh = remove ? null : await hashPassword(next), here = await sha256(token(c.request, c.url));
+  // together: a saved password always means that whoever got in with the old one is out
+  const [done] = await db.batch([
+    db.prepare(`UPDATE users SET pass = ? WHERE id = ? AND pass IS ? RETURNING id`).bind(fresh, id, old),
+    ...(old ? [db.prepare(`DELETE FROM sessions WHERE user_id = ? AND hash != ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND pass IS ?)`).bind(id, here, id, fresh)] : []),
+  ]);
+  if (!done.results.length) return fail('try_again', 409);
+  return json({ ok: true, password: !remove, changed: !!old });
 }
 
 async function logOut(c) {
@@ -284,7 +341,7 @@ async function me(c) {
   const owns = !!(await c.env.DB.prepare(`SELECT id FROM films WHERE owner = ?`).bind(c.user.id).first());
   const waiting = role !== 'admin' ? undefined : (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM films WHERE (review = '' AND listed = 0) OR review = 'sent'`).first()).n;
   const number = c.user.number ?? await giveNumber(c.env.DB, c.user.id), event = await openNow(c.env.DB), tonight = event?.title ?? null;
-  return json({ open: true, user: { email, name, role, owns, number, paid: isPaid(c.user, event), door: role === 'admin' || !!c.user.door, since: new Date(c.user.created_at).getUTCFullYear() },
+  return json({ open: true, user: { email, name, role, owns, number, paid: isPaid(c.user, event), door: role === 'admin' || !!c.user.door, password: !!c.user.has_pass, proved: proved(c.user), since: new Date(c.user.created_at).getUTCFullYear() },
     tonight, attended: await attended(c, c.user), films: films.results, waiting });
 }
 
@@ -672,8 +729,8 @@ function interest(films, seen) {
 /* ── addresses ── */
 
 const POST = {
-  'code': [askCode, 'all'], 'login': [logIn, 'all'], 'cart': [countCart, 'all'], 'seen': [countSeen, 'all'], 'logout': [logOut, 'all'],
-  'name': [setName, 'user'], 'delete-account': [deleteAccount, 'user'],
+  'code': [askCode, 'all'], 'login': [logIn, 'all'], 'how': [howToEnter, 'all'], 'password-login': [passwordLogin, 'all'], 'cart': [countCart, 'all'], 'seen': [countSeen, 'all'], 'logout': [logOut, 'all'],
+  'name': [setName, 'user'], 'password': [setPassword, 'user'], 'delete-account': [deleteAccount, 'user'],
   'admin/film': [saveFilm, 'admin'], 'admin/delete-film': [deleteFilm, 'admin'], 'admin/grant': [setGrant, 'admin'],
   'admin/role': [setRole, 'admin'], 'admin/review': [reviewFilm, 'admin'], 'admin/list': [listFilm, 'admin'],
   'admin/card': [setCard, 'admin'], 'admin/event': [saveEvent, 'admin'], 'admin/event-open': [switchEvent, 'admin'], 'admin/event-delete': [deleteEvent, 'admin'],

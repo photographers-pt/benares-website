@@ -1,4 +1,4 @@
-/* /conta/: log in with a code sent by email, then the person's films. The server side is src/club.js */
+/* /conta/: log in with a code sent by email or with a password, then the person's films. The server side is src/club.js */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, call = club.call, el = club.el;
@@ -7,13 +7,14 @@
   var mouse = matchMedia('(hover: hover)').matches;    // on a phone, focusing would throw the keyboard over the page
 
   // Messages go next to what they are about: under the field of the step in view, or at the top of the account
-  function say(text, good) {
+  function say(text, good, where) {
     var box = at === 'cl-home' ? $('cl-msg') : at && $(at).querySelector('.cl-err');
     if (!box) return;
     box.textContent = text || '';
     box.classList.toggle('good', !!good);
-    var input = at !== 'cl-home' && $(at).querySelector('input');
-    if (input) input.setAttribute('aria-invalid', String(!!text && !good));
+    if (at === 'cl-home') return;
+    var all = $(at).querySelectorAll('input:not(.cl-user)');
+    [].forEach.call(all, function (i) { i.setAttribute('aria-invalid', String(!!text && !good && i === (where || all[0]))); });
   }
   function show(id) {
     at = id;
@@ -57,6 +58,9 @@
         if (!at || at === 'cl-down') show('cl-down');
         return say(club.text(d.error));
       }
+      if (shown !== (d.user ? d.user.email : null)) {       // someone else, or nobody: nothing half-typed stays in the page
+        ['cl-old', 'cl-new-pw', 'cl-first-pw'].forEach(function (id) { $(id).value = ''; hide($(id)); }); $('cl-secret').open = false;
+      }
       shown = d.user ? d.user.email : null;
       try { if (shown) localStorage.setItem('club-in', '1'); else localStorage.removeItem('club-in'); } catch (e) { /* private mode */ }
       var word = document.querySelector('.account-btn span'); if (word) word.textContent = shown ? 'Conta' : 'Entrar';
@@ -65,11 +69,12 @@
         var p = pending();
         if (p) { email = p.email; return check(p.at); }
         if (at === 'cl-home') { $('cl-email').value = email = ''; club.player.forget(); }     // just logged out: maybe a shared computer
-        show('cl-ask');
+        way(false); show('cl-ask');
         if (mouse) $('cl-email').focus({ preventScroll: true });
         return;
       }
-      $('cl-who').textContent = d.user.email;
+      $('cl-who').textContent = d.user.email; secret(d.user);
+      [].forEach.call(document.querySelectorAll('.cl-user'), function (i) { i.value = d.user.email; });
       club.card(d.user); hi(d.user.name);
       $('cl-admin').hidden = d.user.role !== 'admin';
       $('cl-due').hidden = !d.waiting;
@@ -126,6 +131,8 @@
     [].forEach.call($('cl-cells').children, function (c, i) { c.textContent = v[i] || ''; c.className = i === Math.min(v.length, 5) ? 'on' : ''; });
   }
   function check(since) {
+    var has = (pending() || {}).has;
+    $('cl-instead').hidden = !has; $('cl-none-yet').hidden = has !== false;
     $('cl-to').textContent = email;
     code.value = ''; cells(); show('cl-check'); code.focus({ preventScroll: true });
     clearInterval(timer);
@@ -137,21 +144,70 @@
     }
     timer = setInterval(tick, 1000); tick();
   }
-  function ask() {
+  function ask(has) {                                 // has: the account has a password
     return call('code', { email: email, lang: window.i18n ? i18n.lang() : 'pt' }).then(function (d) {
       if (d.error) { say(club.text(d.error)); return false; }
       var now = Date.now();
-      pending({ email: email, at: now }); check(now);
+      pending({ email: email, at: now, has: has }); check(now);
       return true;
     });
   }
+  /* The email first. If the account has a password the page asks for it; if not, the code goes out at once */
+  var byPassword = false, pw = $('cl-pw');
+  function way(on, unsure) {                          // unsure: too many questions, so the page can't tell
+    if (!on && byPassword) { pw.value = ''; hide(pw); }             // otherwise keep what the browser filled in
+    byPassword = on;
+    $('cl-pw-row').hidden = $('cl-way').hidden = !on; $('cl-by-mail').hidden = on && !unsure; $('cl-by-pw').hidden = !on || !!unsure;
+    $('cl-send').textContent = on ? 'Entrar' : 'Continuar';
+    $('cl-email').autocomplete = on ? 'username' : 'email';
+    say('');
+  }
+  function hide(input) { var b = input.nextElementSibling; input.type = 'password'; b.textContent = 'Mostrar'; b.setAttribute('aria-pressed', 'false'); }
+  [].forEach.call(document.querySelectorAll('.cl-eye'), function (b) {
+    b.addEventListener('click', function () {
+      var input = b.previousElementSibling, on = input.type === 'password';
+      if (!on) return hide(input);
+      input.type = 'text'; b.textContent = 'Esconder'; b.setAttribute('aria-pressed', 'true');
+    });
+  });
+  // A code instead: the one already on its way, or a new one
+  $('cl-way').addEventListener('click', function () {
+    if ($('cl-ask').busy) return;
+    var p = pending(), typed = $('cl-email').value.trim();
+    if (p && p.email === typed) { email = p.email; return check(p.at); }
+    if (!typed || !$('cl-email').validity.valid) { say(club.text('invalid_email')); return $('cl-email').focus(); }
+    email = typed; wantCode = true; $('cl-ask').requestSubmit();
+  });
+  var wantCode = false, again = false;
+  $('cl-instead').addEventListener('click', function () {
+    if ($('cl-check').busy || again) return;
+    clearInterval(timer); way(true); show('cl-ask'); $('cl-email').value = email; pw.focus();
+  });
+  // Another email typed: ask again. A password manager changing both fields is not typing
+  $('cl-email').addEventListener('input', function (e) { if (byPassword && e.inputType && this.value.trim() !== email) way(false); });
+  pw.addEventListener('input', function () { say(''); });
+  function enter() {
+    if (!pw.value) { say('Escreve a tua palavra-passe.', false, pw); pw.focus(); return Promise.resolve(); }
+    return call('password-login', { email: email, password: pw.value }).then(function (d) {
+      if (d.error) { say(club.text(d.error), false, d.error === 'invalid_email' ? $('cl-email') : pw); if (d.error !== 'network') pw.select(); return; }
+      way(false); pending(null);
+      return load();
+    });
+  }
+
   form('cl-ask', function () {
     email = $('cl-email').value.trim();
     if (!email || !$('cl-email').validity.valid) {
       say(email ? club.text('invalid_email') : 'Escreve o teu email.'); $('cl-email').focus();
       return Promise.resolve();
     }
-    return ask();
+    if (wantCode) { wantCode = false; return ask(true); }
+    if (byPassword) return enter();
+    return call('how', { email: email }).then(function (d) {
+      if (d.password || d.error === 'too_many') { way(true, !d.password); return pw.focus(); }
+      if (d.error === 'network' || d.error === 'invalid_email') return say(club.text(d.error));
+      return ask(false);
+    });
   });
   form('cl-check', function () {
     if (code.value.length < 6) { say('Faltam números.'); code.focus(); return Promise.resolve(); }
@@ -165,7 +221,7 @@
       }
       pending(null); clearInterval(timer);
       isNew = !!d.first;
-      return load().then(function () { isNew = false; if (d.first && at === 'cl-home') { show('cl-hello'); $('cl-first').value = ''; $('cl-first').focus({ preventScroll: true }); } });
+      return load().then(function () { isNew = false; if (d.first && at === 'cl-home') { show('cl-hello'); $('cl-first').value = $('cl-first-pw').value = ''; $('cl-first').focus({ preventScroll: true }); } });
     });
   });
   code.addEventListener('input', function () {
@@ -176,23 +232,26 @@
   // the boxes always fill from the left, so typing goes at the end
   ['focus', 'click', 'keyup'].forEach(function (n) { code.addEventListener(n, function () { code.setSelectionRange(code.value.length, code.value.length); }); });
   $('cl-email').addEventListener('input', function () { say(''); });
-  $('cl-back').addEventListener('click', function () { pending(null); clearInterval(timer); show('cl-ask'); $('cl-email').value = email; $('cl-email').focus(); });
-  var again = false;
+  $('cl-back').addEventListener('click', function () { if (again) return; pending(null); clearInterval(timer); way(false); show('cl-ask'); $('cl-email').value = email; $('cl-email').focus(); });
   $('cl-again').addEventListener('click', function () {
     if (again || this.getAttribute('aria-disabled') === 'true') return;
     again = true;
-    ask().then(function (ok) { again = false; if (ok) say('Enviámos um código novo. O anterior já não serve.', true); });
+    ask((pending() || {}).has).then(function (ok) { again = false; if (ok) say('Enviámos um código novo. O anterior já não serve.', true); });
   });
   $('cl-retry').addEventListener('click', load);
   form('cl-hello', function () {
-    var name = $('cl-first').value.trim();
-    if (!name) { home(); return Promise.resolve(); }
-    return call('name', { name: name, as: shown }).then(function (d) {
-      if (d.error) return say(club.text(d.error));
-      hi(d.name); $('cl-name').value = d.name; home();
+    var name = $('cl-first').value.trim(), first = $('cl-first-pw');
+    return (first.value ? call('password', { password: first.value, as: shown }) : Promise.resolve({})).then(function (d) {
+      if (d.error) { say(club.text(d.error), false, first); return first.focus(); }
+      if (d.password) { secret({ password: true, proved: true }); first.value = ''; hide(first); }
+      if (!name) return home();
+      return call('name', { name: name, as: shown }).then(function (d) {
+        if (d.error) return say(club.text(d.error));
+        hi(d.name); $('cl-name').value = d.name; home();
+      });
     });
   });
-  $('cl-skip').addEventListener('click', home);
+  $('cl-skip').addEventListener('click', function () { $('cl-first-pw').value = ''; hide($('cl-first-pw')); home(); });
 
   form('cl-data', function () {
     return call('name', { name: $('cl-name').value, as: shown }).then(function (d) {
@@ -200,6 +259,32 @@
       if (d.error !== 'log_in' && d.error !== 'other_account') return say(club.text(d.error));
       return load().then(function () { say(club.text(d.error)); });
     });
+  });
+  // The password, in the account. The current one is asked for unless this person logged in with a code in the last hour
+  function secret(u) {
+    $('cl-secret-do').textContent = u.password ? 'Mudar palavra-passe' : 'Criar palavra-passe';
+    $('cl-new-why').hidden = !!u.password; $('cl-no-pw').hidden = !u.password; $('cl-old-row').hidden = !u.password || !!u.proved;
+  }
+  function change(body) {
+    var old = $('cl-old'), next = $('cl-new-pw');
+    if (!$('cl-old-row').hidden && !old.value) { say(club.text('need_current')); old.focus(); return Promise.resolve(); }
+    body.current = old.value; body.as = shown;
+    return call('password', body).then(function (d) {
+      if (d.error === 'need_current') { $('cl-old-row').hidden = false; old.focus(); }
+      if (d.error === 'log_in' || d.error === 'other_account') return load().then(function () { say(club.text(d.error)); });
+      if (d.error) return say(club.text(d.error));
+      old.value = next.value = ''; hide(old); hide(next); $('cl-secret').open = false;
+      return call('me').then(function (m) {
+        secret(m.user || { password: d.password });
+        say(!d.password ? 'Palavra-passe retirada. Entras com um código por email.' : d.changed ? 'Palavra-passe mudada. Os outros aparelhos saíram da conta.' : 'Palavra-passe criada.');
+      });
+    });
+  }
+  form('cl-new', function () { return change({ password: $('cl-new-pw').value }); });
+  $('cl-no-pw').addEventListener('click', function () {
+    var f = $('cl-new');
+    if (f.busy || !confirm(club.t('Retirar a palavra-passe? Passas a entrar só com um código por email.'))) return;
+    f.busy = true; say(''); change({ remove: true }).then(function () { f.busy = false; });
   });
   function leave(path, body) { say(''); body.as = shown; call(path, body).then(function (d) { load().then(function () { if (d.error) say(club.text(d.error)); }); }); }
   $('cl-out').addEventListener('click', function () { leave('logout', {}); });

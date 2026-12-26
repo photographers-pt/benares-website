@@ -39,17 +39,21 @@
           <button type="button" class="cl-btn ghost" id="cl-retry">Tentar outra vez</button>
         </div>
 
-        <form id="cl-ask" novalidate hidden>
+        <form id="cl-ask" method="post" novalidate hidden>
           <h1>Entrar</h1>
-          <p>Escreve o teu email e enviamos-te um código. Se ainda não tens conta, fica criada.</p>
-          <label><span>Email</span><input type="email" id="cl-email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="send" aria-describedby="cl-e1"></label>
+          <p id="cl-by-mail">Escreve o teu email. Se ainda não tens conta, fica criada.</p>
+          <p id="cl-by-pw" hidden>Esta conta tem palavra-passe.</p>
+          <label><span>Email</span><input type="email" id="cl-email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="next" aria-describedby="cl-e1"></label>
+          <div class="cl-field" id="cl-pw-row" hidden><label for="cl-pw">Palavra-passe</label><span class="cl-pw"><input type="password" id="cl-pw" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" enterkeyhint="go" aria-describedby="cl-e1"><button type="button" class="cl-eye" aria-controls="cl-pw" aria-pressed="false">Mostrar</button></span></div>
           <p class="cl-err" id="cl-e1" role="alert"></p>
-          <button class="cl-btn">Enviar código</button>
+          <button class="cl-btn" id="cl-send">Continuar</button>
+          <button type="button" class="cl-btn ghost" id="cl-way" hidden>Receber código por email</button>
         </form>
 
         <form id="cl-check" novalidate hidden>
           <h1>Vê o teu email</h1>
           <p><span>Enviámos um código para</span> <strong id="cl-to" translate="no"></strong> <button type="button" class="cl-link" id="cl-back">Mudar email</button></p>
+          <p id="cl-none-yet" hidden>Este email ainda não tem palavra-passe. Podes criar uma depois de entrares.</p>
           <label for="cl-code">Código de 6 números</label>
           <div class="cl-code">
             <input type="text" id="cl-code" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" aria-describedby="cl-e2">
@@ -60,13 +64,17 @@
           <div class="cl-again">
             <p>Não chegou? Vê também no spam.</p>
             <button type="button" class="cl-link" id="cl-again"><span>Enviar outra vez</span> <span id="cl-count" translate="no"></span></button>
+            <button type="button" class="cl-link" id="cl-instead" hidden>Entrar com palavra-passe</button>
           </div>
         </form>
 
-        <form id="cl-hello" novalidate hidden>
+        <form id="cl-hello" method="post" novalidate hidden>
           <h1>Olá!</h1>
           <p>Como te chamas?</p>
           <label><span>O teu nome</span><input type="text" id="cl-first" autocomplete="name" maxlength="80" enterkeyhint="done" aria-describedby="cl-e3"></label>
+          <input type="text" class="cl-user" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+          <div class="cl-field"><label for="cl-first-pw">Palavra-passe (opcional)</label><span class="cl-pw"><input type="password" id="cl-first-pw" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="200" enterkeyhint="done" aria-describedby="cl-first-note cl-e3"><button type="button" class="cl-eye" aria-controls="cl-first-pw" aria-pressed="false">Mostrar</button></span>
+            <small id="cl-first-note">Pelo menos 8 caracteres. Da próxima vez entras sem esperar pelo email.</small></div>
           <p class="cl-err" id="cl-e3" role="alert"></p>
           <button class="cl-btn">Continuar</button>
           <button type="button" class="cl-link" id="cl-skip">Agora não</button>
@@ -128,6 +136,19 @@
           <button class="cl-btn ghost">Guardar</button>
         </form>
         <p class="cl-mail"><small>Email</small><span id="cl-who" translate="no"></span></p>
+        <details class="cl-secret" id="cl-secret">
+          <summary id="cl-secret-do">Criar palavra-passe</summary>
+          <form id="cl-new" method="post" novalidate>
+            <p id="cl-new-why">Entras sem esperar pelo email. O código continua a funcionar.</p>
+            <input type="text" class="cl-user" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+            <div class="cl-field" id="cl-old-row" hidden><label for="cl-old">Palavra-passe atual</label><span class="cl-pw"><input type="password" id="cl-old" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200"><button type="button" class="cl-eye" aria-controls="cl-old" aria-pressed="false">Mostrar</button></span>
+              <small>Esqueceste-te? Sai e entra com um código: depois já podes escolher outra.</small></div>
+            <div class="cl-field"><label for="cl-new-pw">Palavra-passe nova</label><span class="cl-pw"><input type="password" id="cl-new-pw" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="200" aria-describedby="cl-new-note"><button type="button" class="cl-eye" aria-controls="cl-new-pw" aria-pressed="false">Mostrar</button></span>
+              <small id="cl-new-note">Pelo menos 8 caracteres.</small></div>
+            <button class="cl-btn ghost">Guardar palavra-passe</button>
+            <button type="button" class="cl-link" id="cl-no-pw" hidden>Retirar palavra-passe</button>
+          </form>
+        </details>
         <details>
           <summary>Mais opções</summary>
           <button type="button" class="cl-link" id="cl-out-all">Sair em todos os aparelhos</button>
