@@ -366,7 +366,8 @@
     .film-poster-placeholder {
       width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 3.5rem;
+      padding: 0 0.6rem; box-sizing: border-box; text-align: center;
+      font-family: var(--font-serif); font-size: 2.6rem; line-height: 1; text-transform: uppercase; color: var(--text-primary);
       background: linear-gradient(160deg, #181818 0%, #0c0c0c 100%);
       transition: transform 0.4s ease;
     }
@@ -574,7 +575,8 @@
     }
     .modal-poster-placeholder {
       display: flex; align-items: center; justify-content: center;
-      font-size: 5rem;
+      padding: 0 1.5rem; box-sizing: border-box; text-align: center;
+      font-family: var(--font-serif); font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1; text-transform: uppercase; color: var(--text-primary);
       background: linear-gradient(160deg, #141414 0%, #0a0a0a 100%);
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
       aspect-ratio: 16/9;
@@ -1231,6 +1233,20 @@
         free: true,
         embedUrl: "https://youtu.be/MBt4IIQxU8U",
         featured: false
+      },
+      {
+        // Sem ano, sinopse, elenco nem poster ainda: perguntar antes de os preencher
+        id: 6,
+        title: "Surprise!",
+        director: "Rita Primavera Lopes Família",
+        duration: "Curta-metragem",
+        description: "Em breve mais informações.",
+        poster: null,
+        tecnica: {
+          "Realização": "Rita Primavera Lopes Família",
+          "Luz": "Valdir Neves",
+          "Storyboard": "Valdir Neves"
+        }
       }
     ];
 
@@ -1246,6 +1262,8 @@
     const dotsWrap = document.getElementById('hero-dots');
     const progressBar = document.getElementById('hero-progress-bar');
 
+    // A film without an image yet is only in the list below, not in the slideshow
+    const heroes = films.filter(f => f.heroImage || f.trailerVideo || f.poster);
     let currentSlide = 0;
     let autoTimer = null;
     const SLIDE_DURATION = 8000;
@@ -1253,7 +1271,7 @@
     let autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Build slides
-    const slides = films.map((film, i) => {
+    const slides = heroes.map((film, i) => {
       const slide = document.createElement('div');
       slide.className = 'hero-slide' + (i === 0 ? ' active' : '');
       slide.dataset.index = i;
@@ -1298,7 +1316,7 @@
     });
 
     // Build dots
-    films.forEach((_, i) => {
+    heroes.forEach((_, i) => {
       const dot = document.createElement('button');
       dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
       dot.setAttribute('aria-label', `Ir para filme ${i + 1}`);
@@ -1354,7 +1372,7 @@
     // Next film by itself: when the video ends, or after SLIDE_DURATION for a still
     function scheduleNext() {
       clearTimeout(autoTimer);
-      const next = () => { if (autoplay) goTo((currentSlide + 1) % films.length); };
+      const next = () => { if (autoplay) goTo((currentSlide + 1) % heroes.length); };
       const video = slides[currentSlide].querySelector('video');
       if (video) {
         if (autoplay) video.play().catch(() => {});
@@ -1394,22 +1412,22 @@
 
       slides[currentSlide].classList.add('active');
       dotsWrap.children[currentSlide].classList.add('active');
-      updateHeroContent(films[currentSlide]);
-      heroInfoBtn.onclick = () => openModal(films[currentSlide]);
+      updateHeroContent(heroes[currentSlide]);
+      heroInfoBtn.onclick = () => openModal(heroes[currentSlide]);
 
       scheduleNext();
     }
 
     // Init
-    updateHeroContent(films[0]);
-    heroInfoBtn.onclick = () => openModal(films[0]);
+    updateHeroContent(heroes[0]);
+    heroInfoBtn.onclick = () => openModal(heroes[0]);
     scheduleNext();
 
     document.getElementById('hero-prev').addEventListener('click', () => {
-      pick((currentSlide - 1 + films.length) % films.length);
+      pick((currentSlide - 1 + heroes.length) % heroes.length);
     });
     document.getElementById('hero-next').addEventListener('click', () => {
-      pick((currentSlide + 1) % films.length);
+      pick((currentSlide + 1) % heroes.length);
     });
 
     /* ════════════════════════════════
@@ -1432,7 +1450,7 @@
 
       const posterHTML = film.poster
         ? `<img class="film-poster-img" src="${film.posterSmall || film.poster}" alt="${esc(film.title)}" loading="lazy">`
-        : `<div class="film-poster-placeholder">${film.icon}</div>`;
+        : `<div class="film-poster-placeholder" translate="no">${esc(film.title)}</div>`;
 
       const low = Math.min(film.rent || Infinity, film.buy || Infinity), onSale = low < Infinity;
       const badgeHTML = film.free
@@ -1479,7 +1497,7 @@
         if (!film) return;
         film.rent = p.rent; film.buy = p.buy;
         addCard(film);
-        if (films[currentSlide] === film) updateHeroContent(film);
+        if (heroes[currentSlide] === film) updateHeroContent(film);
       });
       data.films.forEach(f => {
         const film = {
@@ -1630,7 +1648,7 @@
       } else if (film.poster) {
         posterWrap.innerHTML = `<img class="modal-poster" src="${film.poster}" alt="${esc(film.title)}">`;
       } else {
-        posterWrap.innerHTML = `<div class="modal-poster-placeholder">${film.icon}</div>`;
+        posterWrap.innerHTML = `<div class="modal-poster-placeholder" translate="no">${esc(film.title)}</div>`;
       }
 
       fichaBtn.onclick = () => toggleFicha(film);

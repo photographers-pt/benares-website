@@ -805,7 +805,7 @@
       'Alessandro Barboza (Pedro Amaral)', 'Pedro Antonie de Saint (Helder Saramago)', 'Pedro Senna Nunes', 'Mario Quezada', 'Patricia Pontes', 'João Formiga',
       'Inês Pinheiro', 'Lia Paladino', 'Madalena Oliveira', 'José Machado', 'Akshay Tharabole (Jay Gupta)', 'Nilesh Suryawanshi (Akash)', 'Varsha Mehra (Veera)',
       'Yacine Meziti (Fábio)', 'Admin', 'Francisco Lopes (Gustavo)', 'Junta de Freguesia de Alvalade', 'STAL Direção Regional de Lisboa', 'João Ramos',
-      'Isabel Castelo-Branco', 'Gustavo Chaves', 'Lorena Calderon', 'MashUp',
+      'Isabel Castelo-Branco', 'Gustavo Chaves', 'Lorena Calderon', 'MashUp', 'Surprise!',
       // /team: equipa do Firefly
       'Giovanna Domiciano Neto', 'Rita Primavera Lopes Família', 'Sinou Gomez', 'Nikolas Serra', 'Rafaela Sousa', 'Inês Garcias Lopes',
       'Sofia Aragão', 'Sara Silva Veiga', 'Jiani Shi', 'Xihe Yu', 'André de Brito', 'Dylan Cabanis', 'Marta Taborda', 'Leonor Canas',
